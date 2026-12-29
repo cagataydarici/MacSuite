@@ -2,9 +2,9 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.3.5 (Faz 1 + StartupManager + Menü Çubuğu + Duplicate Finder + Raporlar + Ciddi Arayüz)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.4.0 (Cosmic Glass arayüz + Faz 1 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
-Arayüz dili: **monokrom + tek sinyal vurgusu** — obsidyen grafit zemin, ince teknik ızgara, 1 px saç teli paneller, monospaced sayılar, tikli ölçüm kadranı; renkli gradyan/aurora yok. Açık/koyu tema dinamik renk token'larıyla desteklenir.
+Arayüz dili: **CleanMyMac seviyesinde “Cosmic Glass”** — derin kozmik gradyan zemin ve aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, animasyonlu sağlık orbu, gradyan grafikler/butonlar. Açık/koyu tema dinamik token’larla desteklenir.
 
 ## Hızlı Başlangıç
 

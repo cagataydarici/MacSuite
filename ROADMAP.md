@@ -43,11 +43,12 @@
 - [ ] **Dağıtım:** Developer ID imzalama, notarization, DMG, güncelleme kanalı
 
 ## Sürüm Hedefleri
+- **v0.4.0** — Cosmic Glass arayüz (CleanMyMac seviyesi tasarım) (tamamlandı)
 - **v0.3.4** — Raporlar: JSON/CSV/HTML dışa aktarma (tamamlandı)
 - **v0.3.3** — Duplicate Finder (tamamlandı)
 - **v0.3.2** — Menü çubuğu göstergeleri + panel (tamamlandı)
 - **v0.3.1** — StartupManager (tamamlandı)
 - **v0.3.0** — Faz 1
-- **v0.4.0** — Duplicate Finder görsel benzerlik + geçmiş arşivi (StartupManager, Menü çubuğu, Duplicate Finder ve Raporlar v0.3.1–v0.3.4'te tamamlandı)
+- **v0.4.1** — Duplicate Finder görsel benzerlik + geçmiş arşivi
 - **v0.5.0** — Karantina + geliştirici temizliği + MaintenanceEngine + Ayarlar/TR-EN
 - **v1.0.0** — Faz 2 tamamı + imzalama/notarization

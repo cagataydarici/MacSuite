@@ -1,4 +1,12 @@
-# MacSuite — Görev Durumu (29.12.2026, v0.3.5)
+# MacSuite — Görev Durumu (29.12.2026, v0.4.0)
+
+## ✅ Tamamlananlar (v0.4.0 — Cosmic Glass / CleanMyMac seviyesi tasarım)
+- [x] Yeni tasarım sistemi: derin kozmik gradyan zemin + 4 katman aurora ışıltısı (yalnızca opaklık animasyonu; reduce-motion desteği), cam paneller (ultraThinMaterial + gloss + gradyan kenarlık + gölge), parlayan gradyan squircle ikon karoları, gradyan butonlar
+- [x] `HealthOrb`: animasyonlu gradyan halka + glow + dönen kesikli çember, 65/100 göstergesi; `HeroStatChip` 2×2 hızlı istatistik çipleri (CPU, Bellek, Disk, Ağ)
+- [x] Genel Bakış: hero (orb + durum + etkenler + çipler), gradyan çizgi/alan grafik blokları, gradyan ikonlu metrik kartları, gradyan sıra rozetli işlem listesi
+- [x] Sidebar: gradyan ⌘ logosu, bölüm başına özel gradyan ikon karosu, seçili satırda cam pill + parlayan ikon; cam sidebar zemini
+- [x] Tüm sayfalar `PageHeader` (54 pt gradyan ikon + ağır yuvarlatılmış başlık) ve yeni cam/ikon/buton/çubuk bileşenleriyle uyumlandı; Dashboard, Donanım, Raporlar, Depolama, İşlemler, Başlangıç ekran görüntüleriyle doğrulandı
+- [x] 33/33 test; `dist/MacSuite.app` v0.4.0 (build 9); dokümanlar güncellendi; git commit
 
 > **Geliştirme akışı:** Her tamamlanan özellik/iyileştirme sonrası git commit atılır. Commit mesajı önekleri: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküman, `test:` test, `chore:` yapılandırma/paketleme. `.build/` ve `dist/` sürüm kontrolüne dahil edilmez.
 

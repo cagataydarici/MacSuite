@@ -1,5 +1,14 @@
 # Değişiklik Günlüğü
 
+## [0.4.0] — 2026-12-29 — "Cosmic Glass" (CleanMyMac seviyesi tasarım)
+### Değişti
+- Arayüz nihai premium tasarım diline taşındı: **derin kozmik gradyan zemin + aurora ışıltıları** (mint/camgöbeği sol üst, menekşe/mavi sağ üst, pembe/menekşe sağ alt; yalnızca opaklık animasyonu, “Hareketi Azalt”a saygılı), **cam paneller** (`ultraThinMaterial` + iç ışık + gradyan kenarlık + yumuşak gölge), **parlayan gradyan squircle ikon karoları** ve **gradyan dolgulu premium butonlar**.
+- **Genel Bakış** yeniden tasarlandı: animasyonlu gradyan halkalı + dönen kesikli çemberli **Sağlık Orbu** (`HealthOrb`, 65/100), yanında durum başlığı + etken listesi, sağda 2×2 **hızlı istatistik çipleri** (CPU, Bellek, Disk, Ağ); gradyan çizgi/alan dolgulu iki grafik bloğu; gradyan ikonlu metrik kartları (yuvarlatılmış kalın sayılar, gradyan veri çubukları, ikonlu alt metrikler); sıra rozetleri gradyanlı “En Yoğun İşlemler”.
+- **Kenar çubuğu:** kozmik arka plan üzerinde cam zemin, gradyan ⌘ marka karosu, her bölüm için özel gradyan ikon karosu (aqua, cool, royal, sunset, pinkViolet, green…), seçili satırda cam pill + parlayan ikon.
+- Tüm sayfalarda `PageHeader` (54 pt gradyan ikon + ağır yuvarlatılmış başlık), `IconTile`, `Badge`, `StatCard`, `GradientProgressBar` ve cam kartlar yeni dile uyarlandı; Dashboard, Donanım, Raporlar, Depolama, İşlemler vb. ekran görüntüleriyle doğrulandı.
+- Monokrom/teknik v0.3.5 denemesi geride bırakıldı (geçmiş changelog’da korunur). Açık/koyu tema dinamik token’larla desteklenir.
+- Sürüm 0.4.0 (build 9); 33/33 test.
+
 ## [0.3.5] — 2026-12-29 — "Ciddi / Keskin Arayüz"
 ### Değişti
 - Renkli aurora/gradyan denemesi terk edildi; **monokrom + tek sinyal vurgusu** tasarım dili: obsidyen grafit zemin, çok ince teknik ızgara arka plan, 1 px saç teli çerçeveli keskin paneller (12 pt köşe), düz yüzeyler.

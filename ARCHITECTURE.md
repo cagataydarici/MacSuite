@@ -106,14 +106,14 @@ Tests/MacSuiteCoreTests/    TemizCoreTests.swift (8) + SuiteCoreTests.swift (9)
 
 Window: 1120×740 varsayılan, min 940×600 (içerik), koyu/açık tema sistemle uyumlu. QA için `MACSUITE_SECTION=storage` gibi ortam değişkeni açılış sekmesini seçer; `MACSUITE_DUPLICATES_ROOT=<klasör>` açılışta yinelenen taramasını başlatır; `MACSUITE_EXPORT_REPORT=<dosya>` açılışta raporu dışa aktarır (uzantıya göre JSON/CSV/HTML).
 
-## 4b. UI Tasarım Sistemi (v0.3.5)
+## 4b. UI Tasarım Sistemi (v0.4.0 — “Cosmic Glass”)
 
-- **Dil:** ciddi, keskin “precision instrument” — monokrom obsidyen yüzeyler, tek sinyal vurgusu (mint), semantik renkler yalnızca durumlar için (başarı/uyarı/tehlike/bilgi). Renkli gradyan/aurora/parlama yoktur.
-- **`Palette` (Theme.swift):** `NSColor(name:dynamicProvider:)` tabanlı açık/koyu tema uyumlu token'lar: `canvas`, `sidebar`, `panel`, `tile`, `hairline`, `hairlineStrong`, `grid`, `selection`, `hover`, `accent`, `success`, `warning`, `danger`, `info`, `primaryButtonBackground/Foreground`.
-- **`AppBackdrop`:** düz canvas + hafif dikey gradyan + `Canvas` ile 56 pt aralıklı çok ince teknik ızgara (maske ile kenarlara doğru soluklaşır). Animasyon yoktur.
-- **Bileşenler:** `glassCard()` (12 pt köşe, 1 px saç teli çerçeve, düz panel + çok hafif iç ışık, hafif gölge), `IconTile` (nötr karo + tek vurgu ikon), `Badge` (5 pt köşe, tintli çerçeve), `StatCard`, `GradientProgressBar` (ince düz veri çubuğu), `PageHeader` (aksant çizgi + mikro etiket + başlık + sağ aksiyon), `GradientButtonStyle` (tek renk birincil buton: açık zemin/koyu metin).
-- **Genel Bakış:** 48 tikli ölçüm kadranı (skor oranında aktif tikler), keskin metrik kartları (başlık + sağ üst birim + mono değer + hairline ayraç + alt çiftler), sade `Charts` çizgi/alan grafikleri (CPU vurgu, bellek nötr info), tablo düzeninde en yoğun işlemler.
-- **Navigasyon:** özel `SidebarView` (⌘ marka bloğu, tek renk ikonlar, seçili satırda aksan çubuğu + hairline çerçeve, sade mono rozetler, sürüm alt bilgisi).
+- **Dil:** CleanMyMac seviyesinde premium kozmik cam — derin lacivert/grafit gradyan zemin üzerinde birbiriyle uyumlu mint/camgöbeği/mavi/menekşe/pembe aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, gradyan butonlar, animasyonlu sağlık orbu. Semantik renkler (başarı/uyarı/tehlike/bilgi) yalnızca durumlar için.
+- **`BrandPalette` / `Palette` (Theme.swift):** `BrandPalette` canlı tonlar + uyumlu gradyan çiftleri (`brand`, `cool`, `aqua`, `violetBlue`, `royal`, `sunset`, `pinkViolet`, `green`); `Palette` `NSColor(name:dynamicProvider:)` tabanlı açık/koyu token'lar (`canvasTop/Bottom`, `sidebar`, `panel`, `tile`, `hairline`, `accent`, `success`, `warning`, `danger`, `info`, `selection`, `hover`, `primaryButton*`).
+- **`AppBackdrop`:** 4 katmanlı RadialGradient aurora (mint sol üst, menekşe sağ üst, pembe/menekşe sağ alt, mavi sol alt) + alt vinyet; yalnızca opaklık “breathe” animasyonu (9 sn, `accessibilityReduceMotion` açıkken statik). Blur/Canvas maliyeti yoktur.
+- **Bileşenler:** `glassCard()` (20 pt köşe, `ultraThinMaterial` + beyaz gloss gradyanı + gradyan kenarlık + yumuşak gölge), `IconTile` (gradyan squircle + gloss + iç ışık + renkli glow), `Badge` (capsule, tintli zemin/kenarlık), `StatCard`, `GradientProgressBar` (gradyan dolgu + hafif glow + 0,5 sn animasyon), `PageHeader` (54 pt gradyan ikon + mikro etiket + 30 pt ağır yuvarlatılmış başlık + sağ aksiyonlar), `GradientButtonStyle` (gradyan dolgu + gloss + glow + basma animasyonu).
+- **Genel Bakış:** `heroCard` — `HealthOrb` (animasyonlu `AngularGradient` halka, glow, dönen kesikli çember, 48 pt skor) + durum başlığı + etkenler + 2×2 `HeroStatChip` (CPU/Bellek/Disk/Ağ); `chartsCard` — yan yana CPU (mint→cyan) ve bellek (pink→violet) gradyan çizgi/alan grafikleri; 3 sütun gradyan ikonlu metrik kartları; gradyan sıra rozetli işlem listesi.
+- **Navigasyon:** özel `SidebarView` — cam sidebar zemini, gradyan ⌘ logosu, `SidebarSection.tileGradient` ile bölüm başına gradyan ikon karosu, seçili satırda cam pill (beyaz gradyan + parlak kenarlık + gölge) ve parlayan ikon.
 
 ## 5. Planlanan Modüller (henüz yok)
 

@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.3.4)
+# MacSuite — Özellik Matrisi (v0.4.0)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -129,7 +129,8 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 ## 18. UI/UX — ✅/🟡
 | Özellik | Durum | Not |
 |---|---|---|
-| Ciddi, keskin monokrom tasarım sistemi | ✅ | Obsidyen grafit zemin + ince teknik ızgara, tek sinyal vurgusu (mint), 1 px saç teli paneller, monospaced sayılar, tikli ölçüm kadranı |
+| CleanMyMac seviyesi “Cosmic Glass” tasarım | ✅ | Derin kozmik gradyan + aurora ışıltıları (yavaş opaklık animasyonu, reduce-motion uyumlu), cam paneller (gloss + gradyan kenarlık + gölge), parlayan gradyan ikon karoları, gradyan butonlar, animasyonlu `HealthOrb`, gradyan grafikler |
+| Sidebar & sayfa başlıkları | ✅ | Gradyan ⌘ logosu, bölüm başına gradyan ikon, cam seçili satır; `PageHeader` 54 pt gradyan ikon + ağır yuvarlatılmış başlık |
 | Koyu / açık tema | ✅ | Dinamik renk token'ları (`NSColor` dynamic provider) |
 | Native SwiftUI, Charts, akıcı geçişler | ✅ | |
 | Türkçe | ✅ | |

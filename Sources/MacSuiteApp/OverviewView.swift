@@ -11,16 +11,15 @@ struct OverviewView: View {
                 PageHeader(
                     title: "Genel Bakış",
                     subtitle: "Canlı sistem durumu · her saniye güncellenir",
-                    systemImage: "gauge"
+                    systemImage: "gauge",
+                    colors: BrandPalette.brand
                 ) {
                     liveBadge
                 }
 
                 if let snapshot = model.snapshot {
-                    HStack(alignment: .top, spacing: 14) {
-                        healthCard
-                        chartsCard(snapshot)
-                    }
+                    heroCard(snapshot)
+                    chartsCard(snapshot)
                     metricsGrid(snapshot)
                     topProcessesCard
                 } else {
@@ -35,39 +34,32 @@ struct OverviewView: View {
 
     // MARK: - Yardımcılar
 
-    private func microLabel(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 9.5, weight: .bold))
-            .tracking(1.4)
-            .foregroundStyle(.secondary)
-    }
-
-    private var hairline: some View {
-        Rectangle()
-            .fill(Palette.hairline)
-            .frame(height: 1)
-    }
-
     private var liveBadge: some View {
         HStack(spacing: 7) {
-            Circle()
-                .fill(Palette.accent)
-                .frame(width: 6, height: 6)
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                let phase = (sin(context.date.timeIntervalSinceReferenceDate * 2.2) + 1) / 2
+                ZStack {
+                    Circle()
+                        .fill(Palette.accent.opacity(0.35 * (1 - phase)))
+                        .frame(width: 6 + 8 * phase, height: 6 + 8 * phase)
+                    Circle()
+                        .fill(Palette.accent)
+                        .frame(width: 6, height: 6)
+                }
+            }
+            .frame(width: 14, height: 14)
             Text("CANLI")
                 .font(.system(size: 9.5, weight: .bold))
                 .tracking(1.3)
                 .foregroundStyle(Palette.accent)
             Text("1 sn")
-                .font(.system(size: 9.5, weight: .medium).monospacedDigit())
+                .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 11)
         .padding(.vertical, 6)
-        .background(Palette.panel, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(Palette.hairline, lineWidth: 1)
-        )
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8))
     }
 
     private var loadingCard: some View {
@@ -82,97 +74,121 @@ struct OverviewView: View {
         .glassCard()
     }
 
-    // MARK: - Sağlık kartı
+    // MARK: - Hero (sağlık orbu + hızlı istatistikler)
 
-    private var healthCard: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            HStack(spacing: 8) {
-                microLabel("SİSTEM SAĞLIĞI")
-                Spacer()
-                if let health = model.healthScore {
-                    Badge(text: health.grade, systemImage: "sparkles", tint: healthTint(health.score))
-                }
-            }
-
+    private func heroCard(_ snapshot: SystemSnapshot) -> some View {
+        HStack(alignment: .center, spacing: 22) {
             if let health = model.healthScore {
-                HStack(alignment: .center, spacing: 16) {
-                    gauge(score: health.score)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(health.factors.isEmpty ? "Her şey yolunda" : "İyileştirme fırsatı var")
-                            .font(.system(size: 14, weight: .semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(health.factors.isEmpty ? "Kritik bir sorun yok." : "\(health.factors.count) etken değerlendirildi.")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                        Text("Ölçülebilir kriterlerle")
-                            .font(.system(size: 9.5))
-                            .foregroundStyle(.secondary.opacity(0.75))
-                    }
-                    Spacer(minLength: 0)
-                }
+                HealthOrb(score: health.score, grade: health.grade)
 
-                if !health.factors.isEmpty {
-                    hairline
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(health.factors.prefix(3)) { factor in
-                            HStack(alignment: .top, spacing: 8) {
-                                RoundedRectangle(cornerRadius: 1, style: .continuous)
-                                    .fill(factor.penalty >= 15 ? Palette.danger : Palette.warning)
-                                    .frame(width: 2, height: 25)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(factor.title)
-                                        .font(.system(size: 11.5, weight: .semibold))
-                                    Text("\(factor.detail) (−\(factor.penalty))")
-                                        .font(.system(size: 10))
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(2)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        Text("SİSTEM SAĞLIĞI")
+                            .font(.system(size: 10, weight: .bold))
+                            .tracking(1.4)
+                            .foregroundStyle(.secondary)
+                        Badge(text: health.grade, systemImage: "sparkles", tint: healthTint(health.score))
+                    }
+                    Text(healthHeadline(health))
+                        .font(.system(size: 25, weight: .heavy, design: .rounded))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                    Text(healthSummary(health))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if !health.factors.isEmpty {
+                        VStack(alignment: .leading, spacing: 7) {
+                            ForEach(health.factors.prefix(3)) { factor in
+                                HStack(alignment: .top, spacing: 8) {
+                                    Image(systemName: "exclamationmark.triangle.fill")
+                                        .font(.system(size: 10, weight: .semibold))
+                                        .foregroundStyle(factor.penalty >= 15 ? Palette.danger : Palette.warning)
+                                        .padding(.top, 2)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(factor.title)
+                                            .font(.system(size: 12, weight: .semibold))
+                                        Text("\(factor.detail) (−\(factor.penalty))")
+                                            .font(.system(size: 10.5))
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(2)
+                                    }
                                 }
                             }
+                            if health.factors.count > 3 {
+                                Text("+\(health.factors.count - 3) etken daha")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.secondary)
+                            }
                         }
-                        if health.factors.count > 3 {
-                            Text("+\(health.factors.count - 3) etken daha")
-                                .font(.system(size: 10))
-                                .foregroundStyle(.secondary)
-                        }
+                        .padding(.top, 2)
                     }
                 }
-            } else {
-                Text("Hesaplanıyor…")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+
+            quickStats(snapshot)
+                .frame(width: 318)
         }
-        .padding(16)
-        .frame(width: 306, alignment: .leading)
-        .glassCard()
+        .padding(20)
+        .glassCard(cornerRadius: 24)
     }
 
-    /// Hassas ölçüm cihazı hissi veren tikli gösterge kadranı (renkli halka/parlama yok).
-    private func gauge(score: Int) -> some View {
-        let activeCount = Int((Double(score) / 100.0 * 48.0).rounded())
-        let tint = healthTint(score)
-        return ZStack {
-            ForEach(0..<48, id: \.self) { index in
-                let isMajor = index % 4 == 0
-                Capsule()
-                    .fill(index < activeCount ? tint : Palette.hairlineStrong)
-                    .frame(width: isMajor ? 2 : 1.2, height: isMajor ? 8 : 5)
-                    .offset(y: -50)
-                    .rotationEffect(.degrees(Double(index) * 7.5))
-            }
-            Circle()
-                .stroke(Palette.hairline, lineWidth: 1)
-                .frame(width: 76, height: 76)
-            VStack(spacing: -3) {
-                Text("\(score)")
-                    .font(.system(size: 34, weight: .bold).monospacedDigit())
-                Text("/ 100")
-                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
-                    .tracking(0.5)
-                    .foregroundStyle(.secondary)
-            }
+    private func healthHeadline(_ health: HealthScore) -> String {
+        switch health.score {
+        case 90...100: return "Sistemin mükemmel durumda"
+        case 75..<90: return "Sistemin iyi durumda"
+        case 55..<75: return "Biraz bakımla daha iyi olur"
+        default: return "Acil bakım gerekiyor"
         }
-        .frame(width: 118, height: 118)
+    }
+
+    private func healthSummary(_ health: HealthScore) -> String {
+        if health.factors.isEmpty {
+            return "Kritik bir sorun yok. Ölçülebilir kriterlerin tamamı sağlıklı görünüyor."
+        }
+        return "\(health.factors.count) etken değerlendirildi. Ölçülebilir kriterlerden hesaplanır; aşağıdaki adımlar puanı yükseltir."
+    }
+
+    private func quickStats(_ snapshot: SystemSnapshot) -> some View {
+        let diskTotal = snapshot.disk.totalBytes
+        let diskFraction = diskTotal > 0 ? Double(snapshot.disk.usedBytes) / Double(diskTotal) : 0
+        let diskDanger = diskFraction > 0.9
+        return LazyVGrid(
+            columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+            spacing: 10
+        ) {
+            HeroStatChip(
+                title: "CPU",
+                value: String(format: "%.0f%%", snapshot.cpu.total),
+                detail: "\(snapshot.info.logicalCores) iş parçacığı",
+                systemImage: "cpu",
+                colors: BrandPalette.aqua
+            )
+            HeroStatChip(
+                title: "Bellek",
+                value: "\(ByteFormatter.string(snapshot.memory.usedBytes)) / \(ByteFormatter.string(snapshot.memory.totalBytes))",
+                detail: snapshot.memory.pressure.rawValue,
+                systemImage: "memorychip",
+                colors: BrandPalette.violetBlue
+            )
+            HeroStatChip(
+                title: "Disk Boş",
+                value: ByteFormatter.string(snapshot.disk.freeBytes),
+                detail: diskDanger ? "kritik doluluk" : "%\(Int((diskFraction * 100).rounded())) dolu",
+                systemImage: "internaldrive",
+                colors: diskDanger ? [BrandPalette.coral, BrandPalette.amber] : BrandPalette.sunset,
+                valueTint: diskDanger ? Palette.danger : .primary
+            )
+            HeroStatChip(
+                title: "Ağ",
+                value: "↓ \(formatSpeed(snapshot.network.downloadBytesPerSecond))",
+                detail: "↑ \(formatSpeed(snapshot.network.uploadBytesPerSecond))",
+                systemImage: "network",
+                colors: BrandPalette.cool
+            )
+        }
     }
 
     // MARK: - Grafikler
@@ -183,9 +199,16 @@ struct OverviewView: View {
             persisted: model.persistedHistory,
             now: snapshot.timestamp
         )
-        return VStack(alignment: .leading, spacing: 11) {
-            HStack(spacing: 8) {
-                microLabel("PERFORMANS GEÇMİŞİ")
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                IconTile(systemName: "chart.xyaxis.line", colors: BrandPalette.violetBlue, size: 32)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Performans Geçmişi")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                    Text("CPU ve bellek · \(model.chartWindow.title) penceresi")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Picker("Pencere", selection: $model.chartWindow) {
                     ForEach(ChartWindow.allCases) { window in
@@ -194,14 +217,14 @@ struct OverviewView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 240)
+                .frame(width: 250)
             }
 
             if points.count < 2 {
                 VStack(spacing: 8) {
                     Image(systemName: "waveform.path.ecg")
-                        .font(.system(size: 24, weight: .medium))
-                        .foregroundStyle(.secondary.opacity(0.6))
+                        .font(.system(size: 26, weight: .medium))
+                        .foregroundStyle(Palette.accent.opacity(0.65))
                     Text(model.chartWindow.usesPersistedMinuteSamples
                          ? "Bu pencere için dakikalık kayıtlar biriktikçe grafik dolacak."
                          : "Grafik için birkaç saniyelik ölçüm bekleniyor…")
@@ -209,15 +232,24 @@ struct OverviewView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
-                .frame(maxWidth: .infinity, minHeight: 186)
+                .frame(maxWidth: .infinity, minHeight: 170)
             } else {
-                chartHeader(title: "CPU kullanımı", value: String(format: "%.0f%%", snapshot.cpu.total), tint: Palette.accent)
-                cpuChart(points)
-                    .frame(height: 82)
-                hairline
-                chartHeader(title: "Bellek kullanımı", value: ByteFormatter.string(snapshot.memory.usedBytes), tint: Palette.info)
-                memoryChart(points)
-                    .frame(height: 66)
+                HStack(spacing: 14) {
+                    chartBlock(
+                        title: "CPU kullanımı",
+                        value: String(format: "%.0f%%", snapshot.cpu.total),
+                        tint: BrandPalette.mint
+                    ) {
+                        cpuChart(points)
+                    }
+                    chartBlock(
+                        title: "Bellek kullanımı",
+                        value: ByteFormatter.string(snapshot.memory.usedBytes),
+                        tint: BrandPalette.violet
+                    ) {
+                        memoryChart(points)
+                    }
+                }
             }
         }
         .padding(16)
@@ -225,16 +257,25 @@ struct OverviewView: View {
         .glassCard()
     }
 
-    private func chartHeader(title: String, value: String, tint: Color) -> some View {
-        HStack {
-            Text(title)
-                .font(.system(size: 10.5, weight: .medium))
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value)
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(tint)
+    private func chartBlock<Content: View>(
+        title: String,
+        value: String,
+        tint: Color,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(title)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(value)
+                    .font(.system(size: 12, weight: .bold).monospacedDigit())
+                    .foregroundStyle(tint)
+            }
+            content()
         }
+        .frame(maxWidth: .infinity)
     }
 
     private func cpuChart(_ points: [MetricPoint]) -> some View {
@@ -246,7 +287,7 @@ struct OverviewView: View {
             .interpolationMethod(.catmullRom)
             .foregroundStyle(
                 LinearGradient(
-                    colors: [Palette.accent.opacity(0.20), Palette.accent.opacity(0.01)],
+                    colors: [BrandPalette.mint.opacity(0.30), BrandPalette.cyan.opacity(0.02)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -256,12 +297,24 @@ struct OverviewView: View {
                 y: .value("CPU", point.cpuPercent)
             )
             .interpolationMethod(.catmullRom)
-            .foregroundStyle(Palette.accent)
-            .lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            .foregroundStyle(
+                LinearGradient(
+                    colors: [BrandPalette.mint, BrandPalette.cyan],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
         }
         .chartYScale(domain: 0...100)
         .chartYAxis { AxisMarks(position: .leading, values: [0, 50, 100]) }
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
+        .chartPlotStyle { plotArea in
+            plotArea
+                .background(Color.white.opacity(0.035))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .frame(height: 122)
     }
 
     private func memoryChart(_ points: [MetricPoint]) -> some View {
@@ -273,7 +326,7 @@ struct OverviewView: View {
             .interpolationMethod(.catmullRom)
             .foregroundStyle(
                 LinearGradient(
-                    colors: [Palette.info.opacity(0.18), Palette.info.opacity(0.01)],
+                    colors: [BrandPalette.violet.opacity(0.30), BrandPalette.violet.opacity(0.02)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -283,14 +336,26 @@ struct OverviewView: View {
                 y: .value("Bellek", Double(point.memoryUsedBytes) / 1_073_741_824)
             )
             .interpolationMethod(.catmullRom)
-            .foregroundStyle(Palette.info)
-            .lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            .foregroundStyle(
+                LinearGradient(
+                    colors: [BrandPalette.pink, BrandPalette.violet],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
         }
         .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) }
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
+        .chartPlotStyle { plotArea in
+            plotArea
+                .background(Color.white.opacity(0.035))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .frame(height: 122)
     }
 
-    // MARK: - Metrik ızgarası
+    // MARK: - Metrik kartları
 
     private func metricsGrid(_ snapshot: SystemSnapshot) -> some View {
         LazyVGrid(
@@ -312,45 +377,45 @@ struct OverviewView: View {
 
     private func metricCard<Content: View>(
         _ title: String,
+        subtitle: String,
         icon: String,
-        trailing: String? = nil,
+        colors: [Color],
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                Text(title.uppercased())
-                    .font(.system(size: 9.5, weight: .bold))
-                    .tracking(1.3)
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 4)
-                if let trailing {
-                    Text(trailing)
-                        .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
+            HStack(spacing: 10) {
+                IconTile(systemName: icon, colors: colors, size: 34)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title.uppercased())
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(1.0)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                    Text(subtitle)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.secondary.opacity(0.85))
+                        .lineLimit(1)
                 }
-                Image(systemName: icon)
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Palette.accent)
+                Spacer(minLength: 0)
             }
             content()
             Spacer(minLength: 0)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
-        .glassCard()
+        .padding(15)
+        .frame(maxWidth: .infinity, minHeight: 172, alignment: .topLeading)
+        .glassCard(cornerRadius: 20)
     }
 
     private func bigValue(_ text: String, unit: String? = nil, tint: Color = .primary) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text(text)
-                .font(.system(size: 26, weight: .bold).monospacedDigit())
+                .font(.system(size: 28, weight: .heavy, design: .rounded).monospacedDigit())
                 .foregroundStyle(tint)
                 .lineLimit(1)
-                .minimumScaleFactor(0.68)
+                .minimumScaleFactor(0.66)
             if let unit {
                 Text(unit)
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -364,25 +429,31 @@ struct OverviewView: View {
                 .tracking(1.0)
                 .foregroundStyle(.secondary.opacity(0.75))
             Text(value)
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.primary.opacity(0.9))
+                .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                .foregroundStyle(.primary.opacity(0.92))
                 .lineLimit(1)
         }
     }
 
     private func cpuCard(_ snapshot: SystemSnapshot) -> some View {
-        metricCard("CPU", icon: "cpu", trailing: "\(snapshot.info.logicalCores) İŞ PARÇACIĞI") {
-            bigValue(String(format: "%.0f%%", snapshot.cpu.total), tint: Palette.accent)
+        metricCard("CPU", subtitle: "\(snapshot.info.logicalCores) iş parçacığı", icon: "cpu", colors: BrandPalette.aqua) {
+            bigValue(String(format: "%.0f%%", snapshot.cpu.total), tint: BrandPalette.mint)
             HStack(alignment: .bottom, spacing: 4) {
                 ForEach(Array(snapshot.cpu.perCore.enumerated()), id: \.offset) { _, value in
                     let ratio = min(1, max(0, value / 100))
-                    RoundedRectangle(cornerRadius: 1, style: .continuous)
-                        .fill(ratio >= 0.85 ? Palette.warning : Palette.accent.opacity(ratio > 0 ? 0.92 : 0.22))
-                        .frame(width: 6, height: max(3, 30 * ratio))
+                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: ratio >= 0.85 ? BrandPalette.sunset : BrandPalette.aqua,
+                                startPoint: .bottom,
+                                endPoint: .top
+                            )
+                        )
+                        .frame(width: 7, height: max(4, 30 * ratio))
+                        .shadow(color: BrandPalette.cyan.opacity(0.35), radius: 2.5, x: 0, y: 1)
                 }
             }
             .frame(height: 30, alignment: .bottom)
-            hairline
             Text("Yük: " + snapshot.info.loadAverage.map { String(format: "%.2f", $0) }.joined(separator: " · "))
                 .font(.system(size: 10, weight: .medium).monospacedDigit())
                 .foregroundStyle(.secondary)
@@ -393,13 +464,9 @@ struct OverviewView: View {
     private func memoryCard(_ snapshot: SystemSnapshot) -> some View {
         let memory = snapshot.memory
         let fraction = memory.totalBytes > 0 ? Double(memory.usedBytes) / Double(memory.totalBytes) : 0
-        return metricCard("Bellek", icon: "memorychip", trailing: memory.pressure.rawValue.uppercased()) {
-            bigValue(
-                ByteFormatter.string(memory.usedBytes),
-                unit: "/ \(ByteFormatter.string(memory.totalBytes))"
-            )
-            GradientProgressBar(value: fraction, tint: memoryPressureTint(memory.pressure), height: 4)
-            hairline
+        return metricCard("Bellek", subtitle: "Baskı: \(memory.pressure.rawValue)", icon: "memorychip", colors: BrandPalette.violetBlue) {
+            bigValue(ByteFormatter.string(memory.usedBytes), unit: "/ \(ByteFormatter.string(memory.totalBytes))")
+            GradientProgressBar(value: fraction, tint: memoryPressureTint(memory.pressure), height: 5)
             HStack(spacing: 0) {
                 statPair("Sıkıştırılmış", ByteFormatter.string(memory.compressedBytes))
                 Spacer(minLength: 6)
@@ -412,14 +479,13 @@ struct OverviewView: View {
         let disk = snapshot.disk
         let fraction = disk.totalBytes > 0 ? Double(disk.usedBytes) / Double(disk.totalBytes) : 0
         let danger = fraction > 0.9
-        return metricCard("Disk", icon: "internaldrive", trailing: "%\(Int((fraction * 100).rounded())) DOLU") {
+        return metricCard("Disk", subtitle: "%\(Int((fraction * 100).rounded())) dolu", icon: "internaldrive", colors: BrandPalette.sunset) {
             bigValue(
                 ByteFormatter.string(disk.freeBytes),
                 unit: "boş",
                 tint: danger ? Palette.danger : .primary
             )
-            GradientProgressBar(value: fraction, tint: danger ? Palette.danger : Palette.accent, height: 4)
-            hairline
+            GradientProgressBar(value: fraction, tint: danger ? Palette.danger : BrandPalette.amber, height: 5)
             HStack(spacing: 0) {
                 statPair("Okuma", formatSpeed(disk.readBytesPerSecond))
                 Spacer(minLength: 6)
@@ -430,16 +496,16 @@ struct OverviewView: View {
 
     private func networkCard(_ snapshot: SystemSnapshot) -> some View {
         let network = snapshot.network
-        return metricCard("Ağ", icon: "network", trailing: "TÜM ARAYÜZLER") {
-            HStack(alignment: .top, spacing: 18) {
+        return metricCard("Ağ", subtitle: "Tüm arayüzler", icon: "network", colors: BrandPalette.cool) {
+            HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("İNDİRME")
                         .font(.system(size: 8.5, weight: .bold))
                         .tracking(1.0)
                         .foregroundStyle(.secondary.opacity(0.75))
                     Text("↓ \(formatSpeed(network.downloadBytesPerSecond))")
-                        .font(.system(size: 15, weight: .bold).monospacedDigit())
-                        .foregroundStyle(Palette.accent)
+                        .font(.system(size: 15, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(BrandPalette.mint)
                         .lineLimit(1)
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -448,13 +514,12 @@ struct OverviewView: View {
                         .tracking(1.0)
                         .foregroundStyle(.secondary.opacity(0.75))
                     Text("↑ \(formatSpeed(network.uploadBytesPerSecond))")
-                        .font(.system(size: 15, weight: .bold).monospacedDigit())
-                        .foregroundStyle(Palette.info)
+                        .font(.system(size: 15, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(BrandPalette.cyan)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
-            hairline
             HStack(spacing: 0) {
                 statPair("Alınan", ByteFormatter.string(network.totalReceivedBytes))
                 Spacer(minLength: 6)
@@ -464,37 +529,35 @@ struct OverviewView: View {
     }
 
     private func gpuCard(_ snapshot: SystemSnapshot) -> some View {
-        metricCard("GPU", icon: "display", trailing: "API KISITI") {
+        metricCard("GPU", subtitle: "Kullanım API'si yok", icon: "display", colors: BrandPalette.pinkViolet) {
             Text(snapshot.gpu.name ?? "Algılanmadı")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 19, weight: .bold, design: .rounded))
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.7)
             HStack(spacing: 6) {
                 if let vram = model.hardwareReport?.gpuVRAM {
-                    Badge(text: "VRAM \(vram)", systemImage: "memorychip", tint: Palette.accent)
+                    Badge(text: "VRAM \(vram)", systemImage: "memorychip", tint: BrandPalette.pink)
                 }
                 if let metal = model.hardwareReport?.gpuMetal {
-                    Badge(text: metal, systemImage: "checkmark.seal.fill", tint: Palette.info)
+                    Badge(text: metal, systemImage: "checkmark.seal.fill", tint: BrandPalette.violet)
                 }
             }
-            hairline
             Text("Kullanım yüzdesi Intel/AMD genel API'siyle ölçülemez")
-                .font(.system(size: 10))
+                .font(.system(size: 10.5))
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
         }
     }
 
     private func systemCard(_ snapshot: SystemSnapshot) -> some View {
-        metricCard("Sistem", icon: "desktopcomputer", trailing: snapshot.info.architecture.uppercased()) {
+        metricCard("Sistem", subtitle: snapshot.info.architecture, icon: "desktopcomputer", colors: BrandPalette.green) {
             Text("macOS \(snapshot.info.macOSVersion)")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 21, weight: .bold, design: .rounded))
                 .lineLimit(1)
             Text(snapshot.info.hardwareModel)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-            hairline
             statPair("Çalışma süresi", formatUptime(snapshot.info.uptime))
         }
     }
@@ -503,30 +566,19 @@ struct OverviewView: View {
 
     private var topProcessesCard: some View {
         let top = Array(model.processes.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(5))
-        return VStack(alignment: .leading, spacing: 9) {
-            HStack {
-                microLabel("EN YOĞUN İŞLEMLER")
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                IconTile(systemName: "list.number", colors: BrandPalette.cool, size: 32)
+                Text("En Yoğun İşlemler")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
                 Spacer()
-                Button("TÜMÜNÜ GÖR") {
+                Button("Tümünü Gör →") {
                     model.section = .processes
                 }
                 .buttonStyle(.plain)
-                .font(.system(size: 9.5, weight: .bold))
-                .tracking(1.2)
+                .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(Palette.accent)
             }
-
-            HStack(spacing: 10) {
-                Text("İŞLEM").frame(maxWidth: .infinity, alignment: .leading)
-                Text("PID").frame(width: 50, alignment: .trailing)
-                Text("CPU").frame(width: 106, alignment: .trailing)
-                Text("BELLEK").frame(width: 64, alignment: .trailing)
-            }
-            .font(.system(size: 8.5, weight: .bold))
-            .tracking(1.1)
-            .foregroundStyle(.secondary.opacity(0.75))
-
-            hairline
 
             if top.isEmpty {
                 Text("İşlem verisi bekleniyor…")
@@ -535,40 +587,180 @@ struct OverviewView: View {
             } else {
                 ForEach(Array(top.enumerated()), id: \.element.id) { index, process in
                     HStack(spacing: 10) {
-                        Text(String(format: "%02d", index + 1))
-                            .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(.secondary.opacity(0.7))
-                            .frame(width: 20, alignment: .leading)
-                        Text(process.name)
-                            .font(.system(size: 12, weight: .medium))
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("\(process.pid)")
-                            .font(.system(size: 10.5).monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(width: 50, alignment: .trailing)
-                        HStack(spacing: 7) {
-                            GradientProgressBar(value: min(1, process.cpuPercent / 100), tint: Palette.accent, height: 3)
-                                .frame(width: 40)
-                            Text(String(format: "%.1f%%", process.cpuPercent))
-                                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                                .foregroundStyle(process.cpuPercent >= 50 ? Palette.warning : Color.primary.opacity(0.9))
-                                .frame(width: 54, alignment: .trailing)
+                        Text("\(index + 1)")
+                            .font(.system(size: 11, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .frame(width: 24, height: 24)
+                            .background(
+                                LinearGradient(colors: rankGradient(index), startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            )
+                            .shadow(color: rankGradient(index).last?.opacity(0.45) ?? .clear, radius: 4, x: 0, y: 2)
+
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(process.name)
+                                .font(.system(size: 12.5, weight: .semibold))
+                                .lineLimit(1)
+                            Text("PID \(process.pid)")
+                                .font(.system(size: 10).monospacedDigit())
+                                .foregroundStyle(.secondary)
                         }
-                        .frame(width: 106, alignment: .trailing)
+                        Spacer(minLength: 8)
+                        GradientProgressBar(value: min(1, process.cpuPercent / 100), tint: BrandPalette.cyan, height: 4)
+                            .frame(width: 60)
+                        Text(String(format: "%.1f%%", process.cpuPercent))
+                            .font(.system(size: 12, weight: .bold).monospacedDigit())
+                            .foregroundStyle(process.cpuPercent >= 50 ? Palette.warning : BrandPalette.mint)
+                            .frame(width: 58, alignment: .trailing)
                         Text(ByteFormatter.string(process.memoryBytes))
-                            .font(.system(size: 10.5, weight: .medium).monospacedDigit())
+                            .font(.system(size: 11, weight: .medium).monospacedDigit())
                             .foregroundStyle(.secondary)
                             .frame(width: 64, alignment: .trailing)
                     }
-                    .padding(.vertical, 4.5)
+                    .padding(.vertical, 4)
                     if index < top.count - 1 {
-                        hairline.opacity(0.62)
+                        Rectangle()
+                            .fill(Palette.hairline)
+                            .frame(height: 1)
+                            .opacity(0.6)
                     }
                 }
             }
         }
         .padding(16)
         .glassCard()
+    }
+
+    private func rankGradient(_ index: Int) -> [Color] {
+        switch index {
+        case 0: return BrandPalette.sunset
+        case 1: return BrandPalette.cool
+        case 2: return BrandPalette.violetBlue
+        case 3: return BrandPalette.pinkViolet
+        default: return BrandPalette.aqua
+        }
+    }
+}
+
+// MARK: - Sağlık orbu
+
+struct HealthOrb: View {
+    let score: Int
+    let grade: String
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var rotate = false
+
+    private var tint: Color { healthTint(score) }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [tint.opacity(0.30), .clear],
+                        center: .center,
+                        startRadius: 12,
+                        endRadius: 108
+                    )
+                )
+                .frame(width: 224, height: 224)
+
+            Circle()
+                .stroke(Color.white.opacity(0.08), lineWidth: 14)
+                .frame(width: 166, height: 166)
+
+            Circle()
+                .trim(from: 0, to: CGFloat(score) / 100)
+                .stroke(
+                    AngularGradient(
+                        colors: [tint.opacity(0.55), tint, Color.white.opacity(0.95), tint],
+                        center: .center,
+                        startAngle: .degrees(0),
+                        endAngle: .degrees(360)
+                    ),
+                    style: StrokeStyle(lineWidth: 14, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .frame(width: 166, height: 166)
+                .shadow(color: tint.opacity(0.65), radius: 12, x: 0, y: 0)
+                .animation(.easeOut(duration: 0.8), value: score)
+
+            Circle()
+                .stroke(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 1.2, dash: [2, 7]))
+                .frame(width: 192, height: 192)
+                .rotationEffect(.degrees(rotate ? 360 : 0))
+
+            Circle()
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.11), Color.white.opacity(0.02)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(width: 128, height: 128)
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.10), lineWidth: 1))
+
+            VStack(spacing: -2) {
+                Text("\(score)")
+                    .font(.system(size: 48, weight: .heavy, design: .rounded).monospacedDigit())
+                Text("/ 100")
+                    .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                    .tracking(0.6)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: 204, height: 204)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.linear(duration: 26).repeatForever(autoreverses: false)) {
+                rotate = true
+            }
+        }
+    }
+}
+
+// MARK: - Hero istatistik çipi
+
+struct HeroStatChip: View {
+    let title: String
+    let value: String
+    let detail: String
+    let systemImage: String
+    let colors: [Color]
+    var valueTint: Color = .primary
+
+    var body: some View {
+        HStack(spacing: 9) {
+            IconTile(systemName: systemImage, colors: colors, size: 32)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title.uppercased())
+                    .font(.system(size: 8.5, weight: .bold))
+                    .tracking(1.0)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Text(value)
+                    .font(.system(size: 12.5, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(valueTint)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                Text(detail)
+                    .font(.system(size: 9.5))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.white.opacity(0.05))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
+        )
     }
 }

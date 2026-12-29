@@ -1,6 +1,27 @@
 import SwiftUI
 import MacSuiteCore
 
+extension SidebarSection {
+    var tileGradient: [Color] {
+        switch self {
+        case .overview: return BrandPalette.aqua
+        case .processes: return BrandPalette.cool
+        case .startup: return BrandPalette.royal
+        case .storage: return BrandPalette.sunset
+        case .hardware: return BrandPalette.pinkViolet
+        case .security: return BrandPalette.green
+        case .dashboard: return BrandPalette.brand
+        case .cache: return BrandPalette.sunset
+        case .logs: return BrandPalette.cool
+        case .trash: return [BrandPalette.coral, BrandPalette.pink]
+        case .uninstaller: return BrandPalette.violetBlue
+        case .duplicates: return [BrandPalette.pink, BrandPalette.violet]
+        case .history: return BrandPalette.aqua
+        case .reports: return BrandPalette.violetBlue
+        }
+    }
+}
+
 struct SidebarView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -8,40 +29,66 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             brandHeader
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 12) {
                     sidebarSection("Sistem", items: [.overview, .processes, .startup, .storage, .hardware, .security])
                     sidebarSection("Temizlik", items: [.dashboard, .cache, .logs, .trash, .uninstaller, .duplicates])
                     sidebarSection("Kayıtlar", items: [.history, .reports])
                 }
-                .padding(.horizontal, 8)
-                .padding(.top, 10)
-                .padding(.bottom, 14)
+                .padding(.horizontal, 10)
+                .padding(.top, 8)
+                .padding(.bottom, 10)
             }
             footer
         }
-        .background(Palette.sidebar.ignoresSafeArea())
-        .navigationSplitViewColumnWidth(min: 222, ideal: 238, max: 280)
+        .background(
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                LinearGradient(
+                    colors: [Color.white.opacity(0.05), Color.clear, Color.black.opacity(0.22)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .ignoresSafeArea()
+        )
+        .navigationSplitViewColumnWidth(min: 222, ideal: 240, max: 285)
     }
 
-    // MARK: - Marka
+    // MARK: - Marka başlığı
 
     private var brandHeader: some View {
         HStack(spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(Palette.tile)
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(Palette.hairlineStrong, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: BrandPalette.brand,
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.38), Color.clear],
+                            startPoint: .topLeading,
+                            endPoint: .center
+                        )
+                    )
                 Image(systemName: "command")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Palette.accent)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
             }
-            .frame(width: 30, height: 30)
+            .frame(width: 36, height: 36)
+            .overlay(
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.40), lineWidth: 0.8)
+            )
+            .shadow(color: BrandPalette.teal.opacity(0.55), radius: 10, x: 0, y: 4)
 
-            VStack(alignment: .leading, spacing: 1.5) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text("MacSuite")
-                    .font(.system(size: 14.5, weight: .semibold))
-                    .tracking(-0.2)
+                    .font(.system(size: 16, weight: .heavy, design: .rounded))
                 Text("SYSTEM SUITE")
                     .font(.system(size: 8.5, weight: .bold))
                     .tracking(1.6)
@@ -51,8 +98,8 @@ struct SidebarView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 14)
-        .padding(.top, 12)
-        .padding(.bottom, 12)
+        .padding(.top, 10)
+        .padding(.bottom, 10)
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(Palette.hairline)
@@ -69,7 +116,7 @@ struct SidebarView: View {
                 .tracking(1.6)
                 .foregroundStyle(.secondary.opacity(0.72))
                 .padding(.horizontal, 10)
-                .padding(.bottom, 5)
+                .padding(.bottom, 3)
 
             ForEach(items) { section in
                 SidebarRow(
@@ -96,7 +143,7 @@ struct SidebarView: View {
             return nil
         case .security:
             if model.securityChecks.isEmpty { return nil }
-            return model.securityWarningCount > 0 ? "\(model.securityWarningCount)!" : "OK"
+            return model.securityWarningCount > 0 ? "\(model.securityWarningCount) uyarı" : "OK"
         case .dashboard:
             return ByteFormatter.string(model.report.totalBytes)
         case .cache:
@@ -135,7 +182,7 @@ struct SidebarView: View {
                     .foregroundStyle(.secondary.opacity(0.8))
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 9)
+            .padding(.vertical, 7)
         }
     }
 }
@@ -152,13 +199,31 @@ struct SidebarRow: View {
         Button(action: action) {
             HStack(spacing: 9) {
                 Image(systemName: section.systemImage)
-                    .font(.system(size: 12.5, weight: isSelected ? .semibold : .medium))
-                    .foregroundStyle(isSelected ? Palette.accent : Color.secondary)
-                    .frame(width: 20)
+                    .font(.system(size: 11.5, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 26, height: 26)
+                    .background(
+                        LinearGradient(
+                            colors: section.tileGradient,
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(Color.white.opacity(isSelected ? 0.50 : 0.25), lineWidth: 0.7)
+                    )
+                    .shadow(
+                        color: (section.tileGradient.last ?? .blue).opacity(isSelected ? 0.55 : 0.25),
+                        radius: isSelected ? 6 : 3,
+                        x: 0,
+                        y: 2
+                    )
 
                 Text(section.title)
-                    .font(.system(size: 12.5, weight: isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? Color.primary : Color.primary.opacity(0.82))
+                    .font(.system(size: 12.5, weight: isSelected ? .semibold : .medium))
+                    .foregroundStyle(isSelected ? Color.white : Color.primary.opacity(0.88))
                     .lineLimit(1)
 
                 Spacer(minLength: 4)
@@ -166,28 +231,43 @@ struct SidebarRow: View {
                 if let badge {
                     Text(badge)
                         .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(isSelected ? Palette.accent : Color.secondary.opacity(0.85))
+                        .foregroundStyle(isSelected ? Color.white.opacity(0.92) : Color.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(
+                            isSelected ? Color.white.opacity(0.16) : Color.white.opacity(0.055),
+                            in: Capsule()
+                        )
                         .lineLimit(1)
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6.5)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4.5)
             .background {
-                ZStack(alignment: .leading) {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(Palette.selection)
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .strokeBorder(Palette.hairline, lineWidth: 1)
-                        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                            .fill(Palette.accent)
-                            .frame(width: 2.5, height: 14)
-                            .padding(.leading, 0)
-                    } else if isHovering {
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(Palette.hover)
-                    }
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.16), Color.white.opacity(0.06)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        colors: [Color.white.opacity(0.34), Color.white.opacity(0.06)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 1
+                                )
+                        )
+                        .shadow(color: Color.black.opacity(0.28), radius: 8, x: 0, y: 4)
+                } else if isHovering {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Palette.hover)
                 }
             }
             .contentShape(Rectangle())
