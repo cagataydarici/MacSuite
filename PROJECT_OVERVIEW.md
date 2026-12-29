@@ -1,6 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
-**Sürüm:** 0.3.4 (Faz 1 + StartupManager + Menü Çubuğu + Duplicate Finder + Raporlar) · **Tarih:** 29.12.2026
+**Sürüm:** 0.3.5 (Faz 1 + StartupManager + Menü Çubuğu + Duplicate Finder + Raporlar + Ciddi Arayüz) · **Tarih:** 29.12.2026
 **Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.
@@ -47,6 +47,7 @@ Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve
 - **Menü Çubuğu (MenuBarExtra):** Çalışırken menü çubuğunda canlı `CPU % · RAM %` (seçime göre Ağ/Disk/GPU); tıklanınca canlı panel (CPU, bellek/baskı, disk, ağ, GPU, sağlık skoru), gösterge seçimleri, 1/2/5 sn yenileme aralığı, "MacSuite'ı Aç" ve "Çıkış". Ana pencere kapansa da uygulama menü çubuğunda çalışmaya devam eder; hafif örnekleme süreç listesini taramaz.
 - **Yinelenenler (Duplicate Finder):** Seçilen klasörde (veya hızlı klasörlerde) boyut ön elemesi → ilk 64 KB SHA-256 → tam SHA-256 ile birebir aynı dosyaları gruplama; hard link farkındalığı (inode; ek alan sayılmaz, silinemez), symlink/paket reddi, 100 KB/1 MB/10 MB eşiği, iptal + ilerleme, "Önerilen: sakla", kullanıcı seçimiyle onaylı Çöp Kutusu'na taşıma, özet sheet'i ve audit log. Benzer fotoğraf (perceptual hash) ve APFS klon ayrıntısı sınırlıdır.
 - **Raporlar:** Sistem, sağlık, anlık metrikler, donanım, güvenlik, depolama, başlangıç, en yoğun 15 işlem, temizlik geçmişi ve denetim kaydını tek belgede birleştiren `ReportDocument` (schemaVersion 1.0); **JSON**, **CSV** (RFC 4180 kaçışlı) ve kendi kendine yeterli **HTML** (gömülü CSS, açık/koyu tema, kaçışlı içerik) dışa aktarma; Raporlar sayfasında bölüm önizlemesi + `NSSavePanel` ile kaydetme + `report.export` denetim kaydı.
+- **Arayüz (v0.3.5):** ciddi, keskin monokrom tasarım sistemi — obsidyen grafit + ince teknik ızgara, tek sinyal vurgusu (mint), 1 px saç teli paneller, mono sayılar, tikli ölçüm kadranı, tablo düzeninde işlem listesi, özel kenar çubuğu; açık/koyu tema uyumlu dinamik token'lar.
 - **Altyapı:** `MacSuiteCore` kütüphanesi, `temizmac` CLI, SwiftUI uygulaması, ikon, `dist/MacSuite.app` paketleme, **33 birim testi**.
 
 ## 4. Hızlı Başlangıç

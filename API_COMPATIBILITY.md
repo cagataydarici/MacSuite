@@ -47,6 +47,7 @@ Apple Silicon ve diğer macOS sürümleri bu sürümde test edilmemiştir.
 | GPU / grafik | Metal, SwiftUI, Charts | ✅ | macOS 13+ |
 | Menü çubuğu göstergeleri | SwiftUI `MenuBarExtra` (`.window` stili; NSStatusItem tabanlı) + `openWindow(id:)` | ✅ | Dinamik etiket; 1/2/5 sn hafif örnekleme; seçimler `UserDefaults`'ta |
 | Rapor dışa aktarma | `JSONEncoder` (ISO8601), `NSSavePanel`, `Data.write(options: .atomic)` | ✅ | JSON/CSV/HTML; HTML kaçışı + CSV formül enjeksiyonu önlemi |
+| Tasarım sistemi | SwiftUI `Canvas` (teknik ızgara), `NSColor(name:dynamicProvider:)` (açık/koyu token'lar), `Charts` | ✅ | Monokrom + tek vurgu; animasyon yok (düşük tüketim) |
 | GPU menü çubuğu göstergesi | — | 🟡 | Kullanım API'si olmadığından "GPU —" gösterilir |
 | Yalnızca menü çubuğunda çalışma (Dock ikonu gizleme) | `LSUIElement` / `NSApp.setActivationPolicy(.accessory)` | ⬜ | Planlanan; şu an Dock ikonu kalır |
 

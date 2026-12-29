@@ -101,31 +101,19 @@ struct HardwareView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .onAppear { model.loadHardware() }
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Donanım")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                if let report = model.hardwareReport {
-                    Text("\(report.system.hardwareModel) · macOS \(report.system.macOSVersion) (\(report.system.buildNumber))")
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text("Donanım bilgileri yükleniyor…")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-        }
+        PageHeader(
+            title: "Donanım",
+            subtitle: model.hardwareReport.map {
+                "\($0.system.hardwareModel) · macOS \($0.system.macOSVersion) (\($0.system.buildNumber))"
+            } ?? "Donanım bilgileri yükleniyor…",
+            systemImage: "desktopcomputer",
+            colors: BrandPalette.pinkViolet
+        )
     }
 
     private func batteryRows(_ report: HardwareReport) -> [(String, String)] {
@@ -190,9 +178,11 @@ struct InfoCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(title, systemImage: icon)
-                .font(.headline)
-                .foregroundStyle(tint)
+            HStack(spacing: 9) {
+                IconTile(systemName: icon, colors: [tint, tint.opacity(0.55)], size: 28)
+                Text(title)
+                    .font(.headline)
+            }
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .top, spacing: 10) {
                     Text(row.0)

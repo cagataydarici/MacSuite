@@ -28,13 +28,7 @@ struct DuplicatesView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .alert("Yinelenen dosyalar Çöp Kutusu'na taşınsın mı?", isPresented: $model.showDuplicateConfirmation) {
             Button("Vazgeç", role: .cancel) {}
             Button("Çöp Kutusu'na Taşı", role: .destructive) {
@@ -52,18 +46,17 @@ struct DuplicatesView: View {
     // MARK: - Başlık
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Yinelenenler")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text("SHA-256 içerik karşılaştırması — silmeden önce her dosyayı sen onaylarsın.")
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        PageHeader(
+            title: "Yinelenenler",
+            subtitle: "SHA-256 içerik karşılaştırması — silmeden önce her dosyayı sen onaylarsın.",
+            systemImage: "doc.on.doc.fill",
+            colors: BrandPalette.sunset
+        ) {
             if model.isScanningDuplicates {
                 Button("İptal") {
                     model.cancelDuplicateScan()
                 }
+                .buttonStyle(.bordered)
                 .controlSize(.large)
             } else {
                 Button {
@@ -71,8 +64,9 @@ struct DuplicatesView: View {
                 } label: {
                     Label("Tara", systemImage: "magnifyingglass")
                 }
-                .controlSize(.large)
+                .buttonStyle(GradientButtonStyle(colors: BrandPalette.sunset))
                 .disabled(model.duplicateRoot == nil)
+                .opacity(model.duplicateRoot == nil ? 0.5 : 1)
             }
         }
     }
@@ -148,8 +142,11 @@ struct DuplicatesView: View {
                 }
             }
             if let progress = model.duplicateProgress, progress.total > 0 {
-                ProgressView(value: min(1, max(0, Double(progress.processed) / Double(progress.total))))
-                    .tint(.accentColor)
+                GradientProgressBar(
+                    value: Double(progress.processed) / Double(progress.total),
+                    tint: BrandPalette.amber,
+                    height: 7
+                )
             }
             Text("Önce dosya boyutu, sonra ilk 64 KB ve tam SHA-256 karşılaştırılır; büyük dosyalar önceliklidir. Paketler (.app vb.), sembolik bağlantılar ve gizli dosyalar taranmaz.")
                 .font(.caption2)
@@ -209,9 +206,9 @@ struct DuplicatesView: View {
             } label: {
                 Label("Seçilenleri Çöp Kutusu'na Taşı", systemImage: "trash")
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
+            .buttonStyle(GradientButtonStyle())
             .disabled(model.duplicateSelectedFiles.isEmpty)
+            .opacity(model.duplicateSelectedFiles.isEmpty ? 0.45 : 1)
         }
     }
 
@@ -295,11 +292,7 @@ struct DuplicateGroupCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: "doc.on.doc.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.orange)
-                    .frame(width: 30, height: 30)
-                    .background(Color.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                IconTile(systemName: "doc.on.doc.fill", size: 30)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(group.displayName)
@@ -455,7 +448,7 @@ struct DuplicateSummaryView: View {
                 Spacer()
                 Button("Kapat") { dismiss() }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(GradientButtonStyle())
             }
         }
         .padding(24)

@@ -23,26 +23,19 @@ struct DashboardView: View {
             Divider()
             bottomBar
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
     }
 
     // MARK: - Başlık
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(section.title)
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text(sectionSubtitle)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        PageHeader(
+            eyebrow: "MACSUITE · TEMİZLİK",
+            title: section.title,
+            subtitle: sectionSubtitle,
+            systemImage: section.systemImage,
+            colors: section.category.map { [$0.tint, $0.tint.opacity(0.6)] } ?? BrandPalette.brand
+        ) {
             Button {
                 model.scan()
             } label: {
@@ -56,8 +49,9 @@ struct DashboardView: View {
                     Label("Yeniden Tara", systemImage: "arrow.clockwise")
                 }
             }
-            .controlSize(.large)
+            .buttonStyle(GradientButtonStyle())
             .disabled(model.isScanning)
+            .opacity(model.isScanning ? 0.6 : 1)
             .help("Sistemi yeniden tara (⌘R)")
             .keyboardShortcut("r", modifiers: .command)
         }
@@ -109,19 +103,24 @@ struct DashboardView: View {
     // MARK: - Disk kartı
 
     private var diskCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label("Disk Kullanımı", systemImage: "internaldrive")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                IconTile(systemName: "internaldrive.fill", colors: BrandPalette.sunset, size: 30)
+                Text("Disk Kullanımı")
                     .font(.headline)
                 Spacer()
-                Text("%\(Int((model.diskUsedFraction * 100).rounded())) dolu")
-                    .font(.subheadline.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(model.diskUsedFraction > 0.9 ? .red : .secondary)
+                Badge(
+                    text: "%\(Int((model.diskUsedFraction * 100).rounded())) dolu",
+                    systemImage: "chart.pie.fill",
+                    tint: model.diskUsedFraction > 0.9 ? BrandPalette.coral : BrandPalette.amber
+                )
             }
 
-            ProgressView(value: model.diskUsedFraction)
-                .tint(model.diskUsedFraction > 0.9 ? .red : .accentColor)
-                .scaleEffect(y: 1.6)
+            GradientProgressBar(
+                value: model.diskUsedFraction,
+                tint: model.diskUsedFraction > 0.9 ? BrandPalette.coral : BrandPalette.amber,
+                height: 8
+            )
 
             HStack {
                 Text("Kullanılan: \(ByteFormatter.string(model.diskUsedBytes))")
@@ -148,8 +147,9 @@ struct DashboardView: View {
 
     private var listCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Label("Öğeler", systemImage: "list.bullet")
+            HStack(spacing: 9) {
+                IconTile(systemName: "list.bullet", colors: BrandPalette.cool, size: 28)
+                Text("Öğeler")
                     .font(.headline)
                 Spacer()
                 if !items.isEmpty {
@@ -160,8 +160,9 @@ struct DashboardView: View {
                             model.selectAllVisible()
                         }
                     }
-                    .buttonStyle(.link)
-                    .font(.subheadline)
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Palette.accent)
                 }
             }
             .padding(.horizontal, 16)
@@ -249,14 +250,13 @@ struct DashboardView: View {
                 Label("Seçilenleri Temizle", systemImage: "trash")
                     .fontWeight(.semibold)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(model.selectedContainsTrash ? .red : .accentColor)
+            .buttonStyle(GradientButtonStyle(colors: model.selectedContainsTrash ? BrandPalette.sunset : BrandPalette.cool))
             .disabled(model.selectedItems.isEmpty || model.isCleaning || model.isScanning)
+            .opacity(model.selectedItems.isEmpty || model.isCleaning || model.isScanning ? 0.45 : 1)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
-        .background(.bar)
+        .background(.ultraThinMaterial)
     }
 }
 
@@ -280,14 +280,11 @@ struct ItemRow: View {
                     .foregroundStyle(selected ? Color.accentColor : Color.secondary.opacity(0.7))
                     .frame(width: 26)
 
-                Image(systemName: item.category.systemImage)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(item.category.tint)
-                    .frame(width: 32, height: 32)
-                    .background(
-                        item.category.tint.opacity(0.14),
-                        in: RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    )
+                IconTile(
+                    systemName: item.category.systemImage,
+                    colors: [item.category.tint, item.category.tint.opacity(0.6)],
+                    size: 32
+                )
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {

@@ -13,13 +13,7 @@ struct ProcessesView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .alert("İşlem sonlandırılsın mı?", isPresented: $model.showKillConfirmation, presenting: model.processToKill) { process in
             Button("Vazgeç", role: .cancel) {
                 model.processToKill = nil
@@ -35,15 +29,12 @@ struct ProcessesView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("İşlemler")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text("\(model.processes.count) çalışan işlem · 1 saniyede bir güncellenir")
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-        }
+        PageHeader(
+            title: "İşlemler",
+            subtitle: "\(model.processes.count) çalışan işlem · 1 saniyede bir güncellenir",
+            systemImage: "cpu",
+            colors: BrandPalette.cool
+        )
     }
 
     private var controls: some View {
@@ -153,7 +144,7 @@ struct ProcessRow: View {
 
             Text(String(format: "%.1f%%", process.cpuPercent))
                 .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                .foregroundStyle(process.cpuPercent >= 50 ? .orange : .primary)
+                .foregroundStyle(process.cpuPercent >= 50 ? Palette.warning : Color.primary)
                 .frame(width: 64, alignment: .trailing)
 
             Text(ByteFormatter.string(process.memoryBytes))

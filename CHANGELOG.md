@@ -1,5 +1,14 @@
 # Değişiklik Günlüğü
 
+## [0.3.5] — 2026-12-29 — "Ciddi / Keskin Arayüz"
+### Değişti
+- Renkli aurora/gradyan denemesi terk edildi; **monokrom + tek sinyal vurgusu** tasarım dili: obsidyen grafit zemin, çok ince teknik ızgara arka plan, 1 px saç teli çerçeveli keskin paneller (12 pt köşe), düz yüzeyler.
+- Açık/koyu tema için dinamik renk token'ları (`NSColor` dynamic provider): `Palette.canvas / sidebar / panel / tile / hairline / accent / success / warning / danger / info`. Tek vurgu sinyal mint; diğer renkler yalnızca semantik durumlarda.
+- **Kenar çubuğu** yeniden tasarlandı: minimal ⌘ marka bloğu, tek renk ikonlar, seçili satırda ince aksan çubuğu + hairline çerçeve, sade monospaced rozetler, alt bilgi çizgisi.
+- **Genel Bakış** yeniden tasarlandı: 48 tikli hassas ölçüm kadranı, keskin metrik kartları (monospaced sayılar, ince veri çubukları, hairline ayraçlar), sade çizgi grafikleri (CPU vurgu / bellek nötr), tablo düzeninde “En Yoğun İşlemler”.
+- Tüm sayfalarda ortak `PageHeader` (aksant çizgi + mikro etiket + keskin başlık) ve `IconTile` (nötr karo + tek vurgu ikon); birincil butonlar tek renk (açık zemin/koyu metin). Dashboard (Temizlik), Depolama, Raporlar, İşlemler, Başlangıç ve diğer sayfalar yeni tasarım diline uyarlandı.
+- Sürüm 0.3.5 (build 8).
+
 ## [0.3.4] — 2026-12-29 — "Raporlar"
 ### Eklendi
 - **ReportBuilder / ReportDocument (MacSuiteCore):** Sistem, sağlık skoru + faktörler, anlık metrikler, donanım, güvenlik kontrolleri, depolama (kategoriler + büyük dosyalar), başlangıç öğeleri, en yoğun 15 işlem, temizlik geçmişi ve denetim kaydını tek bir sürümlü (`schemaVersion: "1.0"`) Codable rapora dönüştürür.

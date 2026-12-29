@@ -14,12 +14,12 @@ struct HistoryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Geçmiş")
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
-                    Text("MacSuite ile yapılan işlemlerin denetim kaydı.")
-                        .foregroundStyle(.secondary)
-                }
+                PageHeader(
+                    title: "Geçmiş",
+                    subtitle: "MacSuite ile yapılan işlemlerin denetim kaydı.",
+                    systemImage: "clock.arrow.circlepath",
+                    colors: BrandPalette.violetBlue
+                )
 
                 if model.history.isEmpty {
                     emptyState
@@ -37,13 +37,7 @@ struct HistoryView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .onAppear { model.refreshHistory() }
     }
 
@@ -65,14 +59,11 @@ struct HistoryView: View {
 
     private func row(_ entry: HistoryEntry) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: statusIcon(entry.status))
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(statusTint(entry.status))
-                .frame(width: 32, height: 32)
-                .background(
-                    statusTint(entry.status).opacity(0.14),
-                    in: RoundedRectangle(cornerRadius: 9, style: .continuous)
-                )
+            IconTile(
+                systemName: statusIcon(entry.status),
+                colors: [statusTint(entry.status), statusTint(entry.status).opacity(0.55)],
+                size: 32
+            )
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)

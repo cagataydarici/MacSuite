@@ -106,6 +106,15 @@ Tests/MacSuiteCoreTests/    TemizCoreTests.swift (8) + SuiteCoreTests.swift (9)
 
 Window: 1120×740 varsayılan, min 940×600 (içerik), koyu/açık tema sistemle uyumlu. QA için `MACSUITE_SECTION=storage` gibi ortam değişkeni açılış sekmesini seçer; `MACSUITE_DUPLICATES_ROOT=<klasör>` açılışta yinelenen taramasını başlatır; `MACSUITE_EXPORT_REPORT=<dosya>` açılışta raporu dışa aktarır (uzantıya göre JSON/CSV/HTML).
 
+## 4b. UI Tasarım Sistemi (v0.3.5)
+
+- **Dil:** ciddi, keskin “precision instrument” — monokrom obsidyen yüzeyler, tek sinyal vurgusu (mint), semantik renkler yalnızca durumlar için (başarı/uyarı/tehlike/bilgi). Renkli gradyan/aurora/parlama yoktur.
+- **`Palette` (Theme.swift):** `NSColor(name:dynamicProvider:)` tabanlı açık/koyu tema uyumlu token'lar: `canvas`, `sidebar`, `panel`, `tile`, `hairline`, `hairlineStrong`, `grid`, `selection`, `hover`, `accent`, `success`, `warning`, `danger`, `info`, `primaryButtonBackground/Foreground`.
+- **`AppBackdrop`:** düz canvas + hafif dikey gradyan + `Canvas` ile 56 pt aralıklı çok ince teknik ızgara (maske ile kenarlara doğru soluklaşır). Animasyon yoktur.
+- **Bileşenler:** `glassCard()` (12 pt köşe, 1 px saç teli çerçeve, düz panel + çok hafif iç ışık, hafif gölge), `IconTile` (nötr karo + tek vurgu ikon), `Badge` (5 pt köşe, tintli çerçeve), `StatCard`, `GradientProgressBar` (ince düz veri çubuğu), `PageHeader` (aksant çizgi + mikro etiket + başlık + sağ aksiyon), `GradientButtonStyle` (tek renk birincil buton: açık zemin/koyu metin).
+- **Genel Bakış:** 48 tikli ölçüm kadranı (skor oranında aktif tikler), keskin metrik kartları (başlık + sağ üst birim + mono değer + hairline ayraç + alt çiftler), sade `Charts` çizgi/alan grafikleri (CPU vurgu, bellek nötr info), tablo düzeninde en yoğun işlemler.
+- **Navigasyon:** özel `SidebarView` (⌘ marka bloğu, tek renk ikonlar, seçili satırda aksan çubuğu + hairline çerçeve, sade mono rozetler, sürüm alt bilgisi).
+
 ## 5. Planlanan Modüller (henüz yok)
 
 `StartupManager`, `MemoryAnalyzer` (sızıntı şüphesi/geçmiş), `NetworkMonitor` (uygulama bazlı — yetki gerektirir), `MaintenanceEngine` (DNS cache, Spotlight, APFS snapshot, disk doğrulama), `AutomationEngine` + `NotificationEngine`, `SettingsManager` (TR/EN, basit/gelişmiş görünüm), `MenuBarExtra` göstergeleri, DuplicateFinder (SHA-256 + perceptual hash), Rapor dışa aktarma (JSON/CSV/HTML), Karantina (geri alınabilir silme), Developer Cleanup hedefleri (DerivedData, node_modules, SPM/Gradle…), Treemap/Sunburst.

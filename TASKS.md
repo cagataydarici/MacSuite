@@ -1,6 +1,16 @@
-# MacSuite — Görev Durumu (29.12.2026, v0.3.4)
+# MacSuite — Görev Durumu (29.12.2026, v0.3.5)
 
 > **Geliştirme akışı:** Her tamamlanan özellik/iyileştirme sonrası git commit atılır. Commit mesajı önekleri: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküman, `test:` test, `chore:` yapılandırma/paketleme. `.build/` ve `dist/` sürüm kontrolüne dahil edilmez.
+
+## ✅ Tamamlananlar (v0.3.5 — Ciddi / Keskin Arayüz)
+- [x] Renkli aurora/gradyan denemesi kaldırıldı; monokrom + tek sinyal vurgulu (mint) “precision instrument” tasarım sistemi (`Palette` dinamik renk token'ları, açık/koyu tema uyumlu)
+- [x] `AppBackdrop`: düz grafit zemin + ince teknik ızgara (Canvas) + hafif vinyet; animasyon yok
+- [x] `GlassCardModifier`: 12 pt köşe, 1 px saç teli çerçeve, düz panel yüzeyi, hafif gölge (renkli gradyan/parlama yok)
+- [x] `IconTile` nötr karo + tek vurgu ikon; `Badge` keskin köşeli; `GradientProgressBar` ince düz veri çubuğu; `GradientButtonStyle` tek renk (açık zemin/koyu metin)
+- [x] `SidebarView`: ⌘ marka bloğu, tek renk ikonlar, seçili satırda aksan çubuğu + hairline çerçeve, sade monospaced rozetler, v0.3.5 alt bilgisi
+- [x] **Genel Bakış**: 48 tikli ölçüm kadranı, keskin metrik kartları (mono sayılar, hairline ayraçlar), sade çizgi grafikleri, tablo düzeninde en yoğun işlemler
+- [x] Tüm sayfalarda `PageHeader` + yeni tasarım dili; Raporlar, Depolama, Dashboard, İşlemler, Bağlantı/buton stilleri güncellendi
+- [x] 33/33 test; `dist/MacSuite.app` v0.3.5 (build 8) yeniden derlendi; ekran görüntüleriyle doğrulandı
 
 ## ✅ Tamamlananlar (v0.3.4 — Raporlar)
 - [x] `ReportBuilder` + `ReportDocument` (schemaVersion 1.0): sistem, sağlık, anlık metrikler, donanım, güvenlik, depolama, başlangıç, en yoğun 15 işlem, temizlik geçmişi, denetim kaydı

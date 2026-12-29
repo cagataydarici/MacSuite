@@ -14,13 +14,7 @@ struct UninstallerView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .task { model.loadApps() }
         .alert("Uygulama kaldırılsın mı?", isPresented: $model.showUninstallConfirmation, presenting: model.uninstallPlan) { _ in
             Button("Vazgeç", role: .cancel) {
@@ -39,14 +33,12 @@ struct UninstallerView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Uygulamalar")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text("\(model.installedApps.count) uygulama · sistem uygulamaları korunur · artıklar Çöp Kutusu'na taşınır")
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        PageHeader(
+            title: "Uygulamalar",
+            subtitle: "\(model.installedApps.count) uygulama · sistem uygulamaları korunur · artıklar Çöp Kutusu'na taşınır",
+            systemImage: "square.stack.3d.up.fill",
+            colors: BrandPalette.violetBlue
+        ) {
             Button {
                 model.loadApps(force: true)
             } label: {
@@ -59,8 +51,9 @@ struct UninstallerView: View {
                     Label("Yeniden Tara", systemImage: "arrow.clockwise")
                 }
             }
-            .controlSize(.large)
+            .buttonStyle(GradientButtonStyle(colors: BrandPalette.violetBlue))
             .disabled(model.isLoadingApps)
+            .opacity(model.isLoadingApps ? 0.6 : 1)
         }
     }
 
@@ -218,7 +211,7 @@ struct UninstallSummaryView: View {
                 Spacer()
                 Button("Kapat") { dismiss() }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(GradientButtonStyle())
             }
         }
         .padding(24)

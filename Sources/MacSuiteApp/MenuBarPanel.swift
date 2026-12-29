@@ -40,7 +40,7 @@ struct MenuBarPanel: View {
     private var header: some View {
         HStack(spacing: 8) {
             Image(systemName: "gauge")
-                .foregroundStyle(.teal)
+                .foregroundStyle(Palette.accent)
             Text("MacSuite")
                 .font(.headline)
             Spacer()
@@ -50,7 +50,7 @@ struct MenuBarPanel: View {
                     .foregroundStyle(healthTint(health.score))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(healthTint(health.score).opacity(0.14), in: Capsule())
+                    .background(healthTint(health.score).opacity(0.12), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             }
         }
     }
@@ -61,20 +61,20 @@ struct MenuBarPanel: View {
     private var stats: some View {
         if let snapshot = menuBar.snapshot {
             VStack(spacing: 7) {
-                statRow("CPU", icon: "cpu", tint: .teal, value: String(format: "%.0f%%", snapshot.cpu.total))
+                statRow("CPU", icon: "cpu", tint: Palette.accent, value: String(format: "%.0f%%", snapshot.cpu.total))
                 statRow(
-                    "Bellek", icon: "memorychip", tint: .blue,
+                    "Bellek", icon: "memorychip", tint: Palette.info,
                     value: "\(ByteFormatter.string(snapshot.memory.usedBytes)) / \(ByteFormatter.string(snapshot.memory.totalBytes)) · \(snapshot.memory.pressure.rawValue)"
                 )
                 statRow(
-                    "Disk", icon: "internaldrive", tint: .orange,
+                    "Disk", icon: "internaldrive", tint: Palette.accent,
                     value: "\(ByteFormatter.string(snapshot.disk.freeBytes)) boş · \(ByteFormatter.string(snapshot.disk.totalBytes))"
                 )
                 statRow(
-                    "Ağ", icon: "network", tint: .purple,
+                    "Ağ", icon: "network", tint: Palette.info,
                     value: "↓ \(formatSpeed(snapshot.network.downloadBytesPerSecond)) · ↑ \(formatSpeed(snapshot.network.uploadBytesPerSecond))"
                 )
-                statRow("GPU", icon: "display", tint: .pink, value: gpuText(snapshot))
+                statRow("GPU", icon: "display", tint: Palette.info, value: gpuText(snapshot))
             }
         } else {
             HStack(spacing: 8) {

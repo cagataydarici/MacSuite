@@ -47,13 +47,7 @@ struct StartupView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .task { model.loadStartup() }
         .alert(
             model.startupToggleRequest?.enable == true ? "Başlangıç öğesi etkinleştirilsin mi?" : "Başlangıç öğesi devre dışı bırakılsın mı?",
@@ -72,14 +66,12 @@ struct StartupView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Başlangıç")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text("Girişte otomatik başlayan ajanlar, daemon'lar ve arka plan öğeleri")
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        PageHeader(
+            title: "Başlangıç",
+            subtitle: "Girişte otomatik başlayan ajanlar, daemon'lar ve arka plan öğeleri",
+            systemImage: "power",
+            colors: BrandPalette.violetBlue
+        ) {
             Button {
                 model.loadStartup(force: true)
             } label: {
@@ -92,8 +84,9 @@ struct StartupView: View {
                     Label("Yeniden Tara", systemImage: "arrow.clockwise")
                 }
             }
-            .controlSize(.large)
+            .buttonStyle(GradientButtonStyle(colors: BrandPalette.violetBlue))
             .disabled(model.isLoadingStartup)
+            .opacity(model.isLoadingStartup ? 0.6 : 1)
         }
     }
 
@@ -224,11 +217,7 @@ struct StartupRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 32, height: 32)
-                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            IconTile(systemName: icon, colors: [tint, tint.opacity(0.55)], size: 32)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {

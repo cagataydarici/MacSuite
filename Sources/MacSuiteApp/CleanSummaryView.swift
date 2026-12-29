@@ -78,7 +78,7 @@ struct CleanSummaryView: View {
                 Spacer()
                 Button("Kapat") { dismiss() }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(GradientButtonStyle())
             }
         }
         .padding(24)

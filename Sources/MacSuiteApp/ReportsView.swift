@@ -15,13 +15,7 @@ struct ReportsView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .onAppear {
             model.loadHardware()
             model.refreshSecurity()
@@ -33,12 +27,12 @@ struct ReportsView: View {
     // MARK: - Başlık
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Raporlar")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
-            Text("Sistem durumu, donanım, güvenlik, depolama, başlangıç, temizlik ve denetim kayıtlarını tek dosyada dışa aktar.")
-                .foregroundStyle(.secondary)
-        }
+        PageHeader(
+            title: "Raporlar",
+            subtitle: "Sistem durumu, donanım, güvenlik, depolama, başlangıç, temizlik ve denetim kayıtlarını tek dosyada dışa aktar.",
+            systemImage: "square.and.arrow.up",
+            colors: BrandPalette.violetBlue
+        )
     }
 
     // MARK: - Bölüm özeti
@@ -135,11 +129,7 @@ struct ReportsView: View {
 
     private func sectionRow(icon: String, tint: Color, title: String, detail: String, ready: Bool) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 30, height: 30)
-                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            IconTile(systemName: icon, colors: [tint, tint.opacity(0.55)], size: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
@@ -195,9 +185,9 @@ struct ReportsView: View {
             } label: {
                 Label(title, systemImage: icon)
             }
-            .controlSize(.large)
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(GradientButtonStyle())
             .disabled(model.isExportingReport)
+            .opacity(model.isExportingReport ? 0.6 : 1)
         } else {
             Button {
                 save(format)

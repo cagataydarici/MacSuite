@@ -127,7 +127,15 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | Otomasyon geçmişi | ⬜ | AutomationEngine henüz yok |
 
 ## 18. UI/UX — ✅/🟡
-Native SwiftUI, sidebar, dashboard kartları, Charts, koyu/açık tema, akıcı geçişler ✅; Türkçe ✅; İngilizce ve basit/gelişmiş görünüm ⬜.
+| Özellik | Durum | Not |
+|---|---|---|
+| Ciddi, keskin monokrom tasarım sistemi | ✅ | Obsidyen grafit zemin + ince teknik ızgara, tek sinyal vurgusu (mint), 1 px saç teli paneller, monospaced sayılar, tikli ölçüm kadranı |
+| Koyu / açık tema | ✅ | Dinamik renk token'ları (`NSColor` dynamic provider) |
+| Native SwiftUI, Charts, akıcı geçişler | ✅ | |
+| Türkçe | ✅ | |
+| İngilizce dil desteği | ⬜ | |
+| Basit / gelişmiş görünüm seçeneği | ⬜ | |
+| Tema seçici (koyu/açık/sistem) | ⬜ | Şu an sistem görünümünü izler |
 
 ## 20. Test — ✅/🟡
 33 birim testi ✅ (tarama, boyut, güvenlik, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.

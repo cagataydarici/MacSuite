@@ -35,25 +35,17 @@ struct StorageView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .task { model.scanStorage() }
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Depolama")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text("Salt okunur analiz — hiçbir dosya silinmez.")
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        PageHeader(
+            title: "Depolama",
+            subtitle: "Salt okunur analiz — hiçbir dosya silinmez.",
+            systemImage: "internaldrive",
+            colors: BrandPalette.sunset
+        ) {
             Button {
                 model.scanStorage(force: true)
             } label: {
@@ -66,8 +58,9 @@ struct StorageView: View {
                     Label("Yeniden Tara", systemImage: "arrow.clockwise")
                 }
             }
-            .controlSize(.large)
+            .buttonStyle(GradientButtonStyle(colors: BrandPalette.sunset))
             .disabled(model.isScanningStorage)
+            .opacity(model.isScanningStorage ? 0.6 : 1)
         }
     }
 
@@ -83,9 +76,11 @@ struct StorageView: View {
                 Text("\(ByteFormatter.string(result.volumeUsedBytes)) / \(ByteFormatter.string(result.volumeTotalBytes))")
                     .font(.subheadline.weight(.semibold).monospacedDigit())
             }
-            ProgressView(value: min(1, max(0, fraction)))
-                .tint(fraction > 0.9 ? .red : .accentColor)
-                .scaleEffect(y: 1.5)
+            GradientProgressBar(
+                value: fraction,
+                tint: fraction > 0.9 ? BrandPalette.coral : BrandPalette.amber,
+                height: 8
+            )
             HStack {
                 Text("Kullanılan: \(ByteFormatter.string(result.volumeUsedBytes))")
                 Spacer()
@@ -108,11 +103,7 @@ struct StorageView: View {
             ForEach(Array(result.categories.enumerated()), id: \.offset) { _, category in
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 10) {
-                        Image(systemName: category.systemImage)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.teal)
-                            .frame(width: 30, height: 30)
-                            .background(Color.teal.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        IconTile(systemName: category.systemImage, size: 30)
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text(category.title)
@@ -135,9 +126,11 @@ struct StorageView: View {
                         }
                     }
 
-                    ProgressView(value: min(1, Double(category.bytes) / Double(maxBytes)))
-                        .tint(.teal)
-                        .scaleEffect(y: 0.8)
+                    GradientProgressBar(
+                        value: min(1, Double(category.bytes) / Double(maxBytes)),
+                        tint: BrandPalette.teal,
+                        height: 5
+                    )
 
                     if let note = category.note {
                         Text(note)

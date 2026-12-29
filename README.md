@@ -2,7 +2,9 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.3.4 (Faz 1 + StartupManager + Menü Çubuğu + Duplicate Finder + Raporlar)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.3.5 (Faz 1 + StartupManager + Menü Çubuğu + Duplicate Finder + Raporlar + Ciddi Arayüz)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+
+Arayüz dili: **monokrom + tek sinyal vurgusu** — obsidyen grafit zemin, ince teknik ızgara, 1 px saç teli paneller, monospaced sayılar, tikli ölçüm kadranı; renkli gradyan/aurora yok. Açık/koyu tema dinamik renk token'larıyla desteklenir.
 
 ## Hızlı Başlangıç
 

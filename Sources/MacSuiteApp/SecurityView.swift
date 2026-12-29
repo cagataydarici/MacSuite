@@ -38,33 +38,25 @@ struct SecurityView: View {
             }
             .padding(24)
         }
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
-                startPoint: .topLeading,
-                endPoint: .center
-            )
-        )
+        .background { AppBackdrop() }
         .onAppear {
             if model.securityChecks.isEmpty { model.refreshSecurity() }
         }
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Güvenlik")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text("Yerel güvenlik durumu · salt okunur denetim")
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        PageHeader(
+            title: "Güvenlik",
+            subtitle: "Yerel güvenlik durumu · salt okunur denetim",
+            systemImage: "lock.shield.fill",
+            colors: BrandPalette.cool
+        ) {
             Button {
                 model.refreshSecurity()
             } label: {
                 Label("Yeniden Denetle", systemImage: "arrow.clockwise")
             }
-            .controlSize(.large)
+            .buttonStyle(GradientButtonStyle())
         }
     }
 }
@@ -74,10 +66,7 @@ struct SecurityRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(tint)
-                .frame(width: 28)
+            IconTile(systemName: icon, colors: [tint, tint.opacity(0.55)], size: 32)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
