@@ -1,0 +1,335 @@
+import SwiftUI
+import MacSuiteCore
+
+private enum StartupFilter: String, CaseIterable, Identifiable {
+    case all
+    case user
+    case system
+    case background
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: return "Tümü"
+        case .user: return "Kullanıcı Ajanları"
+        case .system: return "Sistem"
+        case .background: return "Giriş / Arka Plan"
+        }
+    }
+}
+
+struct StartupView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var filter: StartupFilter = .all
+    @State private var searchText = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                if let result = model.startupResult {
+                    summary(result)
+                    controls
+                    listCard(result)
+                    Label(
+                        "Kullanıcı ajanları güvenli ve geri alınabilir biçimde açılıp kapatılabilir: devre dışı bırakılan plist `~/Library/Application Support/MacSuite/DisabledLaunchAgents` klasörüne taşınır. /Library ve Apple öğeleri salt okunurdur; Apple sistem öğeleri korunur.",
+                        systemImage: "info.circle"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                } else if model.isLoadingStartup {
+                    loadingCard
+                } else {
+                    Text("Henüz taranmadı.").foregroundStyle(.secondary)
+                }
+            }
+            .padding(24)
+        }
+        .background(
+            LinearGradient(
+                colors: [Color.accentColor.opacity(0.10), Color(nsColor: .windowBackgroundColor)],
+                startPoint: .topLeading,
+                endPoint: .center
+            )
+        )
+        .task { model.loadStartup() }
+        .alert(
+            model.startupToggleRequest?.enable == true ? "Başlangıç öğesi etkinleştirilsin mi?" : "Başlangıç öğesi devre dışı bırakılsın mı?",
+            isPresented: $model.showStartupConfirmation,
+            presenting: model.startupToggleRequest
+        ) { request in
+            Button("Vazgeç", role: .cancel) {
+                model.startupToggleRequest = nil
+            }
+            Button(request.enable ? "Etkinleştir" : "Devre Dışı Bırak", role: request.enable ? nil : .destructive) {
+                model.confirmStartupToggle()
+            }
+        } message: { request in
+            Text(model.startupToggleMessage(for: request))
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Başlangıç")
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                Text("Girişte otomatik başlayan ajanlar, daemon'lar ve arka plan öğeleri")
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+                model.loadStartup(force: true)
+            } label: {
+                if model.isLoadingStartup {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("Taranıyor…")
+                    }
+                } else {
+                    Label("Yeniden Tara", systemImage: "arrow.clockwise")
+                }
+            }
+            .controlSize(.large)
+            .disabled(model.isLoadingStartup)
+        }
+    }
+
+    private var loadingCard: some View {
+        VStack(spacing: 10) {
+            ProgressView()
+            Text("Başlangıç öğeleri, imzalar ve yükleme durumu taranıyor…")
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 80)
+        .glassCard()
+    }
+
+    private func summary(_ result: StartupScanResult) -> some View {
+        HStack(spacing: 14) {
+            StatCard(
+                title: "Kullanıcı Ajanları",
+                value: "\(result.enabledUserAgentCount) / \(result.userAgentItems.count)",
+                subtitle: "etkin / toplam",
+                systemImage: "person.fill",
+                tint: .teal
+            )
+            StatCard(
+                title: "Yönetilebilir",
+                value: "\(result.userManagedCount)",
+                subtitle: "MacSuite ile açılıp kapatılabilir",
+                systemImage: "slider.horizontal.3",
+                tint: .blue
+            )
+            StatCard(
+                title: "Uyarı",
+                value: "\(result.warningCount)",
+                subtitle: "imzasız / eksik / yayıncı bilinmiyor",
+                systemImage: "exclamationmark.triangle.fill",
+                tint: result.warningCount > 0 ? .orange : .green
+            )
+        }
+    }
+
+    private var controls: some View {
+        HStack(spacing: 12) {
+            Picker("Kategori", selection: $filter) {
+                ForEach(StartupFilter.allCases) { item in
+                    Text(item.title).tag(item)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(width: 430)
+
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("Ad, etiket veya program ara…", text: $searchText)
+                    .textFieldStyle(.plain)
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+
+            Toggle("Apple sistem öğelerini göster", isOn: Binding(
+                get: { model.startupIncludeSystem },
+                set: { model.setStartupIncludeSystem($0) }
+            ))
+            .toggleStyle(.checkbox)
+            .font(.caption)
+            .fixedSize()
+        }
+    }
+
+    private func filteredItems(_ result: StartupScanResult) -> [StartupItem] {
+        let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        return result.items.filter { item in
+            let kindOK: Bool
+            switch filter {
+            case .all:
+                kindOK = true
+            case .user:
+                kindOK = item.kind == .userAgent
+            case .system:
+                kindOK = item.kind == .globalAgent || item.kind == .globalDaemon || item.kind == .systemAgent || item.kind == .systemDaemon
+            case .background:
+                kindOK = item.kind == .backgroundItem
+            }
+            guard kindOK else { return false }
+            guard !query.isEmpty else { return true }
+            return item.name.lowercased().contains(query)
+                || item.label.lowercased().contains(query)
+                || (item.program ?? "").lowercased().contains(query)
+                || (item.publisher ?? "").lowercased().contains(query)
+        }
+    }
+
+    private func listCard(_ result: StartupScanResult) -> some View {
+        let items = filteredItems(result)
+        return VStack(spacing: 0) {
+            if items.isEmpty {
+                Text(result.items.isEmpty ? "Başlangıç öğesi bulunamadı." : "Bu filtreye uyan öğe yok.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 40)
+            } else {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    StartupRow(item: item)
+                    if index < items.count - 1 {
+                        Divider().padding(.leading, 60)
+                    }
+                }
+            }
+        }
+        .glassCard()
+    }
+}
+
+struct StartupRow: View {
+    @EnvironmentObject private var model: AppModel
+    let item: StartupItem
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 32, height: 32)
+                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(item.name)
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Text(item.kind.shortTitle)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.primary.opacity(0.06), in: Capsule())
+                    if item.isEnabled {
+                        Badge(text: item.isLoaded == true ? "Etkin · Yüklü" : "Etkin", systemImage: "checkmark.circle.fill", tint: .green)
+                    } else {
+                        Badge(text: "Devre dışı", systemImage: "pause.circle.fill", tint: .secondary)
+                    }
+                    if item.risk.isWarning {
+                        Badge(text: item.risk.title, systemImage: "exclamationmark.triangle.fill", tint: .orange)
+                    }
+                }
+
+                Text(locationText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+
+                HStack(spacing: 10) {
+                    if let publisher = item.publisher {
+                        Label(publisher, systemImage: "checkmark.seal")
+                            .lineLimit(1)
+                    } else if item.risk != .system {
+                        Label("Yayıncı bilinmiyor", systemImage: "questionmark.circle")
+                    }
+                    if item.runAtLoad {
+                        Text("RunAtLoad")
+                    }
+                    if item.keepAlive {
+                        Text("KeepAlive")
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+
+                if let detail = item.detail {
+                    Text(detail)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            if item.control == .userToggleable {
+                Toggle("", isOn: Binding(
+                    get: { item.isEnabled },
+                    set: { newValue in model.requestStartupToggle(item, enable: newValue) }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .disabled(model.isLoadingStartup)
+                .help(item.isEnabled ? "Devre dışı bırak" : "Etkinleştir")
+            } else {
+                Image(systemName: "lock.fill")
+                    .foregroundStyle(.secondary)
+                    .help(item.control.title)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
+    }
+
+    private var locationText: String {
+        let raw = item.program ?? item.path ?? item.label
+        if raw.hasPrefix("/Users/") {
+            return (raw as NSString).abbreviatingWithTildeInPath
+        }
+        return raw
+    }
+
+    private var icon: String {
+        switch item.kind {
+        case .userAgent: return "person.fill"
+        case .backgroundItem: return "square.stack.3d.up.fill"
+        case .globalAgent: return "building.2.fill"
+        case .globalDaemon: return "gearshape.fill"
+        case .systemAgent, .systemDaemon: return "applelogo"
+        }
+    }
+
+    private var tint: Color {
+        switch item.kind {
+        case .userAgent: return .teal
+        case .backgroundItem: return .purple
+        case .globalAgent: return .orange
+        case .globalDaemon: return .indigo
+        case .systemAgent, .systemDaemon: return .secondary
+        }
+    }
+}

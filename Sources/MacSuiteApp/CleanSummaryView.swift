@@ -1,0 +1,121 @@
+import SwiftUI
+import MacSuiteCore
+
+struct CleanSummaryView: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+
+    private var results: [CleanResult] { model.lastCleanResults }
+    private var trashed: [CleanResult] { results.filter { $0.status == .movedToTrash } }
+    private var removed: [CleanResult] { results.filter { $0.status == .removedPermanently } }
+    private var failed: [CleanResult] { results.filter { $0.status == .failed } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                Image(systemName: failed.isEmpty ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                    .font(.system(size: 28))
+                    .foregroundStyle(failed.isEmpty ? .green : .orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Temizlik Tamamlandı")
+                        .font(.title2.weight(.bold))
+                    Text(summaryText)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+
+            if results.isEmpty {
+                Text("Hiçbir işlem yapılmadı.")
+                    .foregroundStyle(.secondary)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(results) { result in
+                            HStack(spacing: 10) {
+                                Image(systemName: icon(for: result.status))
+                                    .foregroundStyle(tint(for: result.status))
+                                    .frame(width: 20)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(result.name)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                    Text(result.message)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(2)
+                                }
+                                Spacer()
+                                Text(ByteFormatter.string(result.byteSize))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(
+                                Color.primary.opacity(0.04),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
+                        }
+                    }
+                }
+                .frame(maxHeight: 280)
+            }
+
+            if !trashed.isEmpty {
+                Label(
+                    "Çöp Kutusu'na taşınan öğeler, Çöp Kutusu boşaltılana kadar diskte yer kaplamaya devam eder. Çöp Kutusu sekmesinden kalıcı olarak boşaltabilirsin.",
+                    systemImage: "info.circle"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            HStack {
+                Spacer()
+                Button("Kapat") { dismiss() }
+                    .keyboardShortcut(.defaultAction)
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(24)
+        .frame(width: 560)
+    }
+
+    private var summaryText: String {
+        let trashedBytes = trashed.reduce(Int64(0)) { $0 + $1.byteSize }
+        let removedBytes = removed.reduce(Int64(0)) { $0 + $1.byteSize }
+        var parts: [String] = []
+        if !trashed.isEmpty {
+            parts.append("\(trashed.count) öğe Çöp Kutusu'na taşındı (\(ByteFormatter.string(trashedBytes)))")
+        }
+        if !removed.isEmpty {
+            parts.append("\(removed.count) öğe kalıcı silindi (\(ByteFormatter.string(removedBytes)))")
+        }
+        if !failed.isEmpty {
+            parts.append("\(failed.count) öğe başarısız")
+        }
+        return parts.isEmpty ? "İşlem yapılmadı." : parts.joined(separator: " · ")
+    }
+
+    private func icon(for status: CleanStatus) -> String {
+        switch status {
+        case .movedToTrash: return "checkmark.circle.fill"
+        case .removedPermanently: return "trash.fill"
+        case .skipped: return "forward.fill"
+        case .failed: return "xmark.octagon.fill"
+        }
+    }
+
+    private func tint(for status: CleanStatus) -> Color {
+        switch status {
+        case .movedToTrash: return .green
+        case .removedPermanently: return .red
+        case .skipped: return .secondary
+        case .failed: return .red
+        }
+    }
+}

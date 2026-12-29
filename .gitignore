@@ -1,0 +1,14 @@
+# SwiftPM derleme çıktıları
+.build/
+.swiftpm/
+
+# make-app.sh ile üretilen uygulama paketi (kaynaklardan yeniden üretilir)
+dist/
+
+# macOS / Xcode
+.DS_Store
+*.xcuserstate
+xcuserdata/
+
+# Geçici / log dosyaları
+*.log

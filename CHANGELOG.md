@@ -1,0 +1,86 @@
+# Değişiklik Günlüğü
+
+## [0.3.4] — 2026-12-29 — "Raporlar"
+### Eklendi
+- **ReportBuilder / ReportDocument (MacSuiteCore):** Sistem, sağlık skoru + faktörler, anlık metrikler, donanım, güvenlik kontrolleri, depolama (kategoriler + büyük dosyalar), başlangıç öğeleri, en yoğun 15 işlem, temizlik geçmişi ve denetim kaydını tek bir sürümlü (`schemaVersion: "1.0"`) Codable rapora dönüştürür.
+- **ReportExporter:** JSON (ISO8601, prettyPrinted + sortedKeys), CSV (tek dosyada `Bölüm,Öğe,Değer,Ayrıntı` uzun formatı; RFC 4180 kaçışı) ve kendi kendine yeterli HTML (gömülü CSS, açık/koyu tema, yazdırmaya uygun; tüm dinamik metinler HTML-kaçışlı).
+- **Raporlar sayfası:** Rapora dahil edilecek bölümlerin canlı önizlemesi (Hazır / Atlanır rozetleri; taranmamış Depolama/Başlangıç bölümleri atlanır) ve JSON / CSV / HTML dışa aktarma düğmeleri (`NSSavePanel`, varsayılan dosya adı `MacSuite-Rapor-YYYYMMDD-HHmm.<uzantı>`).
+- Dışa aktarma akışı: eksik donanım/güvenlik verileri arka planda tazelenir, rapor atomik yazılır, `audit.jsonl`'a `report.export` kaydı düşülür ve sonuç bilgi penceresiyle bildirilir.
+- QA ortam değişkeni: `MACSUITE_EXPORT_REPORT=<dosya.html|json|csv>` açılışta raporu dışa aktarır.
+- **3 yeni test** (toplam **33 test**).
+
+## [0.3.3] — 2026-12-29 — "Duplicate Finder"
+### Eklendi
+- **DuplicateFinder (MacSuiteCore):** Boyut ön elemesi → ilk 64 KB SHA-256 → tam SHA-256 (CryptoKit) üç aşamalı yinelenen dosya tespiti. Büyük dosyalar öncelikli işlenir; paket klasörlerin (.app vb.) içine girilmez, sembolik bağlantılar ve (varsayılan) gizli dosyalar taranmaz.
+- **Hard link farkındalığı:** `lstat` ile inode (`st_dev:st_ino`) karşılaştırması; aynı inode'un ek bağlantıları `isHardLinkCopy` olarak işaretlenir, fazla kopya sayılmaz ve kazanılabilir alana eklenmez. Yalnızca hard linklerden oluşan gruplar listelenmez.
+- **`DuplicateTrasher`:** Yalnızca normal dosyaları (S_IFREG) Çöp Kutusu'na taşır; sembolik bağlantı ve hard link kopyalarını reddeder; hataları raporlar.
+- **İptal edilebilir tarama + ilerleme** (`DuplicateScanProgress`: aşama, işlenen dosya sayısı).
+- **Yinelenenler sayfası:** Klasör seçici (`NSOpenPanel`), hızlı klasörler (İndirilenler/Belgeler/Masaüstü/Resimler), en az boyut eşiği (100 KB / 1 MB / 10 MB), tarama ilerlemesi + İptal, özet kartları (grup, fazla kopya, kazanılabilir üst sınır), grup kartları (SHA-256 öneki, "Önerilen: sakla", hard link rozeti), önerilenleri seç / seçimi temizle, onaylı Çöp Kutusu'na taşıma, özet sheet'i ve audit log (`duplicates.trash`).
+- Güvenlik uyarıları: bir gruptaki tüm kopyalar seçilirse onay penceresinde açık uyarı; APFS klonlarında kazanımın üst sınır olduğu bilgisi.
+- QA ortam değişkeni: `MACSUITE_DUPLICATES_ROOT=<klasör>` açılışta taramayı başlatır.
+- **5 yeni test** (toplam **30 test**).
+
+### Sınırlar / dürüst notlar
+- Benzer fotoğraf tespiti (perceptual hash) henüz yok; yalnızca birebir aynı içerik (SHA-256).
+- APFS klonları paylaşılan bloklar nedeniyle gerçek kazanımı üst sınırdan düşük gösterebilir (public API'de dosya bazlı paylaşılan blok bilgisi yok).
+
+## [0.3.2] — 2026-12-29 — "Menü Çubuğu"
+### Eklendi
+- **MenuBarExtra entegrasyonu:** Uygulama çalışırken menü çubuğunda canlı gösterge (`CPU % · RAM %` varsayılan; Ağ, Disk, GPU seçilebilir). Ana pencere kapansa da menü çubuğu öğesi uygulamayı ayakta tutar.
+- **`MenuBarModel`:** Menü çubuğu için bağımsız, hafif örnekleme döngüsü (`SystemMonitor.sample()` yalnızca; süreç listesi taranmaz). Varsayılan 2 sn; 1 / 2 / 5 sn seçilebilir. Seçimler ve aralık `UserDefaults`'ta saklanır (`menuBar.metrics`, `menuBar.interval`).
+- **`MenuBarPanel` (tıklanınca açılan canlı panel):** CPU, bellek/baskı, disk boş alan, ağ hızları, GPU adı (kullanım desteklenmiyor) + sağlık skoru; göstergeler için onay kutuları (CPU, Bellek, Ağ, Disk, GPU), yenileme aralığı seçici, "MacSuite'ı Aç" ve "Çıkış" düğmeleri.
+- **`MenuBarSummary` (MacSuiteCore):** Menü çubuğu etiketi için kompakt biçimlendirme (CPU %, RAM %, ↓/↑ hız, disk boş alan, GPU —); birim testleriyle doğrulandı.
+- **3 yeni test** (toplam **25 test**).
+- `WindowGroup(id: "main")` + `openWindow(id: "main")` ile kapalı ana pencereyi menü çubuğundan yeniden açma.
+
+### Değişti
+- Uygulama sürümü 0.3.2 (build 5).
+- `ARCHITECTURE`, `FEATURES`, `ROADMAP`, `TASKS`, `TESTING`, `SECURITY`, `API_COMPATIBILITY`, `PROJECT_OVERVIEW`, `README` güncellendi.
+
+## [0.3.1] — 2026-12-29 — "StartupManager"
+### Eklendi
+- **StartupManager (MacSuiteCore):** Kullanıcı LaunchAgents (`~/Library/LaunchAgents`), devre dışı bırakılmış kopyalar (`~/Library/Application Support/MacSuite/DisabledLaunchAgents`), `/Library/LaunchAgents`, `/Library/LaunchDaemons`, Apple sistem öğeleri (opsiyonel) ve `sfltool dumpbtm` ile Giriş/Arka Plan Öğeleri taraması.
+- Yayıncı/imza analizi (`codesign -dv`; kabuk betikleri `#!` hızlı yolu; `/System`, `/usr`, `/bin`, `/sbin` için Apple kısayolu) ve risk değerlendirmesi (imzasız, program eksik, yayıncı bilinmiyor, Apple).
+- Güvenli ve geri alınabilir açma/kapama (yalnızca kullanıcı ajanları): devre dışı bırakma `launchctl bootout` + plist'i `DisabledLaunchAgents` klasörüne taşıma; etkinleştirme geri taşıma + `launchctl bootstrap`. Tüm işlemler onaylı ve audit loglu.
+- `/Library` öğeleri (yönetici izni gerekir), Apple sistem öğeleri (korunur) ve BTM Giriş/Arka Plan öğeleri (Sistem Ayarları'ndan yönetilir) salt okunur.
+- **Başlangıç** sayfası: özet kartları (etkin/toplam kullanıcı ajanı, yönetilebilir, uyarı), kategori filtresi (Tümü / Kullanıcı Ajanları / Sistem / Giriş-Arka Plan), arama, Apple sistem öğelerini gösterme anahtarı, satır başına açma/kapama anahtarı ve onay penceresi; kenar çubuğunda "Başlangıç" rozeti.
+- `launchctl list` ve `sfltool dumpbtm` ayrıştırıcıları için birim testleri dahil **5 yeni test** (toplam **22 test**).
+- İmza kontrolleri 6 eşzamanlılıkla paralel önceden hesaplanır (tarama süresi kısalır).
+
+### Değişti
+- Uygulama sürümü 0.3.1 (build 4).
+- `sfltool`/`launchctl`/`codesign` API uyumluluk tablosuna eklendi.
+
+## [0.3.0] — 2026-12-29 — "MacSuite — Faz 1"
+### Eklendi
+- Proje **MacSuite** adıyla yeniden yapılandırıldı: `MacSuiteCore`, `MacSuiteApp`, `temizmac`, `MacSuiteCoreTests`; paket `dist/MacSuite.app` (bundle `com.cagatay.macsuite`, ikon, 1120×740).
+- **SystemMonitor:** CPU (toplam + çekirdek), RAM/swap/bellek baskısı, disk G/Ç hızı (IOKit), ağ hızı (getifaddrs), GPU (Metal), sistem bilgisi.
+- **HealthCalculator:** ölçülebilir kriterlerden şeffaf sistem sağlığı skoru + gerekçeler.
+- **ProcessManager:** libproc ile gerçek zamanlı süreç listesi; CPU (rusage v2), fiziksel bellek, thread, durum, başlangıç, yol; kritik/root/kendi süreç koruması; SIGTERM/SIGKILL.
+- **StorageAnalyzer + DiskUsage:** `du -sk` tabanlı eşzamanlı kategori ölçümü (19 kategori), büyük dosya taraması, disk kartı.
+- **HardwareDiagnostics:** CPU/GPU/VRAM/Metal/RAM/disk SMART/pil/ekranlar + sensör destek durumu.
+- **SecurityAuditor:** FileVault, Firewall, Gatekeeper, SIP denetimi (salt okunur, önerili).
+- **AppUninstaller:** uygulama listesi (eşzamanlı boyut hesabı), bundle ID/isim artık planı, onaylı Çöp Kutusu'na kaldırma, sistem/Apple koruması.
+- **AuditLog** (`~/Library/Logs/MacSuite/audit.jsonl`) ve **MetricsHistoryStore** (`~/Library/Application Support/MacSuite/metrics.jsonl`) + ChartWindow (1dk/5dk/1sa/24sa/7g).
+- SwiftUI sayfaları: **Genel Bakış** (Charts + sağlık), **İşlemler**, **Depolama**, **Donanım**, **Güvenlik**, **Uygulamalar**; yeni sidebar grupları (Sistem / Temizlik / Kayıtlar) ve rozetler.
+- QA için `MACSUITE_SECTION` ortam değişkeniyle açılış sekmesi seçimi.
+- 9 yeni birim testi (toplam 17) ve 9 proje dokümanı.
+
+### Düzeltildi
+- Temizlik tarayıcısı kendi `Logs/MacSuite` klasörünü artık hedef almıyor.
+- SIP denetimi yalnızca ilk satırdaki genel durumu değerlendiriyor; "unknown (Custom Configuration)" alt satırlardaki "disabled" ifadeleriyle yanlışlıkla "SIP devre dışı" sayılmıyor.
+- CLI (`temizmac`) ile uygulama binary adı çakışması giderildi (ürün adı `MacSuiteApp`).
+- Büyük dizinlerde (Xcode.app, Android SDK) yavaş olan Swift enumerator tabanlı boyut hesabı yerine eşzamanlı `du -sk` kullanılıyor.
+
+### Değişti
+- Geçmiş dosyası konumu `~/Library/Logs/TemizMac` → `~/Library/Logs/MacSuite`.
+- Uygulama adı/başlığı `TemizMac` → `MacSuite`; temizlik sayfası başlığı "Temizlik".
+
+## [0.2.0] — 2026-12-29 — "TemizMac SwiftUI"
+- SwiftUI arayüzü: kenar çubuğu, disk kartı, öğe seçimi, onay, temizlik özeti, geçmiş, ikon, `dist/TemizMac.app`.
+- Temizlik geçmişi `history.jsonl`; güvenlik politikası ve Cleaner.
+
+## [0.1.0] — 2026-12-29 — "TemizCore + CLI"
+- `TemizCore`: SystemScanner, SafetyPolicy, Cleaner, HistoryStore.
+- `temizmac` CLI: `scan`, `clean`, `history`, filtreler, `--dry-run`, `--yes`, `--permanent`, `--json`.
+- 8 birim testi.

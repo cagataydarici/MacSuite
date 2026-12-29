@@ -1,0 +1,71 @@
+# MacSuite — Güvenlik ve Gizlilik
+
+## 1. Temel İlkeler
+- Uygulama **kullanıcı yetkisiyle** çalışır; sürekli root/daemon yoktur.
+- **TCC, SIP veya Gatekeeper aşılmaya çalışılmaz**; kapatılması önerilmez. Erişilemeyen veri "erişim yok" olarak raporlanır.
+- Hiçbir ağ isteği, telemetri, analitik veya üçüncü taraf SDK yoktur; uygulama tamamen çevrimdışıdır.
+- Yıkıcı hiçbir işlem kullanıcı onayı olmadan yapılmaz.
+
+## 2. Dosya Silme Güvenliği
+- **Temizlik whitelist'i:** yalnızca `~/Library/Caches`, `~/Library/Logs` (MacSuite'in kendi log klasörü hariç) ve `~/.Trash` altındaki öğeler.
+- `SafetyPolicy.validate` her silme öncesi çalışır: kök klasörün kendisi, sembolik bağlantılar (hedef veya üst dizin), whitelist dışındaki yollar reddedilir. `Cleaner` her öğe için politikayı tekrar doğrular.
+- Varsayılan işlem **Çöp Kutusu'na taşıma**dır (`FileManager.trashItem`). Çöp Kutusu'ndaki öğeler yalnızca `--permanent` / açık onayla kalıcı silinir.
+- **Uygulama kaldırma:** yalnızca `/Applications` veya `~/Applications` altındaki `.app` paketleri ve `~/Library` altındaki artıklar; `/System/`, `com.apple.*` ve `isSystem` işaretli uygulamalar reddedilir; symlink artıklar reddedilir; whitelist dışı artık yolları hata olarak raporlanır.
+- Silme işlemleri `~/Library/Logs/MacSuite/history.jsonl` ve `audit.jsonl` dosyalarına yazılır.
+
+## 3. Süreç Güvenliği
+- **Korumalı (sonlandırılamaz):** PID 1 (`launchd`), kritik adlar (`kernel_task`, `WindowServer`, `loginwindow`, `opendirectoryd`, `syslogd`, `powerd`, `configd`, `watchdogd`, `mds`, `mds_stores`, `coreservicesd`), `uid == 0` (root) süreçleri ve MacSuite'in kendi süreci.
+- Sonlandırma öncesi onay penceresi; normal (SIGTERM) ve zorla (SIGKILL) seçenekleri açıkça ayrılır; kaydedilmemiş veri uyarısı gösterilir.
+- `ProcessManager.terminate` korumayı yeniden doğrular; `kill(2)` dışında yöntem kullanmaz.
+
+## 4. Komut Çalıştırma
+- Kabuk (`sh -c`) kullanılmaz. Dış araçlar sabit yollarla ve argüman dizileriyle `Process` üzerinden çalıştırılır:
+  - `/usr/sbin/system_profiler SPDisplaysDataType`
+  - `/usr/sbin/diskutil info -plist /`
+  - `/usr/bin/du -sk <yol>`
+  - `/usr/bin/fdesetup status`, `/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate`, `/usr/sbin/spctl --status`, `/usr/bin/csrutil status`
+- Kullanıcı girdisi hiçbir komuta argüman olarak aktarılmaz (arama/sorgu yalnızca bellek içi filtre).
+
+## 5. İzinler
+- Full Disk Access, Accessibility, Kamera/Mikrofon, Endpoint Security veya Network Extension **talep edilmez**.
+- Korumalı klasörlere (Desktop, Documents, Downloads, …) erişim macOS TCC tarafından sorulur; kullanıcı reddederse tarama o kategoride "Erişim yok" olarak kalır.
+- Yönetici yetkisi gereken işlemler (root süreç sonlandırma, sistem ayarları) yapılmaz; yalnızca raporlanır.
+
+## 6. Güvenlik Denetimi (SecurityAuditor)
+- Salt-okunur kontroller: FileVault (`fdesetup status`), Uygulama Güvenlik Duvarı, Gatekeeper (`spctl --status`), SIP (`csrutil status` — yalnızca ilk satırdaki genel durum değerlendirilir).
+- Hiçbir ayar değiştirilmez; öneriler yalnızca metin olarak sunulur ve kullanıcıyı Sistem Ayarları'na yönlendirir.
+- Özel yapılandırılmış SIP ("unknown / custom") dürüstçe "Bilinmiyor" olarak raporlanır.
+
+## 7. Veri ve Gizlilik
+- Tüm veriler yerel olarak `~/Library/Logs/MacSuite`, `~/Library/Application Support/MacSuite` ve SwiftUI tercihlerinde tutulur.
+- Metrik geçmişi yalnızca sayısal özetlerdir (CPU %, bellek bayt, ağ hızı); dosya içerikleri veya kişisel veriler kaydedilmez.
+- Denetim kayıtları düz metin JSONL'dir; kullanıcı dilediğinde silebilir.
+
+## 8. Başlangıç Öğesi Güvenliği (StartupManager)
+- **Açma/kapama yalnızca kullanıcı LaunchAgent'ları için** ve yalnızca `~/Library/LaunchAgents` veya `~/Library/Application Support/MacSuite/DisabledLaunchAgents` klasöründeki `.plist` dosyaları için yapılabilir; diğer tüm yollar reddedilir.
+- Devre dışı bırakma **geri alınabilirdir**: `launchctl bootout gui/<uid> <plist>` ile durdurulur, plist `DisabledLaunchAgents` klasörüne taşınır (silinmez). Etkinleştirme plist'i geri taşır ve `launchctl bootstrap` çalıştırır.
+- `/Library/LaunchAgents`, `/Library/LaunchDaemons` (yönetici izni gerekir) ve `/System/Library/...` Apple öğeleri **salt okunurdur**; sistem servisleri otomatik devre dışı bırakılmaz.
+- Giriş / Arka Plan Öğeleri (`sfltool dumpbtm`) yalnızca görüntülenir; değiştirme Sistem Ayarları'na bırakılır.
+- Her açma/kapama öncesi onay penceresi gösterilir ve işlem `audit.jsonl`'a (`startup.enable` / `startup.disable`) yazılır.
+- İmza/yayıncı analizi `codesign -dv` ile yapılır; imzasız, programı eksik veya yayıncısı bilinmeyen öğeler uyarı rozetiyle işaretlenir. Bu analiz bilgilendirme amaçlıdır, engelleme amacı taşımaz.
+- `sfltool`/`launchctl`/`codesign` sabit yollarla argüman dizisi olarak çalıştırılır; kabuk kullanılmaz.
+
+## 9. Menü Çubuğu Gizliliği
+- Menü çubuğu göstergeleri yalnızca aynı yerel metrikleri (`SystemMonitor.sample`) gösterir; ek izin, ağ erişimi veya veri paylaşımı yoktur.
+- Gösterge seçimleri ve yenileme aralığı yalnızca yerel `UserDefaults`'ta saklanır.
+- Menü çubuğu paneli salt-okunur istatistik sunar; dosya/işlem değiştiren tek düğme "Çıkış"tır.
+
+## 10. Yinelenen Dosya Güvenliği (Duplicate Finder)
+- Tarama **salt okunurdur**; hiçbir dosya otomatik silinmez. Sonuçlarda varsayılan olarak hiçbir dosya seçili değildir; "Önerilenleri Seç" her grupta en eski kopyayı korur.
+- **Hard link'ler:** `lstat` inode karşılaştırmasıyla ek bağlantılar `isHardLinkCopy` işaretlenir; kazanılabilir alana yazılmaz ve `DuplicateTrasher` tarafından reddedilir. Yalnızca hard linklerden oluşan gruplar listelenmez.
+- **Symlink'ler:** Taranmaz (takip edilmez); `DuplicateTrasher` yalnızca `S_IFREG` (normal dosya) kabul eder, `lstat` ile symlink reddedilir.
+- **Paketler:** `.app`, `.photoslibrary` gibi paket klasörlerinin içine girilmez; gizli dosyalar varsayılan olarak atlanır.
+- **Onay:** Çöp Kutusu'na taşıma öncesi onay penceresi; bir gruptaki tüm kopyalar seçildiyse açık "DİKKAT" uyarısı gösterilir. İşlem `audit.jsonl`'a (`duplicates.trash`) yazılır.
+- **Sınırlar:** APFS klonları paylaşılan bloklar nedeniyle gerçek kazanımı üst sınırdan düşük gösterebilir; public API'de dosya bazlı paylaşılan blok bilgisi yoktur. Benzer fotoğraf (perceptual hash) tespiti henüz yoktur.
+
+## 11. Rapor Güvenliği ve Gizliliği
+- Raporlar **tamamen yerel** üretilir; hiçbir veri ağa gönderilmez. Dışa aktarma yalnızca kullanıcının `NSSavePanel` ile seçtiği konuma atomik yazma ile yapılır.
+- HTML rapordaki tüm dinamik metinler (`&`, `<`, `>`, `"`, `'`) kaçırılır; dosya adları/denetim kayıtları tarayıcıda betik enjeksiyonu oluşturamaz.
+- CSV hücrelerinde `=`, `+`, `@` veya sayı olmayan `-` ile başlayan değerlerin başına kesme işareti eklenerek formül enjeksiyonu (Excel/Numbers) engellenir; virgül/tırnak/yeni satırlar RFC 4180 kurallarıyla kaçırılır.
+- Rapor kullanıcı adı, dosya yolları, çalışan işlem adları ve donanım bilgileri içerebilir; arayüzde paylaşım uyarısı gösterilir.
+- Her dışa aktarma `audit.jsonl`'a `report.export` olarak (format, dosya adı, başarı, bayt) kaydedilir; rapor içeriği denetim kaydına yazılmaz.

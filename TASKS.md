@@ -1,0 +1,82 @@
+# MacSuite — Görev Durumu (29.12.2026, v0.3.4)
+
+> **Geliştirme akışı:** Her tamamlanan özellik/iyileştirme sonrası git commit atılır. Commit mesajı önekleri: `feat:` yeni özellik, `fix:` hata düzeltme, `docs:` doküman, `test:` test, `chore:` yapılandırma/paketleme. `.build/` ve `dist/` sürüm kontrolüne dahil edilmez.
+
+## ✅ Tamamlananlar (v0.3.4 — Raporlar)
+- [x] `ReportBuilder` + `ReportDocument` (schemaVersion 1.0): sistem, sağlık, anlık metrikler, donanım, güvenlik, depolama, başlangıç, en yoğun 15 işlem, temizlik geçmişi, denetim kaydı
+- [x] `ReportExporter`: JSON (ISO8601, prettyPrinted+sortedKeys), CSV (`Bölüm,Öğe,Değer,Ayrıntı`, RFC 4180 kaçışı), tek dosya HTML (gömülü CSS, açık/koyu tema, tüm dinamik metinler HTML-kaçışlı)
+- [x] **Raporlar** sayfası: bölüm önizlemesi (Hazır/Atlanır), JSON/CSV/HTML dışa aktarma (`NSSavePanel`), işlem sırasında ilerleme durumu
+- [x] Dışa aktarma akışı: eksik donanım/güvenlik verileri arka planda tazelenir, atomik yazma, `audit.jsonl`'a `report.export`, sonuç bildirimi
+- [x] QA: `MACSUITE_EXPORT_REPORT=<dosya>` ile uçtan uca HTML dışa aktarma doğrulandı (5.733 baytlık rapor, audit kaydı `success: true`); Raporlar sayfası ekran görüntüsüyle doğrulandı
+- [x] **3 yeni test** (toplam **33/33**); sürüm 0.3.4 (build 7) paketi ve doküman güncellemeleri
+
+## ✅ Tamamlananlar (v0.3.3 — Duplicate Finder)
+- [x] `DuplicateFinder` (MacSuiteCore): boyut ön elemesi → ilk 64 KB kısmi SHA-256 → tam SHA-256 (CryptoKit); büyük dosya grupları öncelikli; paket (.app vb.) içlerine girilmez; symlink/gizli dosyalar atlanır
+- [x] Hard link farkındalığı: `lstat` inode (`st_dev:st_ino`); ek bağlantılar `isHardLinkCopy`, kazanılabilir alana yazılmaz; yalnızca hard linklerden oluşan gruplar listelenmez
+- [x] `DuplicateTrasher`: yalnızca normal dosyalar (S_IFREG); symlink ve hard link kopyaları reddedilir; Çöp Kutusu'na taşıma + hata raporu
+- [x] İptal edilebilir tarama + ilerleme (`DuplicateScanProgress`)
+- [x] **Yinelenenler** sayfası: klasör seçici, hızlı klasörler, eşik (100 KB/1 MB/10 MB), ilerleme + İptal, özet kartları, grup kartları (SHA-256 öneki, "Önerilen: sakla", hard link rozeti), "Önerilenleri Seç"/"Seçimi Temizle", onaylı Çöp Kutusu'na taşıma, özet sheet'i, audit log (`duplicates.trash`), tüm kopyalar seçilirse uyarı
+- [x] QA ortam değişkeni `MACSUITE_DUPLICATES_ROOT`; QA klasörüyle gerçek uygulamada doğrulandı (2 grup, 3 fazla kopya, 5.2 MB üst sınır, hard link rozeti)
+- [x] **5 yeni test** (toplam **30/30**); sürüm 0.3.3 (build 6) paketi ve doküman güncellemeleri
+
+## ✅ Tamamlananlar (v0.3.2 — Menü Çubuğu)
+- [x] `MenuBarExtra` scene (`.menuBarExtraStyle(.window)`) + dinamik etiket (`MenuBarLabel`) — canlı `CPU % · RAM %` (seçime göre Ağ/Disk/GPU eklenir)
+- [x] `MenuBarModel`: bağımsız hafif örnekleme (yalnızca `SystemMonitor.sample()`, süreç taraması yok), 1/2/5 sn aralık, `UserDefaults` kalıcılığı
+- [x] `MenuBarPanel`: canlı istatistik satırları + sağlık skoru + gösterge onay kutuları + yenileme seçici + "MacSuite'ı Aç" / "Çıkış"
+- [x] `MenuBarSummary` (MacSuiteCore): kompakt etiket biçimlendirme + 3 birim testi (toplam **25/25**)
+- [x] `WindowGroup(id: "main")` + `openWindow(id: "main")`: kapalı ana pencereyi menü çubuğundan açma
+- [x] Gerçek uygulamada menü çubuğu etiketi doğrulandı (`CPU 70% · RAM 59%`), panel açıldı (MacSuite + Sağlık 65)
+- [x] Sürüm 0.3.2 (build 5) paketi ve doküman güncellemeleri
+
+## ✅ Tamamlananlar (v0.3.1 — StartupManager)
+- [x] `StartupManager`: kullanıcı LaunchAgents + devre dışı kopyalar, `/Library` ajanları/daemon'ları, Apple sistem öğeleri (opsiyonel), BTM Giriş/Arka Plan öğeleri (`sfltool dumpbtm`)
+- [x] Yayıncı/imza analizi (`codesign -dv`, `#!` betik hızlı yolu, Apple sistem yolu kısayolu; paralel ön hesaplama) + risk değerlendirmesi
+- [x] Güvenli açma/kapama: `launchctl bootout`/`bootstrap` + plist taşıma (`DisabledLaunchAgents`), onay penceresi, audit log; sistem/root öğeleri salt okunur
+- [x] `StartupView` sayfası: özet kartları, kategori filtresi, arama, Apple sistem anahtarı, satır başına switch, bilgi notu; sidebar "Başlangıç" rozeti (etkin kullanıcı ajanı sayısı)
+- [x] 5 yeni test (toplam **22/22**); gerçek uygulamada ekran görüntüsü doğrulaması (14/14 kullanıcı ajanı, 10 uyarı, Google/Logi imzalı, GitHub runner betikleri imzasız)
+- [x] Sürüm 0.3.1 (build 4) paketi ve doküman güncellemeleri
+
+## ✅ Tamamlananlar (v0.3.0)
+- [x] Ortam analizi: iMac20,2, macOS 15.7.5, Swift 6.2.4/Xcode 26.3, API kısıtları
+- [x] Paket yeniden yapılandırma: `MacSuiteCore`, `MacSuiteApp`, `temizmac`, `MacSuiteCoreTests`
+- [x] `SystemMonitor`: CPU çekirdek/toplam, RAM/swap/baskı, disk G/Ç, ağ, GPU, sistem bilgisi
+- [x] `HealthCalculator`: şeffaf skor + gerekçe listesi
+- [x] `ProcessManager`: libproc örnekleme, arama/sıralama, koruma kuralları, SIGTERM/SIGKILL
+- [x] `StorageAnalyzer` + `DiskUsage`: 19 kategori, eşzamanlı `du -sk`, büyük dosya taraması
+- [x] `HardwareDiagnostics`: sysctl, Metal, system_profiler, diskutil -plist, IOKit pil, sensör durumu
+- [x] `SecurityAuditor`: FileVault/Firewall/Gatekeeper/SIP (SIP ilk satır ayrıştırma düzeltmesi)
+- [x] `AppUninstaller`: uygulama listesi (eşzamanlı boyut), artık planı, onaylı kaldırma, sistem koruması
+- [x] `AuditLog`, `MetricsHistoryStore` + `ChartWindow` (1dk/5dk/1sa/24sa/7g)
+- [x] SwiftUI sayfaları: Overview (Charts + sağlık), Processes, Storage, Hardware, Security, Uninstaller + mevcut Cleaner/History
+- [x] Sidebar grupları + rozetler + güvenlik notu; QA için `MACSUITE_SECTION` ortam değişkeni
+- [x] Release paket: `dist/MacSuite.app` (ad-hoc imza, ikon, 1120×740 pencere)
+- [x] Testler: **17/17 geçti** (8 temizlik + 9 yeni modül testi)
+- [x] Dokümanlar: PROJECT_OVERVIEW, ARCHITECTURE, ROADMAP, FEATURES, TASKS, SECURITY, TESTING, CHANGELOG, API_COMPATIBILITY
+
+## 🔄 Devam Eden / Bilinen Sorunlar
+- [ ] **Rapor bölümleri taranmamışsa atlanır:** Depolama ve Başlangıç bölümleri yalnızca o sayfalar daha önce taranmışsa rapora girer (Raporlar sayfasında "Atlanır" olarak görünür).
+- [ ] **Rapor üretimi yük altında yavaşlayabilir:** Donanım/güvenlik verileri tazelenirken `system_profiler`/güvenlik komutları çalışır (yüksek yük altında birkaç saniye).
+- [ ] **Geçmiş arşivi sınırlı:** Temizlik/denetim kayıtları son 100 kayıtla, metrikler 7 günle sınırlı; tam "önceki sistem durumu" anlık görüntü arşivi yok.
+- [ ] **Duplicate Finder benzer fotoğraf tespiti yok:** yalnızca birebir aynı içerik (SHA-256); perceptual hash Faz 2 kapsamında.
+- [ ] **APFS klonları:** paylaşılan bloklar nedeniyle kazanılabilir alan üst sınırdır; public API'de dosya bazlı paylaşılan blok bilgisi yok.
+- [ ] **Duplicate Finder tek klasör tarar:** çoklu kök ve paket içi tarama opsiyonu yok; paketler (.app, .photoslibrary) atlanır.
+- [ ] **Başlangıç taraması birkaç saniye sürebilir:** `codesign` kontrolleri 6 eşzamanlılıkla paralel yapılır; sistem yükü yüksekken 5–10 sn. İlk yüklemede "Taranıyor…" gösterilir.
+- [ ] **Başlangıç BTM kayıtları salt okunur:** Giriş/Arka Plan öğeleri `sfltool dumpbtm` ile listelenir; açma/kapama yalnızca kullanıcı LaunchAgent'ları için MacSuite'ten yapılabilir (BTM için Sistem Ayarları'na yönlendirilir).
+- [ ] **Depolama taraması büyük dizinlerde yavaş:** `du -sk` + eşzamanlılıkla hızlandırıldı; yine de sistem yükü yüksekken (load avg > 50) 10–25 sn sürebiliyor. Tarama arka planda; ilerleme yüzdesi/iptal yok.
+- [ ] **24 sa / 7 gün grafikleri başlangıçta boş:** dakikalık örnekler biriktikçe dolar (tasarım gereği); uygulama arka planda sürekli açık değilse sadece açık olduğu süreler kaydedilir.
+- [ ] **Sistem uygulamaları varsayılan gizli:** Apple imzalı `/Applications` uygulamaları (Xcode, Safari) `isSystem` sayılır; "Sistem uygulamalarını göster" ile görünür.
+- [ ] **Disk modeli boş görünebiliyor:** `diskutil -plist` bazı SATA SSD'lerde `DeviceModel` döndürmüyor; IOKit `IOBlockStorageDevice` fallback'i Faz 2.
+- [ ] **Bellek "Boş" değeri:** total − used − cached; Activity Monitor'ün "Boş" tanımıyla küçük farklar olabilir.
+- [ ] **GPU kullanımı / sıcaklık / fan:** API/SMC kısıtı; dürüstçe "desteklenmiyor" gösteriliyor. Menü çubuğunda GPU seçilirse "GPU —" görünür.
+- [ ] **Menü çubuğu etiketi sık güncelleniyor:** Varsayılan 2 sn; 1 sn seçilirse CPU tüketimi hafif artar (yalnızca `SystemMonitor.sample()`, süreç taraması yok).
+- [ ] **Uygulama içi UI otomasyon testi yok:** sayfalar gerçek çalışan uygulamada ekran görüntüleriyle doğrulandı; otomatik UI testi Faz 2.
+- [ ] **Yalnızca Intel iMac'te test edildi:** Apple Silicon ve harici disk senaryoları test edilmedi.
+
+## 🎯 Sıradaki Öncelikli Görevler
+1. Karantina + geliştirici temizliği beyaz listesi
+2. Depolama için ilerleme + iptal + Treemap
+3. Duplicate Finder görsel benzerlik (perceptual hash) + çoklu klasör
+4. Ayarlar sayfası (TR/EN, basit/gelişmiş görünüm, örnekleme aralığı)
+5. BTM Giriş/Arka Plan öğeleri için Sistem Ayarları yönlendirmesi ve Startup performans analizi
+6. Yalnızca menü çubuğunda çalışma modu (LSUIElement / Dock ikonu gizleme)
+7. Geçmiş arşivi (önceki sistem durumu anlık görüntüleri, donanım/performans geçmişi)
