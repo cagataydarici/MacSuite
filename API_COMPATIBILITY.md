@@ -27,6 +27,7 @@ Apple Silicon ve diğer macOS sürümleri bu sürümde test edilmemiştir.
 | Başlangıç öğesi açma/kapama | `/bin/launchctl bootout` / `bootstrap` + plist taşıma | ✅ | Yalnızca kullanıcı ajanları; geri alınabilir; onaylı ve audit loglu |
 | Giriş / Arka Plan Öğeleri (BTM) | `/usr/bin/sfltool dumpbtm` | ✅ | Salt okunur; legacy/developer kayıtları elenir; değiştirme Sistem Ayarları'nda |
 | Yayıncı / imza analizi | `/usr/bin/codesign -dv --verbose=2` | ✅ | Apple sistem yolları ve `#!` betikler için kısayol; 6 eşzamanlılıkla paralel |
+| Geliştirici önbellek taraması | `FileManager.contentsOfDirectory` + `/usr/bin/du -sk` hızlı boyut yolu | ✅ | 7 beyaz liste kökü: Xcode DerivedData, `~/.npm/_cacache`, `~/.gradle/caches`, `~/.m2/repository`, `~/.pub-cache`, `~/.cargo/registry/cache`, `~/.bun/install/cache`; yalnızca doğrudan alt öğeler |
 | Yinelenen dosya içerik hash'i | CryptoKit `SHA256` (parçalı okuma, 256 KB) | ✅ | Önce ilk 64 KB kısmi hash, sonra tam hash |
 | Hard link tespiti | `lstat` (`st_dev`, `st_ino`) | ✅ | Aynı inode'un ek bağlantıları ayrı kopya sayılmaz |
 | Yinelenen dosya taşıma | `FileManager.trashItem` + `lstat` `S_IFREG`/symlink kontrolü | ✅ | Yalnızca normal dosyalar; onaylı |

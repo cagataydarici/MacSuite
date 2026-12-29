@@ -12,6 +12,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     case dashboard
     case cache
     case logs
+    case developer
     case trash
     case uninstaller
     case duplicates
@@ -31,6 +32,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .dashboard: return "Temizlik"
         case .cache: return "Önbellek"
         case .logs: return "Loglar"
+        case .developer: return "Geliştirici"
         case .trash: return "Çöp Kutusu"
         case .uninstaller: return "Uygulamalar"
         case .duplicates: return "Yinelenenler"
@@ -50,6 +52,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .dashboard: return "sparkles"
         case .cache: return "shippingbox"
         case .logs: return "doc.text"
+        case .developer: return "hammer"
         case .trash: return "trash"
         case .uninstaller: return "square.stack.3d.up"
         case .duplicates: return "doc.on.doc"
@@ -62,6 +65,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .cache: return .cache
         case .logs: return .log
+        case .developer: return .developer
         case .trash: return .trash
         default: return nil
         }
@@ -186,6 +190,8 @@ final class AppModel: ObservableObject {
             return report.items(in: .cache)
         case .logs:
             return report.items(in: .log)
+        case .developer:
+            return report.items(in: .developer)
         case .trash:
             return report.items(in: .trash)
         }
@@ -594,7 +600,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.4.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.4.1"
     }
 
     func refreshAuditLog() {

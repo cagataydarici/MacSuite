@@ -76,6 +76,7 @@ extension CleanCategory {
         switch self {
         case .cache: return "shippingbox.fill"
         case .log: return "doc.text.fill"
+        case .developer: return "hammer.fill"
         case .trash: return "trash.fill"
         }
     }
@@ -84,6 +85,7 @@ extension CleanCategory {
         switch self {
         case .cache: return BrandPalette.amber
         case .log: return BrandPalette.cyan
+        case .developer: return BrandPalette.violet
         case .trash: return BrandPalette.coral
         }
     }
@@ -92,6 +94,7 @@ extension CleanCategory {
         switch self {
         case .cache: return BrandPalette.sunset
         case .log: return BrandPalette.cool
+        case .developer: return BrandPalette.violetBlue
         case .trash: return [BrandPalette.coral, BrandPalette.pink]
         }
     }

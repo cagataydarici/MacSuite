@@ -5,12 +5,14 @@ import Foundation
 public enum CleanCategory: String, CaseIterable, Codable, Sendable {
     case cache
     case log
+    case developer
     case trash
 
     public var title: String {
         switch self {
         case .cache: return "Önbellek"
         case .log: return "Log"
+        case .developer: return "Geliştirici"
         case .trash: return "Çöp Kutusu"
         }
     }
@@ -21,6 +23,8 @@ public enum CleanCategory: String, CaseIterable, Codable, Sendable {
             return "Uygulama önbellekleri — silinirse yeniden oluşturulur veya yeniden indirilir."
         case .log:
             return "Uygulama ve sistem logları — güvenle silinebilir."
+        case .developer:
+            return "Geliştirici araç zinciri önbellekleri (Xcode DerivedData, npm, Gradle, Maven, pub, Cargo, Bun) — silinirse yeniden oluşturulur veya indirilir."
         case .trash:
             return "Çöp Kutusu içeriği — yalnızca kalıcı olarak silinebilir."
         }
@@ -30,6 +34,7 @@ public enum CleanCategory: String, CaseIterable, Codable, Sendable {
         switch self {
         case .cache: return .caution
         case .log: return .safe
+        case .developer: return .caution
         case .trash: return .caution
         }
     }

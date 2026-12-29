@@ -2,7 +2,7 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.4.0 (Cosmic Glass arayüz + Faz 1 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.4.1 (Cosmic Glass arayüz + Geliştirici Temizliği + Faz 1 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
 Arayüz dili: **CleanMyMac seviyesinde “Cosmic Glass”** — derin kozmik gradyan zemin ve aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, animasyonlu sağlık orbu, gradyan grafikler/butonlar. Açık/koyu tema dinamik token’larla desteklenir.
 
@@ -12,11 +12,11 @@ Arayüz dili: **CleanMyMac seviyesinde “Cosmic Glass”** — derin kozmik gra
 ./scripts/make-app.sh      # Release derle + dist/MacSuite.app paketle (ad-hoc imza)
 open dist/MacSuite.app
 
-swift test                 # 33 birim testi
+swift test                 # 35 birim testi
 swift run temizmac scan    # Temizlik CLI'ı (temizmac)
 ```
 
-QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/MacSuiteApp` (`overview`, `processes`, `startup`, `storage`, `hardware`, `security`, `dashboard`, `cache`, `logs`, `trash`, `uninstaller`, `history`).
+QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/MacSuiteApp` (`overview`, `processes`, `startup`, `storage`, `hardware`, `security`, `dashboard`, `cache`, `logs`, `developer`, `trash`, `uninstaller`, `duplicates`, `reports`, `history`).
 
 ## Özellikler (v0.3.0)
 
@@ -29,13 +29,13 @@ QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/Ma
 | **Depolama** | Disk alanı; 19 kategori (Android SDK, Simülatör, Gradle/npm/pub/CocoaPods, Xcode DerivedData, iOS yedekleri, tarayıcı, İndirilenler/Belgeler/…, Çöp Kutusu, Homebrew); ≥500 MB büyük dosyalar | ✅ |
 | **Donanım** | Sistem/CPU/GPU (VRAM, Metal)/RAM/disk (SMART, SSD, veri yolu)/pil/ekranlar; sensörler dürüstçe "desteklenmiyor" | ✅ |
 | **Güvenlik** | FileVault, Firewall, Gatekeeper, SIP — salt okunur denetim + öneri | ✅ |
-| **Temizlik** (eski TemizMac) | Önbellek / Log / Çöp Kutusu taraması, güvenlik politikası, Çöp Kutusu'na taşıma, onay, özet, geçmiş | ✅ |
+| **Temizlik** (eski TemizMac) | Önbellek / Log / **Geliştirici** (Xcode DerivedData, npm, Gradle, Maven, pub, Cargo, Bun) / Çöp Kutusu taraması; güvenlik politikası (whitelist, symlink reddi), Çöp Kutusu'na taşıma, onay, özet, geçmiş | ✅ |
 | **Yinelenenler** | Seçilen klasörde boyut → ilk 64 KB → tam SHA-256 ile birebir aynı dosyalar; hard link farkındalığı (ek alan sayılmaz, silinemez), symlink/paket reddi, 100 KB/1 MB/10 MB eşiği, iptal + ilerleme, "Önerilen: sakla", kullanıcı seçimiyle onaylı Çöp Kutusu'na taşıma, audit log | ✅ |
 | **Uygulamalar** | Yüklü uygulamalar + gerçek boyutlar; bundle ID/isim ile artık planı; onaylı kaldırma → Çöp Kutusu; sistem/Apple koruması | ✅ |
 | **Raporlar** | Sistem, sağlık, metrikler, donanım, güvenlik, depolama, başlangıç, işlemler, temizlik geçmişi ve denetim kaydını tek raporda birleştirir; JSON / CSV / HTML dışa aktarma (`NSSavePanel`), bölüm önizlemesi (Hazır/Atlanır), `report.export` denetim kaydı | ✅ |
 | **Geçmiş** | Temizlik geçmişi (denetim kaydı) | ✅ |
 
-Planlananlar (Faz 2/3): Duplicate Finder görsel benzerlik (perceptual hash), Treemap, Karantina, geliştirici temizliği hedefleri, MaintenanceEngine, Automation/Notifications, geçmiş arşivi (donanım/performans), TR/EN, SMC sensör adaptörü, Apple Silicon adaptörü, yalnızca menü çubuğunda çalışma modu. Ayrıntı: [ROADMAP.md](ROADMAP.md), [FEATURES.md](FEATURES.md).
+Planlananlar (Faz 2/3): Karantina, Duplicate Finder görsel benzerlik (perceptual hash), Treemap, MaintenanceEngine, Automation/Notifications, geçmiş arşivi (donanım/performans), TR/EN, SMC sensör adaptörü, Apple Silicon adaptörü, yalnızca menü çubuğunda çalışma modu. Ayrıntı: [ROADMAP.md](ROADMAP.md), [FEATURES.md](FEATURES.md).
 
 ## Güvenlik İlkeleri (özet)
 

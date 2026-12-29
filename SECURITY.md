@@ -7,7 +7,8 @@
 - Yıkıcı hiçbir işlem kullanıcı onayı olmadan yapılmaz.
 
 ## 2. Dosya Silme Güvenliği
-- **Temizlik whitelist'i:** yalnızca `~/Library/Caches`, `~/Library/Logs` (MacSuite'in kendi log klasörü hariç) ve `~/.Trash` altındaki öğeler.
+- **Temizlik whitelist'i:** yalnızca `~/Library/Caches`, `~/Library/Logs` (MacSuite'in kendi log klasörü hariç), `~/.Trash` ve **7 geliştirici önbellek kökünün** (`~/Library/Developer/Xcode/DerivedData`, `~/.npm/_cacache`, `~/.gradle/caches`, `~/.m2/repository`, `~/.pub-cache`, `~/.cargo/registry/cache`, `~/.bun/install/cache`) **doğrudan altındaki** öğeler.
+- **Geliştirici temizliği sınırı:** Yukarıdaki köklerin kendisi silinemez (`allowedRootItself`); komşu klasörler — örn. `~/.gradle/wrapper`, `~/.npm/_logs`, proje kaynakları, Git depoları, `.env` dosyaları — whitelist dışındadır ve reddedilir. `node_modules` veya proje dizinleri taranmaz.
 - `SafetyPolicy.validate` her silme öncesi çalışır: kök klasörün kendisi, sembolik bağlantılar (hedef veya üst dizin), whitelist dışındaki yollar reddedilir. `Cleaner` her öğe için politikayı tekrar doğrular.
 - Varsayılan işlem **Çöp Kutusu'na taşıma**dır (`FileManager.trashItem`). Çöp Kutusu'ndaki öğeler yalnızca `--permanent` / açık onayla kalıcı silinir.
 - **Uygulama kaldırma:** yalnızca `/Applications` veya `~/Applications` altındaki `.app` paketleri ve `~/Library` altındaki artıklar; `/System/`, `com.apple.*` ve `isSystem` işaretli uygulamalar reddedilir; symlink artıklar reddedilir; whitelist dışı artık yolları hata olarak raporlanır.

@@ -2,7 +2,7 @@
 
 ## 1. Otomatik Testler
 
-Komut: `swift test` · Son çalıştırma: 29.12.2026 · **33 test, 0 hata** (~6 sn, x86_64 macOS 15.7.5)
+Komut: `swift test` · Son çalıştırma: 29.12.2026 · **35 test, 0 hata** (~5 sn, x86_64 macOS 15.7.5)
 
 ### Temizlik motoru (`TemizCoreTests` → `MacSuiteCoreTests`, 8 test)
 | Test | Doğruladığı |
@@ -61,6 +61,12 @@ Komut: `swift test` · Son çalıştırma: 29.12.2026 · **33 test, 0 hata** (~6
 | `testCSVExportSectionsAndEscaping` | CSV başlığı ve bölüm satırları; virgül/tırnak içeren alanların RFC 4180 kaçışı |
 | `testHTMLExportEscapesUntrustedText` | Tek dosya HTML bölümleri; `<script>` gibi dinamik metinlerin kaçırılması; footer gizlilik notu |
 
+### Geliştirici Temizliği (`DeveloperCleanupTests`, 2 test)
+| Test | Doğruladığı |
+|---|---|
+| `testDeveloperScanUsesWhitelistedCacheRootsOnly` | Yalnızca 7 beyaz liste kökünün alt öğeleri taranır (`.gradle/caches/modules-2`, `App-abc`, `content-v2`, `com`); komşu klasörler (`wrapper`, `_logs`) taranmaz; politika alt öğeye izin verir, kökü ve komşuyu reddeder |
+| `testCleanerMovesDeveloperCacheToInjectedTrashAndLogs` | Enjekte Çöp Kutusu ile geliştirici öğesi taşınır; `CleanResult.category == .developer`; geçmiş kaydı `developer` kategorisiyle yazılır |
+
 Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşıyıcıları kullanılır), gerçek `launchctl` çağrısı yapmaz (enjekte runner) ve geçici dizinlerde çalışır.
 
 ## 2. Manuel QA (gerçek çalışan uygulama, ekran görüntüleriyle doğrulandı)
@@ -69,6 +75,7 @@ Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşı
 |---|---|
 | Genel Bakış | Canlı veriler (CPU %, 8 çekirdek barı, 31–36 GB bellek, 5,8 GB swap, disk 213/223 GB, ağ hızları, AMD Radeon RX 480), Charts grafikleri (CPU %, bellek GB), sağlık skoru 65 "Dikkat" + 2 gerekçe, en yoğun işlemler |
 | İşlemler | 731 gerçek süreç; CPU'ya göre sıralama (node %95,8, MacSuiteApp %59 korumalı), arama/sıralama kontrolleri, Sonlandır/Zorla düğmeleri, korumalı süreçlerde kalkan simgesi |
+| Geliştirici | `MACSUITE_SECTION=developer` ile gerçek tarama: **7.6 GB / 20 öğe** (npm `content-v2` 3.0 GB, Gradle `9.3.1` 2.5 GB, pub `hosted` 1.2 GB, Gradle `modules-2` 892 MB, `index-v5` 29 MB…); CLI `.build/debug/temizmac scan --category developer` aynı sonucu doğruladı; ekran görüntüsü alındı (kenar çubuğunda “Geliştirici 7.6 GB” rozeti, 15 satır 740 pt'ye sığdı) |
 | Arayüz (v0.4.0) | Genel Bakış (animasyonlu sağlık orbu, 2×2 hızlı çipler, gradyan grafikler, gradyan metrik kartlar), Temizlik, İşlemler, Donanım, Raporlar, Depolama, Başlangıç sayfaları ekran görüntüleriyle doğrulandı: kozmik gradyan zemin + aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, gradyan butonlar, bölüm başına gradyan ikonlu cam sidebar; paketlenmiş `dist/MacSuite.app` v0.4.0 (build 9) |
 | Raporlar | Raporlar sayfası: 10 bölüm önizlemesi (Sistem, Anlık Metrikler, Sistem Sağlığı, Donanım, Güvenlik, Depolama, Başlangıç, En Yoğun İşlemler, Temizlik Geçmişi, Denetim Kaydı) ve Hazır/Atlanır rozetleri doğrulandı. `MACSUITE_EXPORT_REPORT=qa-report.html` ile uçtan uca dışa aktarma: 5.733 baytlık geçerli HTML (`<!DOCTYPE html>`, başlık, gömülü CSS) üretildi; `audit.jsonl`'da `report.export` kaydı `success: true`, `bytes: 5733` |
 | Yinelenenler | QA klasörüyle (`MACSUITE_SECTION=duplicates MACSUITE_DUPLICATES_ROOT=…`): 9 dosya tarandı, 2 grup; `rapor-hardlink.bin` grubu 4 dosya (2 normal kopya + 1 hard link, 2 fazla kopya, 4.0 MB), `foto.jpg` 2 dosya (1 fazla kopya, 1.2 MB); toplam 3 fazla kopya · 5.2 MB üst sınır; hard link rozeti, "Önerilen: sakla", seçim çubuğu ve özet kartları doğrulandı |

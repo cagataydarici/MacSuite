@@ -22,7 +22,8 @@
 - [x] **Menü çubuğu (v0.3.2):** MenuBarExtra ile CPU/RAM/Ağ/Disk/GPU göstergeleri (seçilebilir, `UserDefaults` kalıcı), 1/2/5 sn hafif örnekleme, tıklanınca canlı panel (sağlık skoru + ayarlar + "MacSuite'ı Aç"/"Çıkış")
 - [x] **Duplicate Finder (v0.3.3):** boyut ön elemesi + kısmi/tam SHA-256, hard link farkındalığı (inode), symlink/paket reddi, iptal + ilerleme, onaylı Çöp Kutusu'na taşıma, audit log
 - [ ] **Duplicate Finder — görsel benzerlik:** perceptual hash ile benzer fotoğraf gruplama; çoklu klasör desteği + karantina
-- [ ] **Geliştirici temizliği:** Xcode DerivedData, node_modules, SPM/Gradle/CocoaPods/npm önbellekleri için güvenli beyaz liste genişletmesi
+- [x] **Geliştirici temizliği (v0.4.1):** Xcode DerivedData, npm, Gradle, Maven, pub, Cargo, Bun önbellekleri için ayrı “Geliştirici” kategorisi (yalnızca 7 beyaz liste kökünün alt öğeleri; komşu klasörler reddedilir); `du -sk` hızlı boyut; CLI `--category developer`
+- [ ] **Geliştirici temizliği — ek hedefler:** node_modules taraması, SPM/CocoaPods ayrı kategorileri, eski build çıktıları
 - [ ] **Karantina:** silmeden önce geri alınabilir arşiv + "Geri Al"
 - [ ] **Depolama görselleştirme:** Treemap (Canvas) + klasör ağacı; yaş/erişim filtreleri; APFS/harici disk detayları
 - [x] **Raporlama (v0.3.4):** JSON/CSV/HTML dışa aktarma + Raporlar sayfası (sistem, sağlık, metrikler, donanım, güvenlik, depolama, başlangıç, süreçler, temizlik geçmişi, denetim kaydı)
@@ -43,12 +44,13 @@
 - [ ] **Dağıtım:** Developer ID imzalama, notarization, DMG, güncelleme kanalı
 
 ## Sürüm Hedefleri
+- **v0.4.1** — Geliştirici Temizliği kategorisi (tamamlandı)
 - **v0.4.0** — Cosmic Glass arayüz (CleanMyMac seviyesi tasarım) (tamamlandı)
 - **v0.3.4** — Raporlar: JSON/CSV/HTML dışa aktarma (tamamlandı)
 - **v0.3.3** — Duplicate Finder (tamamlandı)
 - **v0.3.2** — Menü çubuğu göstergeleri + panel (tamamlandı)
 - **v0.3.1** — StartupManager (tamamlandı)
 - **v0.3.0** — Faz 1
-- **v0.4.1** — Duplicate Finder görsel benzerlik + geçmiş arşivi
+- **v0.4.2** — Karantina + Duplicate Finder görsel benzerlik + geçmiş arşivi
 - **v0.5.0** — Karantina + geliştirici temizliği + MaintenanceEngine + Ayarlar/TR-EN
 - **v1.0.0** — Faz 2 tamamı + imzalama/notarization

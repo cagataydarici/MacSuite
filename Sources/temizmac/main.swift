@@ -88,7 +88,7 @@ func parseArguments(_ raw: [String]) -> CLIArguments {
             result.permanent = true
         case "--category":
             guard let value = takeValue() else {
-                fail("--category için değer gerekli: cache, log, trash")
+                fail("--category için değer gerekli: cache, log, developer, trash")
             }
             var set = result.categories ?? []
             for part in value.split(separator: ",") {
@@ -98,10 +98,12 @@ func parseArguments(_ raw: [String]) -> CLIArguments {
                     set.insert(.cache)
                 case "log", "logs":
                     set.insert(.log)
+                case "developer", "dev", "gelistirici", "geliştirici":
+                    set.insert(.developer)
                 case "trash":
                     set.insert(.trash)
                 default:
-                    fail("Geçersiz kategori: \(part) (geçerli: cache, log, trash)")
+                    fail("Geçersiz kategori: \(part) (geçerli: cache, log, developer, trash)")
                 }
             }
             result.categories = set
@@ -164,7 +166,7 @@ func printHelp() {
       help       Bu yardımı göster
 
     SEÇENEKLER
-      --category <cache|log|trash>   Yalnızca bu kategori(ler)i dahil et (virgülle birden fazla)
+      --category <cache|log|developer|trash>   Yalnızca bu kategori(ler)i dahil et (virgülle birden fazla)
       --min-size <MB>                En az bu boyuttaki öğeler
       --older-than <gün>             En az bu kadar gün önce değiştirilmiş öğeler
       --match <metin>                Öğe adında arama (büyük/küçük harf duyarsız)
@@ -179,6 +181,7 @@ func printHelp() {
       temizmac scan --category cache --min-size 100
       temizmac clean --category cache --match lima --dry-run
       temizmac clean --category log --yes
+      temizmac scan --category developer
       temizmac clean --category trash --permanent --yes
       temizmac history --limit 10
     """)

@@ -1,4 +1,11 @@
-# MacSuite — Görev Durumu (29.12.2026, v0.4.0)
+# MacSuite — Görev Durumu (29.12.2026, v0.4.1)
+
+## ✅ Tamamlananlar (v0.4.1 — Geliştirici Temizliği)
+- [x] `CleanCategory.developer` + `SafetyPolicy.developerCacheRoots`: 7 beyaz liste kökü (Xcode DerivedData, npm _cacache, Gradle caches, Maven repository, pub-cache, Cargo registry/cache, Bun install/cache); yalnızca köklerin doğrudan alt öğeleri; kökler ve komşu klasörler reddedilir
+- [x] `SystemScanner` geliştirici taraması + `du -sk` hızlı boyut yolu; öğe ipuçları (“Gradle önbelleği — yeniden indirilebilir”)
+- [x] UI: kenar çubuğunda “Geliştirici” (mor çekiç ikonu, rozet), Dashboard başlığı/renkleri, CLI `--category developer|dev|gelistirici`
+- [x] `DeveloperCleanupTests` (2 test) → **35/35 test**; bu Mac'te gerçek tarama **7.6 GB / 20 öğe** (npm 3.0 GB, Gradle 2.5+0.9 GB, pub 1.2 GB…); ekran görüntüsüyle doğrulandı
+- [x] Sürüm 0.4.1 (build 10); dokümanlar güncellendi; git commit
 
 ## ✅ Tamamlananlar (v0.4.0 — Cosmic Glass / CleanMyMac seviyesi tasarım)
 - [x] Yeni tasarım sistemi: derin kozmik gradyan zemin + 4 katman aurora ışıltısı (yalnızca opaklık animasyonu; reduce-motion desteği), cam paneller (ultraThinMaterial + gloss + gradyan kenarlık + gölge), parlayan gradyan squircle ikon karoları, gradyan butonlar
@@ -91,7 +98,7 @@
 - [ ] **Yalnızca Intel iMac'te test edildi:** Apple Silicon ve harici disk senaryoları test edilmedi.
 
 ## 🎯 Sıradaki Öncelikli Görevler
-1. Karantina + geliştirici temizliği beyaz listesi
+1. Karantina (geri alınabilir silme arşivi + Geri Yükle)
 2. Depolama için ilerleme + iptal + Treemap
 3. Duplicate Finder görsel benzerlik (perceptual hash) + çoklu klasör
 4. Ayarlar sayfası (TR/EN, basit/gelişmiş görünüm, örnekleme aralığı)

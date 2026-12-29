@@ -1,5 +1,15 @@
 # Değişiklik Günlüğü
 
+## [0.4.1] — 2026-12-29 — "Geliştirici Temizliği"
+### Eklendi
+- **Geliştirici** temizlik kategorisi (`CleanCategory.developer`): yalnızca beyaz listedeki önbellek köklerinin doğrudan alt öğelerini tarar — Xcode `DerivedData`, `~/.npm/_cacache`, `~/.gradle/caches`, `~/.m2/repository`, `~/.pub-cache`, `~/.cargo/registry/cache`, `~/.bun/install/cache`.
+- `SafetyPolicy.developerCacheRoots(home:)`: bu 7 kök whitelist'e eklenir; köklerin kendisi ve komşu klasörler (`~/.gradle/wrapper`, `~/.npm/_logs` vb.) reddedilir.
+- Kenar çubuğunda “Geliştirici” sayfası (mor çekiç ikonu, cam kartlar, öğe ipuçları: “Gradle önbelleği — yeniden indirilebilir” vb.) ve rozet; CLI `--category developer` (diğer adlar: `dev`, `gelistirici`).
+- Tarayıcıda büyük önbellekler için `du -sk` hızlı yol (`preferFastDiskUsage`) — npm/Gradle gibi binlerce dosyalı dizinlerde belirgin hızlanma.
+- **2 yeni test** (`DeveloperCleanupTests`: whitelist taraması + komşu klasör reddi; enjekte Çöp Kutusu ile temizleme ve geçmiş kaydı) → toplam **35 test**.
+- Gerçek tarama: bu Mac'te **7.6 GB / 20 öğe** (npm `content-v2` 3.0 GB, Gradle `9.3.1` 2.5 GB, pub `hosted` 1.2 GB, Gradle `modules-2` 892 MB…).
+- Sürüm 0.4.1 (build 10).
+
 ## [0.4.0] — 2026-12-29 — "Cosmic Glass" (CleanMyMac seviyesi tasarım)
 ### Değişti
 - Arayüz nihai premium tasarım diline taşındı: **derin kozmik gradyan zemin + aurora ışıltıları** (mint/camgöbeği sol üst, menekşe/mavi sağ üst, pembe/menekşe sağ alt; yalnızca opaklık animasyonu, “Hareketi Azalt”a saygılı), **cam paneller** (`ultraThinMaterial` + iç ışık + gradyan kenarlık + yumuşak gölge), **parlayan gradyan squircle ikon karoları** ve **gradyan dolgulu premium butonlar**.

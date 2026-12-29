@@ -13,6 +13,7 @@ extension SidebarSection {
         case .dashboard: return BrandPalette.brand
         case .cache: return BrandPalette.sunset
         case .logs: return BrandPalette.cool
+        case .developer: return BrandPalette.violetBlue
         case .trash: return [BrandPalette.coral, BrandPalette.pink]
         case .uninstaller: return BrandPalette.violetBlue
         case .duplicates: return [BrandPalette.pink, BrandPalette.violet]
@@ -29,14 +30,14 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             brandHeader
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 10) {
                     sidebarSection("Sistem", items: [.overview, .processes, .startup, .storage, .hardware, .security])
-                    sidebarSection("Temizlik", items: [.dashboard, .cache, .logs, .trash, .uninstaller, .duplicates])
+                    sidebarSection("Temizlik", items: [.dashboard, .cache, .logs, .developer, .trash, .uninstaller, .duplicates])
                     sidebarSection("Kayıtlar", items: [.history, .reports])
                 }
                 .padding(.horizontal, 10)
-                .padding(.top, 8)
-                .padding(.bottom, 10)
+                .padding(.top, 6)
+                .padding(.bottom, 8)
             }
             footer
         }
@@ -150,6 +151,8 @@ struct SidebarView: View {
             return ByteFormatter.string(model.report.totalBytes(for: .cache))
         case .logs:
             return ByteFormatter.string(model.report.totalBytes(for: .log))
+        case .developer:
+            return ByteFormatter.string(model.report.totalBytes(for: .developer))
         case .trash:
             return ByteFormatter.string(model.report.totalBytes(for: .trash))
         case .uninstaller:
@@ -182,7 +185,7 @@ struct SidebarView: View {
                     .foregroundStyle(.secondary.opacity(0.8))
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 7)
+            .padding(.vertical, 6)
         }
     }
 }
@@ -242,7 +245,7 @@ struct SidebarRow: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 4.5)
+            .padding(.vertical, 4)
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)

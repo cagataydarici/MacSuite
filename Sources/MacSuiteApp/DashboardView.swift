@@ -65,6 +65,8 @@ struct DashboardView: View {
             return "Uygulama önbellekleri. Silinirse yeniden oluşturulur veya indirilir."
         case .logs:
             return "Uygulama ve sistem logları. Güvenle silinebilir."
+        case .developer:
+            return "Geliştirici araç zinciri önbellekleri. Silinirse yeniden oluşturulur veya indirilir."
         case .trash:
             return "Çöp Kutusu içeriği. Boşaltmak kalıcıdır; dikkatle kullanılmalıdır."
         default:

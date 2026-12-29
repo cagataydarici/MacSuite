@@ -1,6 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
-**Sürüm:** 0.4.0 (Cosmic Glass arayüz + Faz 1 modülleri) · **Tarih:** 29.12.2026
+**Sürüm:** 0.4.1 (Cosmic Glass arayüz + Geliştirici Temizliği) · **Tarih:** 29.12.2026
 **Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.
@@ -48,7 +48,8 @@ Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve
 - **Yinelenenler (Duplicate Finder):** Seçilen klasörde (veya hızlı klasörlerde) boyut ön elemesi → ilk 64 KB SHA-256 → tam SHA-256 ile birebir aynı dosyaları gruplama; hard link farkındalığı (inode; ek alan sayılmaz, silinemez), symlink/paket reddi, 100 KB/1 MB/10 MB eşiği, iptal + ilerleme, "Önerilen: sakla", kullanıcı seçimiyle onaylı Çöp Kutusu'na taşıma, özet sheet'i ve audit log. Benzer fotoğraf (perceptual hash) ve APFS klon ayrıntısı sınırlıdır.
 - **Raporlar:** Sistem, sağlık, anlık metrikler, donanım, güvenlik, depolama, başlangıç, en yoğun 15 işlem, temizlik geçmişi ve denetim kaydını tek belgede birleştiren `ReportDocument` (schemaVersion 1.0); **JSON**, **CSV** (RFC 4180 kaçışlı) ve kendi kendine yeterli **HTML** (gömülü CSS, açık/koyu tema, kaçışlı içerik) dışa aktarma; Raporlar sayfasında bölüm önizlemesi + `NSSavePanel` ile kaydetme + `report.export` denetim kaydı.
 - **Arayüz (v0.4.0 “Cosmic Glass”):** CleanMyMac seviyesinde premium tasarım — kozmik gradyan zemin + aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, animasyonlu `HealthOrb` (gradyan halka + dönen kesikli çember), 2×2 hızlı istatistik çipleri, gradyan grafikler, gradyan butonlar, bölüm başına gradyan ikonlu cam kenar çubuğu; açık/koyu tema uyumlu dinamik token'lar.
-- **Altyapı:** `MacSuiteCore` kütüphanesi, `temizmac` CLI, SwiftUI uygulaması, ikon, `dist/MacSuite.app` paketleme, **33 birim testi**.
+- **Geliştirici Temizliği (v0.4.1):** Xcode DerivedData, npm, Gradle, Maven, pub/Flutter, Cargo ve Bun önbellekleri için ayrı “Geliştirici” kategorisi; yalnızca beyaz listedeki 7 kökün doğrudan alt öğeleri taranır/silinir, kökler ve komşu klasörler reddedilir; hızlı `du -sk` boyut hesabı; CLI `--category developer`. Bu Mac'te ilk tarama **7.6 GB / 20 öğe** buldu.
+- **Altyapı:** `MacSuiteCore` kütüphanesi, `temizmac` CLI, SwiftUI uygulaması, ikon, `dist/MacSuite.app` paketleme, **35 birim testi**.
 
 ## 4. Hızlı Başlangıç
 
@@ -56,7 +57,7 @@ Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve
 ./scripts/make-app.sh        # Release derle + dist/MacSuite.app paketle (ad-hoc imza)
 open dist/MacSuite.app
 
-swift test                   # 33 test
+swift test                   # 35 test
 swift run temizmac scan      # Temizlik CLI'ı
 ```
 

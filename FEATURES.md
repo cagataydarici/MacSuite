@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.4.0)
+# MacSuite — Özellik Matrisi (v0.4.1)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -48,7 +48,8 @@ Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlan
 | Önbellek, Log, Çöp Kutusu taraması; boyut/güvenlik/ipucu | ✅ | `SystemScanner` |
 | Önizleme, seçim, onay, Çöp Kutusu'na taşıma, geçmiş | ✅ | |
 | Güvenlik politikası: whitelist, symlink/kök reddi | ✅ | `SafetyPolicy` |
-| Geliştirici temizliği (DerivedData, node_modules, paket yöneticileri) | ⬜ | Kategorileri Depolama sayfası gösterir; temizleme whitelist'i genişletilecek |
+| Geliştirici temizliği | ✅ | Xcode DerivedData, `~/.npm/_cacache`, `~/.gradle/caches`, `~/.m2/repository`, `~/.pub-cache`, `~/.cargo/registry/cache`, `~/.bun/install/cache` — yalnızca bu köklerin alt öğeleri; kökler ve komşu klasörler reddedilir; `du -sk` hızlı boyut; CLI `--category developer` |
+| node_modules / proje içi temizlik | ⬜ | Beyaz liste dışı — planlanan |
 | Karantina (geri alınabilir silme) | ⬜ | Şu an Çöp Kutusu + geçmiş |
 | Tarayıcı cache (Chrome/Ollama vb. `~/Library/Caches` altında) | ✅ | Çerez/şifre/oturuma dokunulmaz |
 
@@ -139,4 +140,4 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | Tema seçici (koyu/açık/sistem) | ⬜ | Şu an sistem görünümünü izler |
 
 ## 20. Test — ✅/🟡
-33 birim testi ✅ (tarama, boyut, güvenlik, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.
+35 birim testi ✅ (tarama, boyut, güvenlik, geliştirici temizliği whitelist/temizleme, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.

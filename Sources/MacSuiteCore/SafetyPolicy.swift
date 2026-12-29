@@ -41,7 +41,22 @@ public struct SafetyPolicy {
             home.appendingPathComponent("Library/Caches", isDirectory: true),
             home.appendingPathComponent("Library/Logs", isDirectory: true),
             home.appendingPathComponent(".Trash", isDirectory: true)
-        ]
+        ] + Self.developerCacheRoots(home: home)
+    }
+
+    /// Geliştirici temizliği için izin verilen kesin önbellek kökleri.
+    /// Yalnızca bu köklerin ALTINDAKİ öğeler silinebilir; köklerin kendisi ve komşu klasörler
+    /// (ör. ~/.gradle/wrapper, ~/.npm/_logs) reddedilir.
+    public static func developerCacheRoots(home: URL) -> [URL] {
+        [
+            "Library/Developer/Xcode/DerivedData",
+            ".npm/_cacache",
+            ".gradle/caches",
+            ".m2/repository",
+            ".pub-cache",
+            ".cargo/registry/cache",
+            ".bun/install/cache"
+        ].map { home.appendingPathComponent($0, isDirectory: true) }
     }
 
     /// `nil` dönerse öğe silinebilir; aksi halde nedenini döner.
