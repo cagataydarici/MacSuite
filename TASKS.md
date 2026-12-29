@@ -1,4 +1,13 @@
-# MacSuite — Görev Durumu (29.12.2026, v0.4.1)
+# MacSuite — Görev Durumu (30.12.2026, v0.4.2)
+
+## ✅ Tamamlananlar (v0.4.2 — Karantina / Geri Yüklenebilir Silme Arşivi)
+- [x] `QuarantineStore` (`Quarantine.swift`): `~/Library/Application Support/MacSuite/Quarantine/<uuid>/<öğe>` + `.meta.json`; `loadEntries`, `quarantine`, `restore`, `purge`, `purgeAll`; yalnızca normal dosya/klasör, symlink reddi, hata halinde geri koyma
+- [x] `CleanStatus.quarantined` + `CleanOptions.useQuarantine=false` (Çöp Kutusu kategorisi yok sayar; kalıcı silme yalnızca `allowPermanentTrash`)
+- [x] UI temizlik akışı: Çöp Kutusu dışındaki seçimler Karantina'ya taşınır; onay metni + Temizlik Özeti karantina bilgisi + “Karantinayı Aç”; Dashboard butonu “Karantinaya Taşı”
+- [x] **Karantina** sayfası (`QuarantineView`): 3 özet kartı, öğe listesi (kategori ikonu, özgün yol, tarih/kaynak, boyut), **Geri Yükle**, kalıcı sil (çöp simgesi), **Tümünü Kalıcı Sil**, onay alert'leri, boş durum; kenar çubuğu rozeti; audit log (`quarantine.restore/purge/purgeAll`)
+- [x] CLI `--quarantine` (dry-run önizlemesi + sonuç çıktısı); Geçmiş sayfasında `archivebox` ikonu; kenar çubuğu 16 satıra sığacak şekilde sıkıştırıldı
+- [x] `QuarantineTests` (6 test) → **41/41 test**; QA: CLI ile 2 sahte önbellek öğesi (4.6 MB) karantinaya taşındı, boş + dolu Karantina ekran görüntüleri doğrulandı, QA kayıtları temizlendi
+- [x] Sürüm 0.4.2 (build 11); dokümanlar güncellendi; git commit
 
 ## ✅ Tamamlananlar (v0.4.1 — Geliştirici Temizliği)
 - [x] `CleanCategory.developer` + `SafetyPolicy.developerCacheRoots`: 7 beyaz liste kökü (Xcode DerivedData, npm _cacache, Gradle caches, Maven repository, pub-cache, Cargo registry/cache, Bun install/cache); yalnızca köklerin doğrudan alt öğeleri; kökler ve komşu klasörler reddedilir
@@ -81,6 +90,7 @@
 ## 🔄 Devam Eden / Bilinen Sorunlar
 - [ ] **Rapor bölümleri taranmamışsa atlanır:** Depolama ve Başlangıç bölümleri yalnızca o sayfalar daha önce taranmışsa rapora girer (Raporlar sayfasında "Atlanır" olarak görünür).
 - [ ] **Rapor üretimi yük altında yavaşlayabilir:** Donanım/güvenlik verileri tazelenirken `system_profiler`/güvenlik komutları çalışır (yüksek yük altında birkaç saniye).
+- [ ] **Karantina diskte yer kaplar:** Karantinadaki öğeler kalıcı silinene kadar yer tutar; otomatik yaş bazlı temizleme yoktur. Geri yükleme, özgün konumda aynı adlı dosya varsa güvenlik gereği reddedilir (`destinationExists`). Duplicate Finder ve Uygulama Kaldırıcı henüz Çöp Kutusu'na taşır (karantina entegrasyonu sıradaki görevlerde).
 - [ ] **Geçmiş arşivi sınırlı:** Temizlik/denetim kayıtları son 100 kayıtla, metrikler 7 günle sınırlı; tam "önceki sistem durumu" anlık görüntü arşivi yok.
 - [ ] **Duplicate Finder benzer fotoğraf tespiti yok:** yalnızca birebir aynı içerik (SHA-256); perceptual hash Faz 2 kapsamında.
 - [ ] **APFS klonları:** paylaşılan bloklar nedeniyle kazanılabilir alan üst sınırdır; public API'de dosya bazlı paylaşılan blok bilgisi yok.
@@ -98,9 +108,9 @@
 - [ ] **Yalnızca Intel iMac'te test edildi:** Apple Silicon ve harici disk senaryoları test edilmedi.
 
 ## 🎯 Sıradaki Öncelikli Görevler
-1. Karantina (geri alınabilir silme arşivi + Geri Yükle)
-2. Depolama için ilerleme + iptal + Treemap
-3. Duplicate Finder görsel benzerlik (perceptual hash) + çoklu klasör
+1. Depolama için ilerleme + iptal + Treemap
+2. Duplicate Finder görsel benzerlik (perceptual hash) + çoklu klasör
+3. Karantina entegrasyonu: Duplicate Finder ve Uygulama Kaldırıcı öğelerini Çöp Kutusu yerine (isteğe bağlı) karantinaya alma
 4. Ayarlar sayfası (TR/EN, basit/gelişmiş görünüm, örnekleme aralığı)
 5. BTM Giriş/Arka Plan öğeleri için Sistem Ayarları yönlendirmesi ve Startup performans analizi
 6. Yalnızca menü çubuğunda çalışma modu (LSUIElement / Dock ikonu gizleme)

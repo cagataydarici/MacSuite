@@ -2,6 +2,7 @@ import Foundation
 
 public enum CleanStatus: String, Codable, Sendable {
     case movedToTrash
+    case quarantined
     case removedPermanently
     case skipped
     case failed
@@ -9,6 +10,7 @@ public enum CleanStatus: String, Codable, Sendable {
     public var title: String {
         switch self {
         case .movedToTrash: return "Çöp Kutusu'na taşındı"
+        case .quarantined: return "Karantina'ya taşındı"
         case .removedPermanently: return "Kalıcı olarak silindi"
         case .skipped: return "Atlandı"
         case .failed: return "Hata"
@@ -20,9 +22,13 @@ public struct CleanOptions: Sendable {
     /// Çöp Kutusu içindekileri kalıcı olarak silmeye izin verir.
     /// Güvenlik gereği varsayılan olarak kapalıdır.
     public var allowPermanentTrash: Bool
+    /// Çöp Kutusu dışındaki öğeleri (önbellek/log/geliştirici) Çöp Kutusu yerine
+    /// geri yüklenebilir MacSuite karantinasına taşır.
+    public var useQuarantine: Bool
 
-    public init(allowPermanentTrash: Bool = false) {
+    public init(allowPermanentTrash: Bool = false, useQuarantine: Bool = false) {
         self.allowPermanentTrash = allowPermanentTrash
+        self.useQuarantine = useQuarantine
     }
 }
 
@@ -201,6 +207,24 @@ public final class Cleaner {
             } catch {
                 return record(item: item, status: .failed, message: error.localizedDescription, finalPath: nil)
             }
+        }
+
+        if options.useQuarantine {
+            let store = QuarantineStore(home: policy.home)
+            let outcome = store.quarantine(
+                [QuarantineRequest(url: url, byteSize: item.byteSize, category: item.category.title)],
+                source: "cleaner"
+            )
+            if let moved = outcome.moved.first {
+                return record(
+                    item: item,
+                    status: .quarantined,
+                    message: "Karantina'ya taşındı (geri yüklenebilir).",
+                    finalPath: moved.storedPath
+                )
+            }
+            let message = outcome.failures.first?.message ?? "Karantinaya taşınamadı."
+            return record(item: item, status: .failed, message: message, finalPath: nil)
         }
 
         do {

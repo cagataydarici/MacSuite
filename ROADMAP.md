@@ -24,7 +24,8 @@
 - [ ] **Duplicate Finder — görsel benzerlik:** perceptual hash ile benzer fotoğraf gruplama; çoklu klasör desteği + karantina
 - [x] **Geliştirici temizliği (v0.4.1):** Xcode DerivedData, npm, Gradle, Maven, pub, Cargo, Bun önbellekleri için ayrı “Geliştirici” kategorisi (yalnızca 7 beyaz liste kökünün alt öğeleri; komşu klasörler reddedilir); `du -sk` hızlı boyut; CLI `--category developer`
 - [ ] **Geliştirici temizliği — ek hedefler:** node_modules taraması, SPM/CocoaPods ayrı kategorileri, eski build çıktıları
-- [ ] **Karantina:** silmeden önce geri alınabilir arşiv + "Geri Al"
+- [x] **Karantina (v0.4.2):** geri yüklenebilir silme arşivi (`~/Library/Application Support/MacSuite/Quarantine/<uuid>/` + `.meta.json`); Geri Yükle / kalıcı sil / tümünü boşalt (onaylı); UI temizliği karantinaya taşır; CLI `--quarantine`; audit log
+- [ ] **Karantina — ek hedefler:** Duplicate Finder ve Uygulama Kaldırıcı öğelerini de karantinaya alma seçeneği; otomatik yaş bazlı temizleme politikası
 - [ ] **Depolama görselleştirme:** Treemap (Canvas) + klasör ağacı; yaş/erişim filtreleri; APFS/harici disk detayları
 - [x] **Raporlama (v0.3.4):** JSON/CSV/HTML dışa aktarma + Raporlar sayfası (sistem, sağlık, metrikler, donanım, güvenlik, depolama, başlangıç, süreçler, temizlik geçmişi, denetim kaydı)
 - [ ] **Raporlama — geçmiş arşivi:** önceki sistem durumu anlık görüntüleri, donanım/performans geçmişi ve otomasyon geçmişi
@@ -44,6 +45,8 @@
 - [ ] **Dağıtım:** Developer ID imzalama, notarization, DMG, güncelleme kanalı
 
 ## Sürüm Hedefleri
+- **v0.5.0** — Depolama Treemap/ilerleme-iptal + Duplicate Finder görsel benzerlik + geçmiş arşivi + MaintenanceEngine + Ayarlar/TR-EN
+- **v0.4.2** — Karantina / geri yüklenebilir silme arşivi (tamamlandı)
 - **v0.4.1** — Geliştirici Temizliği kategorisi (tamamlandı)
 - **v0.4.0** — Cosmic Glass arayüz (CleanMyMac seviyesi tasarım) (tamamlandı)
 - **v0.3.4** — Raporlar: JSON/CSV/HTML dışa aktarma (tamamlandı)
@@ -51,6 +54,4 @@
 - **v0.3.2** — Menü çubuğu göstergeleri + panel (tamamlandı)
 - **v0.3.1** — StartupManager (tamamlandı)
 - **v0.3.0** — Faz 1
-- **v0.4.2** — Karantina + Duplicate Finder görsel benzerlik + geçmiş arşivi
-- **v0.5.0** — Karantina + geliştirici temizliği + MaintenanceEngine + Ayarlar/TR-EN
 - **v1.0.0** — Faz 2 tamamı + imzalama/notarization

@@ -37,9 +37,10 @@ Apple Silicon ve diğer macOS sürümleri bu sürümde test edilmemiştir.
 | Pil bilgisi | IOKit `AppleSmartBattery` | ✅ (dizüstü) | Masaüstünde servis yok → "Pil algılanmadı" |
 | Sıcaklık / fan devri | AppleSMC (özel anahtarlar) | ❌ | Bu sürümde uygulanmadı; sensörler "Desteklenmiyor" listelenir |
 | Dosya boyutu (hızlı) | `/usr/bin/du -sk` | ✅ | C `fts(3)`; eşzamanlı 4–6 process |
-| Dosya silme / kaldırma | `FileManager.trashItem` | ✅ | Varsayılan; kalıcı silme yalnızca Çöp Kutusu'nda açık onayla |
+| Dosya silme / kaldırma | `FileManager.trashItem` | ✅ | Varsayılan CLI davranışı; kalıcı silme yalnızca Çöp Kutusu'nda açık onayla |
+| Karantina (geri yüklenebilir arşiv) | `FileManager.moveItem` + `lstat` (symlink reddi) + JSON meta (`~/Library/Application Support/MacSuite/Quarantine/<uuid>/.meta.json`) | ✅ | UI temizliğinde Çöp Kutusu dışı öğeler buraya taşınır; Geri Yükle / kalıcı sil / tümünü boşalt onaylı; CLI `--quarantine` |
 | Temizlik geçmişi | `~/Library/Logs/MacSuite/history.jsonl` | ✅ | |
-| Audit log | `~/Library/Logs/MacSuite/audit.jsonl` | ✅ | kaldırma, süreç sonlandırma |
+| Audit log | `~/Library/Logs/MacSuite/audit.jsonl` | ✅ | kaldırma, süreç sonlandırma, başlangıç, yinelenen taşıma, karantina geri yükleme/kalıcı silme, rapor dışa aktarma |
 | Metrik geçmişi | `~/Library/Application Support/MacSuite/metrics.jsonl` | ✅ | Dakikalık özetler |
 | Güvenlik: FileVault | `/usr/bin/fdesetup status` | ✅ | Salt okunur |
 | Güvenlik: Firewall | `/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate` | ✅ | Salt okunur |

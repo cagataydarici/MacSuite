@@ -14,6 +14,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     case logs
     case developer
     case trash
+    case quarantine
     case uninstaller
     case duplicates
     case history
@@ -34,6 +35,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .logs: return "Loglar"
         case .developer: return "Geliştirici"
         case .trash: return "Çöp Kutusu"
+        case .quarantine: return "Karantina"
         case .uninstaller: return "Uygulamalar"
         case .duplicates: return "Yinelenenler"
         case .history: return "Geçmiş"
@@ -54,6 +56,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .logs: return "doc.text"
         case .developer: return "hammer"
         case .trash: return "trash"
+        case .quarantine: return "archivebox"
         case .uninstaller: return "square.stack.3d.up"
         case .duplicates: return "doc.on.doc"
         case .history: return "clock.arrow.circlepath"
@@ -149,6 +152,14 @@ final class AppModel: ObservableObject {
     @Published var showDuplicateSummary = false
     @Published var lastDuplicateRemoval: DuplicateRemovalOutcome?
 
+    // MARK: - Karantina (geri yüklenebilir arşiv)
+
+    @Published var quarantineEntries: [QuarantineEntry] = []
+    @Published var isQuarantineBusy = false
+    @Published var quarantineEntryToPurge: QuarantineEntry?
+    @Published var showQuarantinePurgeConfirmation = false
+    @Published var showQuarantinePurgeAllConfirmation = false
+
     // MARK: - Raporlar
 
     @Published var auditLogRecords: [AuditRecord] = []
@@ -184,7 +195,7 @@ final class AppModel: ObservableObject {
 
     var sectionItems: [ScanItem] {
         switch activeSection {
-        case .dashboard, .history, .reports, .overview, .processes, .startup, .storage, .hardware, .security, .uninstaller, .duplicates:
+        case .dashboard, .history, .reports, .overview, .processes, .startup, .storage, .hardware, .security, .uninstaller, .duplicates, .quarantine:
             return report.items
         case .cache:
             return report.items(in: .cache)
@@ -236,13 +247,13 @@ final class AppModel: ObservableObject {
 
         if !movableItems.isEmpty {
             let bytes = movableItems.reduce(Int64(0)) { $0 + $1.byteSize }
-            lines.append("\(movableItems.count) öğe Çöp Kutusu'na taşınacak (\(ByteFormatter.string(bytes))).")
+            lines.append("\(movableItems.count) öğe MacSuite Karantinası'na taşınacak (\(ByteFormatter.string(bytes))).")
         }
         if !trashItems.isEmpty {
             let bytes = trashItems.reduce(Int64(0)) { $0 + $1.byteSize }
             lines.append("DİKKAT: Çöp Kutusu'ndaki \(trashItems.count) öğe KALICI olarak silinecek (\(ByteFormatter.string(bytes))).")
         }
-        lines.append("Çöp Kutusu'na taşınan öğeler, Çöp Kutusu boşaltılana kadar diskte yer kaplamaya devam eder.")
+        lines.append("Karantina'ya taşınan öğeler geri yüklenebilir; kalıcı silinene kadar diskte yer kaplamaya devam eder.")
         return lines.joined(separator: "\n")
     }
 
@@ -317,6 +328,7 @@ final class AppModel: ObservableObject {
         loadHardware()
         refreshSecurity()
         refreshAuditLog()
+        refreshQuarantine()
         scan()
         // QA / otomasyon: MACSUITE_DUPLICATES_ROOT=<klasör> ile açılışta yinelenen taraması başlatılır.
         if let duplicatePath = ProcessInfo.processInfo.environment["MACSUITE_DUPLICATES_ROOT"], !duplicatePath.isEmpty {
@@ -445,7 +457,12 @@ final class AppModel: ObservableObject {
         let items = selectedItems
         guard !items.isEmpty, !isCleaning else { return }
         isCleaning = true
-        let options = CleanOptions(allowPermanentTrash: items.contains { $0.category == .trash })
+        // Çöp Kutusu dışındaki öğeler geri yüklenebilir MacSuite Karantinası'na taşınır;
+        // Çöp Kutusu öğeleri yalnızca açık onayla (allowPermanentTrash) kalıcı silinir.
+        let options = CleanOptions(
+            allowPermanentTrash: items.contains { $0.category == .trash },
+            useQuarantine: true
+        )
 
         Task.detached(priority: .userInitiated) { [weak self] in
             let results = Cleaner().clean(items: items, options: options)
@@ -456,6 +473,7 @@ final class AppModel: ObservableObject {
                 self.selectedIDs.subtract(Set(items.map(\.id)))
                 self.showCleanSummary = true
                 self.refreshHistory()
+                self.refreshQuarantine()
                 self.scan()
             }
         }
@@ -479,6 +497,144 @@ final class AppModel: ObservableObject {
 
     func clearSelection() {
         selectedIDs.removeAll()
+    }
+
+    // MARK: - Karantina eylemleri
+
+    var quarantineTotalBytes: Int64 {
+        quarantineEntries.reduce(0) { $0 + $1.byteSize }
+    }
+
+    var quarantinePurgeMessage: String {
+        guard let entry = quarantineEntryToPurge else { return "" }
+        return "\(entry.name) (\(ByteFormatter.string(entry.byteSize))) karantinadan KALICI olarak silinecek. Bu işlem geri alınamaz ve öğe orijinal konumuna döndürülemez.\n\nOrijinal konum: \(entry.originalPath)"
+    }
+
+    var quarantinePurgeAllMessage: String {
+        guard !quarantineEntries.isEmpty else { return "" }
+        return "Karantinadaki \(quarantineEntries.count) öğe (\(ByteFormatter.string(quarantineTotalBytes))) KALICI olarak silinecek. Bu işlem geri alınamaz."
+    }
+
+    func refreshQuarantine() {
+        quarantineEntries = QuarantineStore().loadEntries()
+    }
+
+    func restoreQuarantineEntry(_ entry: QuarantineEntry) {
+        guard !isQuarantineBusy else { return }
+        isQuarantineBusy = true
+
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let outcome: Result<QuarantineEntry, Error>
+            do {
+                outcome = .success(try QuarantineStore().restore(entryID: entry.id))
+            } catch {
+                outcome = .failure(error)
+            }
+            switch outcome {
+            case .success(let restored):
+                AuditLog().append(AuditRecord(
+                    operation: "quarantine.restore",
+                    detail: "\(restored.name) → \(restored.originalPath)",
+                    success: true,
+                    bytes: restored.byteSize
+                ))
+            case .failure(let error):
+                AuditLog().append(AuditRecord(
+                    operation: "quarantine.restore",
+                    detail: "\(entry.name): \(error.localizedDescription)",
+                    success: false
+                ))
+            }
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.isQuarantineBusy = false
+                self.refreshQuarantine()
+                switch outcome {
+                case .success(let restored):
+                    self.operationMessage = "Geri yüklendi: \(restored.displayOriginalPath)"
+                    self.scan()
+                case .failure(let error):
+                    self.operationMessage = error.localizedDescription
+                }
+                self.showOperationMessage = true
+            }
+        }
+    }
+
+    func requestQuarantinePurge(_ entry: QuarantineEntry) {
+        quarantineEntryToPurge = entry
+        showQuarantinePurgeConfirmation = true
+    }
+
+    func performQuarantinePurge() {
+        guard let entry = quarantineEntryToPurge, !isQuarantineBusy else { return }
+        quarantineEntryToPurge = nil
+        showQuarantinePurgeConfirmation = false
+        isQuarantineBusy = true
+
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let outcome: Result<Int64, Error>
+            do {
+                outcome = .success(try QuarantineStore().purge(entryID: entry.id))
+            } catch {
+                outcome = .failure(error)
+            }
+            switch outcome {
+            case .success(let freed):
+                AuditLog().append(AuditRecord(
+                    operation: "quarantine.purge",
+                    detail: entry.name,
+                    success: true,
+                    bytes: freed
+                ))
+            case .failure(let error):
+                AuditLog().append(AuditRecord(
+                    operation: "quarantine.purge",
+                    detail: "\(entry.name): \(error.localizedDescription)",
+                    success: false
+                ))
+            }
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.isQuarantineBusy = false
+                self.refreshQuarantine()
+                switch outcome {
+                case .success(let freed):
+                    self.operationMessage = "Kalıcı olarak silindi: \(entry.name) (\(ByteFormatter.string(freed)))"
+                case .failure(let error):
+                    self.operationMessage = error.localizedDescription
+                }
+                self.showOperationMessage = true
+            }
+        }
+    }
+
+    func requestQuarantinePurgeAll() {
+        guard !quarantineEntries.isEmpty, !isQuarantineBusy else { return }
+        showQuarantinePurgeAllConfirmation = true
+    }
+
+    func performQuarantinePurgeAll() {
+        guard !quarantineEntries.isEmpty, !isQuarantineBusy else { return }
+        showQuarantinePurgeAllConfirmation = false
+        isQuarantineBusy = true
+
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let outcome = QuarantineStore().purgeAll()
+            AuditLog().append(AuditRecord(
+                operation: "quarantine.purgeAll",
+                detail: "\(outcome.removedCount) öğe kalıcı silindi",
+                success: true,
+                bytes: outcome.freedBytes
+            ))
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.isQuarantineBusy = false
+                self.refreshQuarantine()
+                self.operationMessage = "\(outcome.removedCount) öğe kalıcı silindi (\(ByteFormatter.string(outcome.freedBytes)) boşaltıldı)."
+                self.showOperationMessage = true
+            }
+        }
     }
 
     // MARK: - İşlem eylemleri
@@ -600,7 +756,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.4.1"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.4.2"
     }
 
     func refreshAuditLog() {

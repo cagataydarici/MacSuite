@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.4.1)
+# MacSuite — Özellik Matrisi (v0.4.2)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -46,11 +46,11 @@ Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlan
 | Özellik | Durum | Not |
 |---|---|---|
 | Önbellek, Log, Çöp Kutusu taraması; boyut/güvenlik/ipucu | ✅ | `SystemScanner` |
-| Önizleme, seçim, onay, Çöp Kutusu'na taşıma, geçmiş | ✅ | |
+| Önizleme, seçim, onay, Karantina'ya taşıma, geçmiş | ✅ | UI temizliği karantinaya taşır (Geri Yükle / kalıcı sil); CLI varsayılanı Çöp Kutusu (`--quarantine` ile arşiv); Çöp Kutusu öğeleri yalnızca açık onayla kalıcı silinir |
 | Güvenlik politikası: whitelist, symlink/kök reddi | ✅ | `SafetyPolicy` |
 | Geliştirici temizliği | ✅ | Xcode DerivedData, `~/.npm/_cacache`, `~/.gradle/caches`, `~/.m2/repository`, `~/.pub-cache`, `~/.cargo/registry/cache`, `~/.bun/install/cache` — yalnızca bu köklerin alt öğeleri; kökler ve komşu klasörler reddedilir; `du -sk` hızlı boyut; CLI `--category developer` |
 | node_modules / proje içi temizlik | ⬜ | Beyaz liste dışı — planlanan |
-| Karantina (geri alınabilir silme) | ⬜ | Şu an Çöp Kutusu + geçmiş |
+| Karantina (geri alınabilir silme) | ✅ | `QuarantineStore` (`~/Library/Application Support/MacSuite/Quarantine/<uuid>/` + `.meta.json`); Karantina sayfası: özet kartları, öğe listesi (kategori ikonu, özgün yol, tarih/kaynak, boyut), tek tıkla **Geri Yükle**, onaylı **kalıcı sil** ve **Tümünü Kalıcı Sil**; symlink reddi; hedef çakışmasında geri yükleme reddi; audit log (`quarantine.restore/purge/purgeAll`); CLI `clean --quarantine` |
 | Tarayıcı cache (Chrome/Ollama vb. `~/Library/Caches` altında) | ✅ | Çerez/şifre/oturuma dokunulmaz |
 
 ## 7. Duplicate Finder — ✅/🟡
@@ -119,7 +119,7 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | Özellik | Durum | Not |
 |---|---|---|
 | Temizlik geçmişi (`history.jsonl`) | ✅ | Temizlik sayfası "Geçmiş" ekranı |
-| Denetim kaydı (`audit.jsonl`) | ✅ | Kaldırma, süreç sonlandırma, başlangıç, yinelenen taşıma, rapor dışa aktarma |
+| Denetim kaydı (`audit.jsonl`) | ✅ | Kaldırma, süreç sonlandırma, başlangıç, yinelenen taşıma, karantina geri yükleme/kalıcı silme, rapor dışa aktarma |
 | JSON dışa aktarma | ✅ | `ReportDocument` (schemaVersion 1.0, ISO8601) |
 | CSV dışa aktarma | ✅ | `Bölüm,Öğe,Değer,Ayrıntı` uzun formatı; RFC 4180 kaçışı |
 | HTML sistem raporu | ✅ | Tek dosya, gömülü CSS, açık/koyu tema, yazdırma dostu, kaçışlı içerik |
@@ -131,7 +131,7 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | Özellik | Durum | Not |
 |---|---|---|
 | CleanMyMac seviyesi “Cosmic Glass” tasarım | ✅ | Derin kozmik gradyan + aurora ışıltıları (yavaş opaklık animasyonu, reduce-motion uyumlu), cam paneller (gloss + gradyan kenarlık + gölge), parlayan gradyan ikon karoları, gradyan butonlar, animasyonlu `HealthOrb`, gradyan grafikler |
-| Sidebar & sayfa başlıkları | ✅ | Gradyan ⌘ logosu, bölüm başına gradyan ikon, cam seçili satır; `PageHeader` 54 pt gradyan ikon + ağır yuvarlatılmış başlık |
+| Sidebar & sayfa başlıkları | ✅ | Gradyan ⌘ logosu, bölüm başına gradyan ikon, cam seçili satır; 16 bölüm 740 pt yüksekliğe sığar (24 pt ikon, 30 pt satır); `PageHeader` 54 pt gradyan ikon + ağır yuvarlatılmış başlık |
 | Koyu / açık tema | ✅ | Dinamik renk token'ları (`NSColor` dynamic provider) |
 | Native SwiftUI, Charts, akıcı geçişler | ✅ | |
 | Türkçe | ✅ | |
@@ -140,4 +140,4 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | Tema seçici (koyu/açık/sistem) | ⬜ | Şu an sistem görünümünü izler |
 
 ## 20. Test — ✅/🟡
-35 birim testi ✅ (tarama, boyut, güvenlik, geliştirici temizliği whitelist/temizleme, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.
+41 birim testi ✅ (tarama, boyut, güvenlik, geliştirici temizliği whitelist/temizleme, karantina taşıma/meta/geri yükleme/çakışma/purge/symlink reddi/CLI Cleaner entegrasyonu/Çöp Kutusu ayrımı, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.

@@ -6,6 +6,7 @@ struct CleanSummaryView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var results: [CleanResult] { model.lastCleanResults }
+    private var quarantined: [CleanResult] { results.filter { $0.status == .quarantined } }
     private var trashed: [CleanResult] { results.filter { $0.status == .movedToTrash } }
     private var removed: [CleanResult] { results.filter { $0.status == .removedPermanently } }
     private var failed: [CleanResult] { results.filter { $0.status == .failed } }
@@ -64,6 +65,16 @@ struct CleanSummaryView: View {
                 .frame(maxHeight: 280)
             }
 
+            if !quarantined.isEmpty {
+                Label(
+                    "Karantina'ya taşınan öğeler geri yüklenebilir; kalıcı silinene kadar diskte yer kaplamaya devam eder. Karantina sayfasından geri yükleyebilir veya kalıcı olarak silebilirsin.",
+                    systemImage: "archivebox"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
             if !trashed.isEmpty {
                 Label(
                     "Çöp Kutusu'na taşınan öğeler, Çöp Kutusu boşaltılana kadar diskte yer kaplamaya devam eder. Çöp Kutusu sekmesinden kalıcı olarak boşaltabilirsin.",
@@ -75,6 +86,17 @@ struct CleanSummaryView: View {
             }
 
             HStack {
+                if !quarantined.isEmpty {
+                    Button {
+                        dismiss()
+                        model.section = .quarantine
+                    } label: {
+                        Label("Karantinayı Aç", systemImage: "archivebox")
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(Palette.accent)
+                }
                 Spacer()
                 Button("Kapat") { dismiss() }
                     .keyboardShortcut(.defaultAction)
@@ -86,9 +108,13 @@ struct CleanSummaryView: View {
     }
 
     private var summaryText: String {
+        let quarantinedBytes = quarantined.reduce(Int64(0)) { $0 + $1.byteSize }
         let trashedBytes = trashed.reduce(Int64(0)) { $0 + $1.byteSize }
         let removedBytes = removed.reduce(Int64(0)) { $0 + $1.byteSize }
         var parts: [String] = []
+        if !quarantined.isEmpty {
+            parts.append("\(quarantined.count) öğe Karantina'ya taşındı (\(ByteFormatter.string(quarantinedBytes)))")
+        }
         if !trashed.isEmpty {
             parts.append("\(trashed.count) öğe Çöp Kutusu'na taşındı (\(ByteFormatter.string(trashedBytes)))")
         }
@@ -104,6 +130,7 @@ struct CleanSummaryView: View {
     private func icon(for status: CleanStatus) -> String {
         switch status {
         case .movedToTrash: return "checkmark.circle.fill"
+        case .quarantined: return "archivebox.fill"
         case .removedPermanently: return "trash.fill"
         case .skipped: return "forward.fill"
         case .failed: return "xmark.octagon.fill"
@@ -113,6 +140,7 @@ struct CleanSummaryView: View {
     private func tint(for status: CleanStatus) -> Color {
         switch status {
         case .movedToTrash: return .green
+        case .quarantined: return BrandPalette.teal
         case .removedPermanently: return .red
         case .skipped: return .secondary
         case .failed: return .red

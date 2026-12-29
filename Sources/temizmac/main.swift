@@ -52,6 +52,7 @@ struct CLIArguments {
     var assumeYes = false
     var dryRun = false
     var permanent = false
+    var quarantine = false
     var categories: Set<CleanCategory>?
     var minSizeMB: Double = 0
     var olderThanDays: Int = 0
@@ -86,6 +87,8 @@ func parseArguments(_ raw: [String]) -> CLIArguments {
             result.dryRun = true
         case "--permanent":
             result.permanent = true
+        case "--quarantine":
+            result.quarantine = true
         case "--category":
             guard let value = takeValue() else {
                 fail("--category için değer gerekli: cache, log, developer, trash")
@@ -160,7 +163,7 @@ func printHelp() {
 
     KOMUTLAR
       scan       Bilinen temizlenebilir klasörleri tara ve raporla (salt okunur)
-      clean      Seçili öğeleri Çöp Kutusu'na taşı (Çöp Kutusu için kalıcı siler)
+      clean      Seçili öğeleri Çöp Kutusu'na taşı (Çöp Kutusu için kalıcı siler; --quarantine ile geri yüklenebilir arşive taşır)
       history    Son temizlik kayıtlarını göster
       version    Sürüm bilgisini yaz
       help       Bu yardımı göster
@@ -173,6 +176,7 @@ func printHelp() {
       --dry-run                      clean: hiçbir şeyi silmeden önizleme
       --yes, -y                      clean: onay sormadan uygula
       --permanent                    clean: Çöp Kutusu'nu kalıcı olarak boşalt
+      --quarantine                   clean: Çöp Kutusu dışındaki öğeleri MacSuite Karantinası'na taşı (geri yüklenebilir)
       --json                         Çıktıyı JSON olarak ver
       --limit <n>                    history: son n kayıt (varsayılan 20)
 
@@ -182,6 +186,7 @@ func printHelp() {
       temizmac clean --category cache --match lima --dry-run
       temizmac clean --category log --yes
       temizmac scan --category developer
+      temizmac clean --category developer --quarantine --dry-run
       temizmac clean --category trash --permanent --yes
       temizmac history --limit 10
     """)
@@ -241,7 +246,7 @@ func printReport(_ report: ScanReport) {
     print("Silmek için: temizmac clean --yes    ·    Önizleme: temizmac clean --dry-run")
 }
 
-func printCleanPreview(_ items: [ScanItem], permanent: Bool) {
+func printCleanPreview(_ items: [ScanItem], permanent: Bool, quarantine: Bool) {
     let total = items.reduce(Int64(0)) { $0 + $1.byteSize }
     print("Temizlenecek \(items.count) öğe (toplam \(ByteFormatter.string(total))):")
     for item in items {
@@ -249,7 +254,7 @@ func printCleanPreview(_ items: [ScanItem], permanent: Bool) {
         if item.category == .trash {
             action = permanent ? "KALICI silinecek" : "atlanacak — --permanent gerekli"
         } else {
-            action = "Çöp Kutusu'na taşınacak"
+            action = quarantine ? "MacSuite Karantinası'na taşınacak (geri yüklenebilir)" : "Çöp Kutusu'na taşınacak"
         }
         print("  • [\(item.category.title)] \(item.name) — \(ByteFormatter.string(item.byteSize))  (\(action))")
     }
@@ -286,7 +291,7 @@ func runClean(_ args: CLIArguments) {
         } else {
             print("Önizleme (dry-run) — hiçbir şey silinmedi:")
             print("")
-            printCleanPreview(report.items, permanent: args.permanent)
+            printCleanPreview(report.items, permanent: args.permanent, quarantine: args.quarantine)
             print("")
             print("Toplam: \(ByteFormatter.string(report.totalBytes))")
         }
@@ -294,7 +299,7 @@ func runClean(_ args: CLIArguments) {
     }
 
     if !args.json {
-        printCleanPreview(report.items, permanent: args.permanent)
+        printCleanPreview(report.items, permanent: args.permanent, quarantine: args.quarantine)
         print("")
     }
 
@@ -317,7 +322,7 @@ func runClean(_ args: CLIArguments) {
     let cleaner = Cleaner()
     let results = cleaner.clean(
         items: report.items,
-        options: CleanOptions(allowPermanentTrash: args.permanent)
+        options: CleanOptions(allowPermanentTrash: args.permanent, useQuarantine: args.quarantine)
     )
 
     if args.json {
@@ -329,6 +334,8 @@ func runClean(_ args: CLIArguments) {
         switch result.status {
         case .movedToTrash:
             print("  ✔ \(result.name) → Çöp Kutusu (\(ByteFormatter.string(result.byteSize)))")
+        case .quarantined:
+            print("  ✔ \(result.name) → Karantina (\(ByteFormatter.string(result.byteSize)))")
         case .removedPermanently:
             print("  ✔ \(result.name) kalıcı olarak silindi (\(ByteFormatter.string(result.byteSize)))")
         case .skipped:
@@ -338,17 +345,23 @@ func runClean(_ args: CLIArguments) {
         }
     }
 
+    let quarantined = results.filter { $0.status == .quarantined }
     let trashed = results.filter { $0.status == .movedToTrash }
     let removed = results.filter { $0.status == .removedPermanently }
     let skippedCount = results.filter { $0.status == .skipped }.count
     let failedCount = results.filter { $0.status == .failed }.count
+    let quarantinedBytes = quarantined.reduce(Int64(0)) { $0 + $1.byteSize }
     let trashedBytes = trashed.reduce(Int64(0)) { $0 + $1.byteSize }
     let removedBytes = removed.reduce(Int64(0)) { $0 + $1.byteSize }
 
     print("")
-    print("Tamamlandı: \(trashed.count) öğe Çöp Kutusu'na taşındı (\(ByteFormatter.string(trashedBytes))), " +
+    print("Tamamlandı: \(quarantined.count) öğe Karantina'ya taşındı (\(ByteFormatter.string(quarantinedBytes))), " +
+          "\(trashed.count) öğe Çöp Kutusu'na taşındı (\(ByteFormatter.string(trashedBytes))), " +
           "\(removed.count) kalıcı silindi (\(ByteFormatter.string(removedBytes))), " +
           "\(skippedCount) atlandı, \(failedCount) hata.")
+    if quarantinedBytes > 0 {
+        print("Not: Karantina'daki öğeler geri yüklenebilir; kalıcı silinene kadar diskte yer kaplamaya devam eder (MacSuite → Karantina).")
+    }
     if trashedBytes > 0 {
         print("Not: Çöp Kutusu'na taşınan öğeler, Çöp Kutusu boşaltılana kadar diskte yer kaplamaya devam eder.")
     }

@@ -7,7 +7,7 @@ Package.swift (MacSuite, swift-tools-version 5.9, macOS 13+)
 ├── MacSuiteCore (kütüphane)          Tüm iş mantığı, UI'dan bağımsız, test edilebilir
 ├── temizmac (executable CLI)         Mevcut temizlik motorunun komut satırı arayüzü
 ├── MacSuiteApp (executable, SwiftUI) Native macOS uygulaması (WindowGroup + NSHostingView)
-└── MacSuiteCoreTests (test hedefi)   30 test
+└── MacSuiteCoreTests (test hedefi)   41 test
 ```
 
 ```text
@@ -16,7 +16,8 @@ Sources/
     Models.swift            CleanCategory, SafetyLevel, ScanItem, ScanReport, ByteFormatter
     Scanner.swift           SystemScanner: Caches/Logs/Trash + Geliştirici önbellekleri taraması, allocated size (du -sk hızlı yolu), ipuçları
     SafetyPolicy.swift      Whitelist (Caches/Logs/Trash + 7 geliştirici önbellek kökü), symlink/kök reddi
-    Cleaner.swift           Çöp Kutusu'na taşıma / kalıcı silme + HistoryStore (~/Library/Logs/MacSuite/history.jsonl)
+    Cleaner.swift           Çöp Kutusu'na taşıma / kalıcı silme / `useQuarantine` ile Karantina'ya taşıma + HistoryStore (~/Library/Logs/MacSuite/history.jsonl)
+    Quarantine.swift        QuarantineStore: ~/Library/Application Support/MacSuite/Quarantine/<uuid>/ + .meta.json; taşıma, geri yükleme, kalıcı silme, tümünü boşaltma; symlink reddi
     SystemMonitor.swift     CPU (host_processor_info), RAM (host_statistics64), swap, baskı,
                             disk G/Ç (IOBlockStorageDriver), ağ (getifaddrs), GPU (Metal), SystemInfo
     HealthScore.swift       HealthCalculator: ölçülebilir kriterlerden şeffaf skor
@@ -49,12 +50,14 @@ Sources/
     UninstallerView.swift   Uygulama listesi + kaldırma onayı + özet sheet'i
     DuplicatesView.swift     Yinelenenler: klasör seçici, ilerleme/iptal, grup kartları, seçim, onay, özet
     ReportsView.swift        Raporlar: bölüm önizlemesi (Hazır/Atlanır) + JSON/CSV/HTML dışa aktarma (NSSavePanel)
-    DashboardView.swift     Temizlik sayfası (kartlar, disk çubuğu, öğe listesi, alt eylem çubuğu)
+    QuarantineView.swift     Karantina: özet kartları, arşiv listesi, Geri Yükle / kalıcı sil (onaylı), tümünü boşalt
+    DashboardView.swift     Temizlik sayfası (kartlar, disk çubuğu, öğe listesi, alt eylem çubuğu — “Karantinaya Taşı”)
     HistoryView.swift, CleanSummaryView.swift, Theme.swift (stiller, biçimlendiriciler)
   temizmac/main.swift       CLI: scan / clean / history + filtreler + JSON
 Support/Info.plist, AppIcon.icns
 scripts/make-app.sh, make-icon.swift
-Tests/MacSuiteCoreTests/    TemizCoreTests.swift (8) + SuiteCoreTests.swift (9)
+Tests/MacSuiteCoreTests/    MacSuiteCoreTests (8) + SuiteCoreTests (9) + StartupManagerTests (5) + MenuBarSummaryTests (3)
+                            + DuplicateFinderTests (5) + ReportTests (3) + DeveloperCleanupTests (2) + QuarantineTests (6) = 41
 ```
 
 ## 2. Katmanlar ve Veri Akışı
@@ -77,7 +80,8 @@ Tests/MacSuiteCoreTests/    TemizCoreTests.swift (8) + SuiteCoreTests.swift (9)
 - **Bellek:** `host_statistics64(HOST_VM_INFO64)`; kullanılan ≈ (internal − purgeable) + wired + compressed; önbellek = external + purgeable; swap `vm.swapusage`; baskı `kern.memorystatus_vm_pressure_level` (1 normal, 2 uyarı, 4 kritik; okunamazsa "Bilinmiyor").
 - **Sağlık skoru:** yalnızca ölçülebilir kesintiler: disk doluluğu (≥%80 −10, ≥%90 −20, ≥%95 −30), bellek baskısı (uyarı −10, kritik −20), swap ≥1 GB (−5), temizlenebilir alan (≥1 GB −2, ≥5 GB −5), SMART ≠ Verified (−15), pil sağlığı <%80 (−10). Her kesinti gerekçesiyle listelenir.
 - **Geçmiş:** son 3600 saniyelik örnek bellekte (`liveHistory`); 60 saniyede bir ortalama `MetricPoint` `~/Library/Application Support/MacSuite/metrics.jsonl` dosyasına eklenir, 7 günden eskiler bellekten atılır. 24 sa / 7 gün pencereleri bu dakikalık kayıtlardan beslenir (uygulama ilk açıldığında pencere zamanla dolar).
-- **Temizlik:** `SystemScanner` → `SafetyPolicy.validate` → `Cleaner` (varsayılan `trashItem`); Çöp Kutusu yalnızca `allowPermanentTrash` ile kalıcı silinir; geçmiş `HistoryStore`'a yazılır.
+- **Temizlik:** `SystemScanner` → `SafetyPolicy.validate` → `Cleaner`. CLI varsayılanı `trashItem`'dır; UI `CleanOptions(useQuarantine: true)` ile Çöp Kutusu dışındaki öğeleri Karantina'ya taşır. Çöp Kutusu kategorisi `useQuarantine` seçeneğini yok sayar; yalnızca `allowPermanentTrash` / açık onayla kalıcı silinir. Geçmiş `HistoryStore`'a yazılır.
+- **Karantina:** `QuarantineStore.quarantine` her öğeyi `~/Library/Application Support/MacSuite/Quarantine/<uuid>/<ad>` altına taşır ve `.meta.json` (özgün yol, ad, boyut, tarih, kategori, kaynak) yazar; `lstat` ile yalnızca normal dosya/klasör kabul edilir, symlink reddedilir. `restore` öğeyi özgün yoluna taşır (üst klasörü gerekirse oluşturur; hedefte çakışma varsa `destinationExists`), `purge`/`purgeAll` arşiv klasörünü kaldırır. `AppModel` işlemleri `Task.detached` içinde yürütür, `quarantineEntries`'yi tazeler, `audit.jsonl`'a `quarantine.restore` / `quarantine.purge` / `quarantine.purgeAll` yazar. Kalıcı silme öncesi ContentView alert'leri onay ister.
 - **Uygulama kaldırma:** `AppUninstaller.installedApps` (meta veriler + 4 eşzamanlı `du -sk`), `plan(for:)` bundle ID ve isim eşleşmeli artıklar, `uninstall(plan:)` yalnızca `/Applications` veya `~/Applications` altındaki `.app` + `~/Library` altındaki artıkları `trashItem` ile taşır; sistem/Apple uygulamaları reddedilir.
 - **Depolama:** `StorageAnalyzer.scan` kategorileri 6 eşzamanlı `du -sk` ile ölçer (TCC/izin yoksa "Erişim yok"), ardından kullanıcı klasörlerinde ≥ eşik büyük dosyaları paketlere girmeden/symlink takip etmeden listeler.
 - **Menü çubuğu:** `MenuBarExtra` sahnesi `MenuBarLabel`'ı gösterir; etiket `MenuBarModel`'in `@Published snapshot` değerinden `MenuBarSummary.label` ile üretilir (varsayılan `CPU % · RAM %`; seçime göre Ağ/Disk/GPU). `MenuBarModel` ana `AppModel` döngüsünden bağımsız, yalnızca `SystemMonitor.sample()` çağıran hafif bir `Task.detached` döngüsü çalıştırır (varsayılan 2 sn; 1/2/5 sn seçilebilir; süreç listesi taranmaz). Tıklanınca `.menuBarExtraStyle(.window)` paneli açılır: canlı satırlar, sağlık skoru, gösterge onay kutuları, yenileme seçici, "MacSuite'ı Aç" (`openWindow(id: "main")` / mevcut pencereyi öne getirme) ve "Çıkış". Seçimler `UserDefaults` (`menuBar.metrics`, `menuBar.interval`) altında saklanır. Ana pencere kapalıyken de menü çubuğu öğesi uygulamayı ayakta tutar.
@@ -92,8 +96,9 @@ Tests/MacSuiteCoreTests/    TemizCoreTests.swift (8) + SuiteCoreTests.swift (9)
 | Yol | İçerik |
 |---|---|
 | `~/Library/Logs/MacSuite/history.jsonl` | Temizlik geçmişi (CleanResult kayıtları) |
-| `~/Library/Logs/MacSuite/audit.jsonl` | Denetim kaydı: temizlik dışı işlemler (kaldırma, süreç sonlandırma) |
+| `~/Library/Logs/MacSuite/audit.jsonl` | Denetim kaydı: temizlik dışı işlemler (kaldırma, süreç sonlandırma, başlangıç, yinelenen taşıma, karantina geri yükleme/kalıcı silme, rapor dışa aktarma) |
 | `~/Library/Application Support/MacSuite/metrics.jsonl` | Dakikalık dashboard özetleri (CPU, bellek, ağ) |
+| `~/Library/Application Support/MacSuite/Quarantine/<uuid>/` | Karantinadaki öğe + `.meta.json` (özgün yol, ad, boyut, tarih, kategori, kaynak); kalıcı silinene kadar diskte yer kaplar |
 | `~/Library/Application Support/MacSuite/DisabledLaunchAgents/` | MacSuite ile devre dışı bırakılmış kullanıcı LaunchAgent plist'leri (geri alınabilir) |
 | `~/Library/Preferences/com.cagatay.macsuite.plist` | Pencere/split görünümü (SwiftUI) + menü çubuğu seçimleri (`menuBar.metrics`, `menuBar.interval`) |
 
@@ -102,7 +107,7 @@ Tests/MacSuiteCoreTests/    TemizCoreTests.swift (8) + SuiteCoreTests.swift (9)
 ## 4. Arayüz Navigasyonu
 
 - **Sistem:** Genel Bakış (`overview`), İşlemler (`processes`), Başlangıç (`startup`), Depolama (`storage`), Donanım (`hardware`), Güvenlik (`security`)
-- **Temizlik:** Temizlik (`dashboard`), Önbellek (`cache`), Loglar (`logs`), Geliştirici (`developer`), Çöp Kutusu (`trash`), Uygulamalar (`uninstaller`), Yinelenenler (`duplicates`)
+- **Temizlik:** Temizlik (`dashboard`), Önbellek (`cache`), Loglar (`logs`), Geliştirici (`developer`), Çöp Kutusu (`trash`), Karantina (`quarantine`), Uygulamalar (`uninstaller`), Yinelenenler (`duplicates`)
 - **Kayıtlar:** Geçmiş (`history`), Raporlar (`reports`)
 
 Window: 1120×740 varsayılan, min 940×600 (içerik), koyu/açık tema sistemle uyumlu. QA için `MACSUITE_SECTION=storage` gibi ortam değişkeni açılış sekmesini seçer; `MACSUITE_DUPLICATES_ROOT=<klasör>` açılışta yinelenen taramasını başlatır; `MACSUITE_EXPORT_REPORT=<dosya>` açılışta raporu dışa aktarır (uzantıya göre JSON/CSV/HTML).
@@ -114,11 +119,11 @@ Window: 1120×740 varsayılan, min 940×600 (içerik), koyu/açık tema sistemle
 - **`AppBackdrop`:** 4 katmanlı RadialGradient aurora (mint sol üst, menekşe sağ üst, pembe/menekşe sağ alt, mavi sol alt) + alt vinyet; yalnızca opaklık “breathe” animasyonu (9 sn, `accessibilityReduceMotion` açıkken statik). Blur/Canvas maliyeti yoktur.
 - **Bileşenler:** `glassCard()` (20 pt köşe, `ultraThinMaterial` + beyaz gloss gradyanı + gradyan kenarlık + yumuşak gölge), `IconTile` (gradyan squircle + gloss + iç ışık + renkli glow), `Badge` (capsule, tintli zemin/kenarlık), `StatCard`, `GradientProgressBar` (gradyan dolgu + hafif glow + 0,5 sn animasyon), `PageHeader` (54 pt gradyan ikon + mikro etiket + 30 pt ağır yuvarlatılmış başlık + sağ aksiyonlar), `GradientButtonStyle` (gradyan dolgu + gloss + glow + basma animasyonu).
 - **Genel Bakış:** `heroCard` — `HealthOrb` (animasyonlu `AngularGradient` halka, glow, dönen kesikli çember, 48 pt skor) + durum başlığı + etkenler + 2×2 `HeroStatChip` (CPU/Bellek/Disk/Ağ); `chartsCard` — yan yana CPU (mint→cyan) ve bellek (pink→violet) gradyan çizgi/alan grafikleri; 3 sütun gradyan ikonlu metrik kartları; gradyan sıra rozetli işlem listesi.
-- **Navigasyon:** özel `SidebarView` — cam sidebar zemini, gradyan ⌘ logosu, `SidebarSection.tileGradient` ile bölüm başına gradyan ikon karosu, seçili satırda cam pill (beyaz gradyan + parlak kenarlık + gölge) ve parlayan ikon.
+- **Navigasyon:** özel `SidebarView` — cam sidebar zemini, gradyan ⌘ logosu, `SidebarSection.tileGradient` ile bölüm başına gradyan ikon karosu, seçili satırda cam pill (beyaz gradyan + parlak kenarlık + gölge) ve parlayan ikon. 16 bölüm 740 pt yüksekliğe sığacak şekilde sıkıştırılmıştır (24 pt ikon, 30 pt satır).
 
 ## 5. Planlanan Modüller (henüz yok)
 
-`StartupManager`, `MemoryAnalyzer` (sızıntı şüphesi/geçmiş), `NetworkMonitor` (uygulama bazlı — yetki gerektirir), `MaintenanceEngine` (DNS cache, Spotlight, APFS snapshot, disk doğrulama), `AutomationEngine` + `NotificationEngine`, `SettingsManager` (TR/EN, basit/gelişmiş görünüm), `MenuBarExtra` göstergeleri, DuplicateFinder (SHA-256 + perceptual hash), Rapor dışa aktarma (JSON/CSV/HTML), Karantina (geri alınabilir silme), Developer Cleanup hedefleri (DerivedData, node_modules, SPM/Gradle…), Treemap/Sunburst.
+`MemoryAnalyzer` (sızıntı şüphesi/geçmiş), `NetworkMonitor` (uygulama bazlı — yetki gerektirir), `MaintenanceEngine` (DNS cache, Spotlight, APFS snapshot, disk doğrulama), `AutomationEngine` + `NotificationEngine`, `SettingsManager` (TR/EN, basit/gelişmiş görünüm), Duplicate Finder perceptual hash + çoklu klasör, Developer Cleanup ek hedefleri (node_modules, SPM/CocoaPods, eski build çıktıları), Treemap/Sunburst, Karantina ek hedefleri (Duplicate Finder/Uninstaller entegrasyonu).
 
 ## 6. Bilinçli Tasarım Kararları
 

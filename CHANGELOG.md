@@ -1,5 +1,17 @@
 # Değişiklik Günlüğü
 
+## [0.4.2] — 2026-12-30 — "Karantina (Geri Yüklenebilir Silme Arşivi)"
+### Eklendi
+- **Karantina** (`Quarantine.swift`): geri yüklenebilir silme arşivi. Öğeler `~/Library/Application Support/MacSuite/Quarantine/<uuid>/` altında orijinal yolu, boyutu, kategorisi ve kaynağıyla `.meta.json` eşliğinde saklanır. `QuarantineStore`: `loadEntries`, `totalBytes`, `quarantine`, `restore`, `purge`, `purgeAll`. Yalnızca normal dosya ve klasörler kabul edilir; sembolik bağlantılar `lstat` ile reddedilir; taşıma sırasında hata olursa öğe geri konur.
+- `CleanStatus.quarantined` + `CleanOptions.useQuarantine`: `Cleaner` Çöp Kutusu dışındaki öğeleri (önbellek/log/geliştirici) geri yüklenebilir karantinaya taşıyabilir. Çöp Kutusu kategorisi bu seçeneği yok sayar; kalıcı silme yine yalnızca `allowPermanentTrash` / açık onayla yapılır.
+- **Karantina** sayfası (`QuarantineView`): toplam boyut/öğe/en eski kayıt kartları, arşivlenen öğe listesi (kategori ikonu, özgün yol, tarih/kaynak, boyut), tek tıkla **Geri Yükle**, çöp simgesiyle **kalıcı sil** ve başlıkta **Tümünü Kalıcı Sil**; boş durum; tüm kalıcı silmeler onay alert'i ister; kenar çubuğunda “Karantina” rozeti.
+- Onay penceresi + denetim kaydı (`quarantine.restore`, `quarantine.purge`, `quarantine.purgeAll`).
+- Temizlik akışı (UI) artık Çöp Kutusu dışındaki seçimleri **Karantina'ya taşır** (buton “Karantinaya Taşı”); Çöp Kutusu öğeleri seçiliyse kalıcı silme uyarısı korunur. Onay metni ve Temizlik Özeti karantina bilgisini gösterir; özetten “Karantinayı Aç” kısayolu.
+- CLI: `temizmac clean --quarantine` (dry-run önizlemesi ve sonuç çıktısı karantinayı belirtir); Geçmiş sayfasında `archivebox` ikonu.
+- Kenar çubuğu 16 satıra sığacak şekilde sıkıştırıldı (24 pt ikon, 30 pt satır) — 740 pt yükseklikte tüm bölümler ve alt bilgi görünür.
+- **6 yeni test** (`QuarantineTests`: meta veri + taşıma, klasör kabulü/symlink reddi, geri yükleme + hedef çakışması, `purge`/`purgeAll`, `Cleaner` karantina + geçmiş, Çöp Kutusu’nun karantina seçeneğini yok sayması) → toplam **41 test**.
+- Sürüm 0.4.2 (build 11).
+
 ## [0.4.1] — 2026-12-29 — "Geliştirici Temizliği"
 ### Eklendi
 - **Geliştirici** temizlik kategorisi (`CleanCategory.developer`): yalnızca beyaz listedeki önbellek köklerinin doğrudan alt öğelerini tarar — Xcode `DerivedData`, `~/.npm/_cacache`, `~/.gradle/caches`, `~/.m2/repository`, `~/.pub-cache`, `~/.cargo/registry/cache`, `~/.bun/install/cache`.

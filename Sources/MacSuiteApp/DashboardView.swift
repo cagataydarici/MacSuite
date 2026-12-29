@@ -34,7 +34,7 @@ struct DashboardView: View {
             title: section.title,
             subtitle: sectionSubtitle,
             systemImage: section.systemImage,
-            colors: section.category.map { [$0.tint, $0.tint.opacity(0.6)] } ?? BrandPalette.brand
+            colors: section.category?.gradient ?? BrandPalette.brand
         ) {
             Button {
                 model.scan()
@@ -212,7 +212,7 @@ struct DashboardView: View {
 
     private var emptyMessage: String {
         if model.isScanning {
-            return "Önbellekler, loglar ve Çöp Kutusu hesaplanıyor."
+            return "Önbellekler, loglar, geliştirici önbellekleri ve Çöp Kutusu hesaplanıyor."
         }
         return "Yeniden taramak için sağ üstteki Yeniden Tara düğmesini kullan."
     }
@@ -233,6 +233,10 @@ struct DashboardView: View {
                         Text("Çöp Kutusu öğeleri KALICI olarak silinecek.")
                             .font(.caption)
                             .foregroundStyle(.red)
+                    } else {
+                        Text("Karantina'ya taşınır; daha sonra geri yüklenebilir.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
@@ -249,8 +253,11 @@ struct DashboardView: View {
             Button {
                 model.requestClean()
             } label: {
-                Label("Seçilenleri Temizle", systemImage: "trash")
-                    .fontWeight(.semibold)
+                Label(
+                    model.selectedContainsTrash ? "Temizle" : "Karantinaya Taşı",
+                    systemImage: model.selectedContainsTrash ? "trash" : "archivebox"
+                )
+                .fontWeight(.semibold)
             }
             .buttonStyle(GradientButtonStyle(colors: model.selectedContainsTrash ? BrandPalette.sunset : BrandPalette.cool))
             .disabled(model.selectedItems.isEmpty || model.isCleaning || model.isScanning)
@@ -284,7 +291,7 @@ struct ItemRow: View {
 
                 IconTile(
                     systemName: item.category.systemImage,
-                    colors: [item.category.tint, item.category.tint.opacity(0.6)],
+                    colors: item.category.gradient,
                     size: 32
                 )
 

@@ -2,7 +2,7 @@
 
 ## 1. Otomatik Testler
 
-Komut: `swift test` · Son çalıştırma: 29.12.2026 · **35 test, 0 hata** (~5 sn, x86_64 macOS 15.7.5)
+Komut: `swift test` · Son çalıştırma: 30.12.2026 · **41 test, 0 hata** (~5 sn, x86_64 macOS 15.7.5)
 
 ### Temizlik motoru (`TemizCoreTests` → `MacSuiteCoreTests`, 8 test)
 | Test | Doğruladığı |
@@ -67,7 +67,17 @@ Komut: `swift test` · Son çalıştırma: 29.12.2026 · **35 test, 0 hata** (~5
 | `testDeveloperScanUsesWhitelistedCacheRootsOnly` | Yalnızca 7 beyaz liste kökünün alt öğeleri taranır (`.gradle/caches/modules-2`, `App-abc`, `content-v2`, `com`); komşu klasörler (`wrapper`, `_logs`) taranmaz; politika alt öğeye izin verir, kökü ve komşuyu reddeder |
 | `testCleanerMovesDeveloperCacheToInjectedTrashAndLogs` | Enjekte Çöp Kutusu ile geliştirici öğesi taşınır; `CleanResult.category == .developer`; geçmiş kaydı `developer` kategorisiyle yazılır |
 
-Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşıyıcıları kullanılır), gerçek `launchctl` çağrısı yapmaz (enjekte runner) ve geçici dizinlerde çalışır.
+### Karantina (`QuarantineTests`, 6 test)
+| Test | Doğruladığı |
+|---|---|
+| `testQuarantineMovesItemAndWritesMetadata` | Dosya arşive taşınır, özgün yolu boşalır; `.meta.json` (özgün yol, ad, boyut, kategori, kaynak) ve `totalBytes` doğru |
+| `testQuarantineAcceptsDirectoriesAndRejectsSymlinks` | Klasör kabul edilir (içeriğiyle taşınır); sembolik bağlantı reddedilir ve yerinde kalır |
+| `testRestoreReturnsItemAndRejectsExistingDestination` | Geri yükleme öğeyi özgün yoluna içeriğiyle döndürür; hedefte çakışma varsa `destinationExists` ile reddedilir, iki dosya da korunur; olmayan kayıt `entryNotFound` |
+| `testPurgeAndPurgeAllRemoveArchiveEntries` | Tek öğe kalıcı silme arşiv klasörünü ve kaydı kaldırır; `purgeAll` kalan öğeleri siler, bayt toplamını döndürür; olmayan kayıt `entryNotFound` |
+| `testCleanerWithQuarantineOptionMovesAndRecordsHistory` | `CleanOptions(useQuarantine: true)` ile `Cleaner` öğeyi karantinaya taşır (`status == .quarantined`, `source == "cleaner"`), geçmişe `.quarantined` kaydı yazar; `QuarantineStore.restore` öğeyi geri getirir |
+| `testTrashCategoryIgnoresQuarantineOption` | Çöp Kutusu öğesi `useQuarantine: true` olsa bile izinsiz atlanır, `allowPermanentTrash: true` ile kalıcı silinir ve karantinaya alınmaz |
+
+Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşıyıcıları kullanılır), gerçek `launchctl` çağrısı yapmaz (enjekte runner), gerçek karantina klasörüne yazmaz (geçici `home` ile `QuarantineStore(home:)`) ve geçici dizinlerde çalışır.
 
 ## 2. Manuel QA (gerçek çalışan uygulama, ekran görüntüleriyle doğrulandı)
 
@@ -76,7 +86,8 @@ Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşı
 | Genel Bakış | Canlı veriler (CPU %, 8 çekirdek barı, 31–36 GB bellek, 5,8 GB swap, disk 213/223 GB, ağ hızları, AMD Radeon RX 480), Charts grafikleri (CPU %, bellek GB), sağlık skoru 65 "Dikkat" + 2 gerekçe, en yoğun işlemler |
 | İşlemler | 731 gerçek süreç; CPU'ya göre sıralama (node %95,8, MacSuiteApp %59 korumalı), arama/sıralama kontrolleri, Sonlandır/Zorla düğmeleri, korumalı süreçlerde kalkan simgesi |
 | Geliştirici | `MACSUITE_SECTION=developer` ile gerçek tarama: **7.6 GB / 20 öğe** (npm `content-v2` 3.0 GB, Gradle `9.3.1` 2.5 GB, pub `hosted` 1.2 GB, Gradle `modules-2` 892 MB, `index-v5` 29 MB…); CLI `.build/debug/temizmac scan --category developer` aynı sonucu doğruladı; ekran görüntüsü alındı (kenar çubuğunda “Geliştirici 7.6 GB” rozeti, 15 satır 740 pt'ye sığdı) |
-| Arayüz (v0.4.0) | Genel Bakış (animasyonlu sağlık orbu, 2×2 hızlı çipler, gradyan grafikler, gradyan metrik kartlar), Temizlik, İşlemler, Donanım, Raporlar, Depolama, Başlangıç sayfaları ekran görüntüleriyle doğrulandı: kozmik gradyan zemin + aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, gradyan butonlar, bölüm başına gradyan ikonlu cam sidebar; paketlenmiş `dist/MacSuite.app` v0.4.0 (build 9) |
+| Karantina (v0.4.2) | Boş durum ekranı (arşiv simgesi + açıklama) doğrulandı. CLI `clean --category cache --match MacSuiteQA --quarantine --yes` ile 2 sahte önbellek öğesi (MacSuiteQA-Demo 2.9 MB, MacSuiteQA-Demo2 1.7 MB) gerçek karantinaya taşındı; dolu sayfa ekran görüntüsü: 3 özet kartı (4.6 MB / 2 öğe / en eski kayıt), arşiv listesi (kategori rozeti, özgün yol, tarih · Temizlik, boyut), “Geri Yükle” ve çöp simgesi, “Tümünü Kalıcı Sil”; kenar çubuğunda “Karantina 4.6 MB” rozeti ve 16 bölümün tamamı 740 pt'ye sığdı. QA öğeleri ve geçmiş kayıtları sonrasında temizlendi |
+| Arayüz (v0.4.0–v0.4.2) | Genel Bakış (animasyonlu sağlık orbu, 2×2 hızlı çipler, gradyan grafikler, gradyan metrik kartlar), Temizlik (başlık gradyanı, “Karantinaya Taşı” butonu, güncellenmiş alt bilgi), Karantina, İşlemler, Donanım, Raporlar, Depolama, Başlangıç sayfaları ekran görüntüleriyle doğrulandı: kozmik gradyan zemin + aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, gradyan butonlar, bölüm başına gradyan ikonlu cam sidebar; paketlenmiş `dist/MacSuite.app` v0.4.2 (build 11) |
 | Raporlar | Raporlar sayfası: 10 bölüm önizlemesi (Sistem, Anlık Metrikler, Sistem Sağlığı, Donanım, Güvenlik, Depolama, Başlangıç, En Yoğun İşlemler, Temizlik Geçmişi, Denetim Kaydı) ve Hazır/Atlanır rozetleri doğrulandı. `MACSUITE_EXPORT_REPORT=qa-report.html` ile uçtan uca dışa aktarma: 5.733 baytlık geçerli HTML (`<!DOCTYPE html>`, başlık, gömülü CSS) üretildi; `audit.jsonl`'da `report.export` kaydı `success: true`, `bytes: 5733` |
 | Yinelenenler | QA klasörüyle (`MACSUITE_SECTION=duplicates MACSUITE_DUPLICATES_ROOT=…`): 9 dosya tarandı, 2 grup; `rapor-hardlink.bin` grubu 4 dosya (2 normal kopya + 1 hard link, 2 fazla kopya, 4.0 MB), `foto.jpg` 2 dosya (1 fazla kopya, 1.2 MB); toplam 3 fazla kopya · 5.2 MB üst sınır; hard link rozeti, "Önerilen: sakla", seçim çubuğu ve özet kartları doğrulandı |
 | Menü çubuğu | `MenuBarExtra` etiketi gerçek uygulamada doğrulandı: `CPU 70% · RAM 59%` (release) ve `CPU 72% · RAM 75%` (debug); tıklanınca panel açıldı (başlık "MacSuite", "Sağlık 65"); 1/2/5 sn aralık ve gösterge seçimleri `UserDefaults`'a yazılır; etiket ilk örnekten sonra canlı güncellenir |

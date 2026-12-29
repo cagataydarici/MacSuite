@@ -92,6 +92,7 @@ struct HistoryView: View {
     private func statusIcon(_ status: CleanStatus) -> String {
         switch status {
         case .movedToTrash: return "tray.full.fill"
+        case .quarantined: return "archivebox.fill"
         case .removedPermanently: return "trash.fill"
         case .skipped: return "forward.fill"
         case .failed: return "xmark.octagon.fill"
@@ -101,6 +102,7 @@ struct HistoryView: View {
     private func statusTint(_ status: CleanStatus) -> Color {
         switch status {
         case .movedToTrash: return .blue
+        case .quarantined: return BrandPalette.teal
         case .removedPermanently: return .red
         case .skipped: return .secondary
         case .failed: return .red

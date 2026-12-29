@@ -13,6 +13,7 @@
 - Varsayılan işlem **Çöp Kutusu'na taşıma**dır (`FileManager.trashItem`). Çöp Kutusu'ndaki öğeler yalnızca `--permanent` / açık onayla kalıcı silinir.
 - **Uygulama kaldırma:** yalnızca `/Applications` veya `~/Applications` altındaki `.app` paketleri ve `~/Library` altındaki artıklar; `/System/`, `com.apple.*` ve `isSystem` işaretli uygulamalar reddedilir; symlink artıklar reddedilir; whitelist dışı artık yolları hata olarak raporlanır.
 - Silme işlemleri `~/Library/Logs/MacSuite/history.jsonl` ve `audit.jsonl` dosyalarına yazılır.
+- **Karantina (geri yüklenebilir arşiv):** UI temizliğinde Çöp Kutusu dışındaki öğeler `~/Library/Application Support/MacSuite/Quarantine/<uuid>/` altına taşınır; yalnızca normal dosya/klasör kabul edilir (`lstat`), symlink reddedilir; `SafetyPolicy` doğrulaması taşımadan önce çalışır. Geri Yükleme öğeyi özgün yoluna geri taşır (hedefte dosya varsa reddedilir); kalıcı silme yalnızca onay alert'i ile yapılır. Çöp Kutusu kategorisi karantinaya alınmaz; kalıcı silme açık onay gerektirir.
 
 ## 3. Süreç Güvenliği
 - **Korumalı (sonlandırılamaz):** PID 1 (`launchd`), kritik adlar (`kernel_task`, `WindowServer`, `loginwindow`, `opendirectoryd`, `syslogd`, `powerd`, `configd`, `watchdogd`, `mds`, `mds_stores`, `coreservicesd`), `uid == 0` (root) süreçleri ve MacSuite'in kendi süreci.
@@ -70,3 +71,12 @@
 - CSV hücrelerinde `=`, `+`, `@` veya sayı olmayan `-` ile başlayan değerlerin başına kesme işareti eklenerek formül enjeksiyonu (Excel/Numbers) engellenir; virgül/tırnak/yeni satırlar RFC 4180 kurallarıyla kaçırılır.
 - Rapor kullanıcı adı, dosya yolları, çalışan işlem adları ve donanım bilgileri içerebilir; arayüzde paylaşım uyarısı gösterilir.
 - Her dışa aktarma `audit.jsonl`'a `report.export` olarak (format, dosya adı, başarı, bayt) kaydedilir; rapor içeriği denetim kaydına yazılmaz.
+
+## 12. Karantina Güvenliği (QuarantineStore)
+- **Arşiv yeri:** yalnızca `~/Library/Application Support/MacSuite/Quarantine/<uuid>/` altı; her öğe kendi UUID klasöründe, orijinal yolu/boyutu/kategorisi/kaynağı `.meta.json` dosyasında tutulur.
+- **Kabul kuralları:** yalnızca normal dosya (`S_IFREG`) ve klasör (`S_IFDIR`); `lstat` ile sembolik bağlantılar, aygıtlar, FIFO/socket'ler reddedilir. Karantinaya alma `Cleaner` içinde `SafetyPolicy.validate` geçtikten sonra çalışır.
+- **Atomiklik:** taşıma başarılı olup meta yazımı başarısız olursa öğe olabildiğince geri taşınır ve boş arşiv klasörü kaldırılır.
+- **Geri yükleme:** öğe yalnızca kayıtlı özgün yoluna taşınır; hedefte aynı adda dosya/klasör varsa işlem reddedilir (`destinationExists`) ve iki dosyaya da dokunulmaz.
+- **Kalıcı silme:** tek öğe (`purge`) ve tümü (`purgeAll`) yalnızca UI'da onay alert'i sonrası çalışır; işlem `audit.jsonl`'a `quarantine.purge` / `quarantine.purgeAll` olarak yazılır. Geri yükleme de `quarantine.restore` olarak kaydedilir.
+- **Çöp Kutusu ayrımı:** `category == .trash` öğeleri `useQuarantine` seçeneğinden bağımsız olarak karantinaya alınmaz; kalıcı silme yine `allowPermanentTrash` / açık onay gerektirir.
+- **Sınır:** Karantinadaki öğeler kalıcı silinene kadar diskte yer kaplar; otomatik yaş bazlı temizleme yoktur (bilinçli olarak kullanıcıya bırakılmıştır).

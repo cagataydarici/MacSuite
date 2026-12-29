@@ -29,6 +29,8 @@ struct ContentView: View {
                     HistoryView()
                 case .reports:
                     ReportsView()
+                case .quarantine:
+                    QuarantineView()
                 default:
                     DashboardView(section: model.activeSection)
                 }
@@ -56,6 +58,24 @@ struct ContentView: View {
             Button("Tamam", role: .cancel) {}
         } message: {
             Text(model.operationMessage ?? "")
+        }
+        .alert("Karantinadan kalıcı silme onayı", isPresented: $model.showQuarantinePurgeConfirmation) {
+            Button("Vazgeç", role: .cancel) {
+                model.quarantineEntryToPurge = nil
+            }
+            Button("Kalıcı Sil", role: .destructive) {
+                model.performQuarantinePurge()
+            }
+        } message: {
+            Text(model.quarantinePurgeMessage)
+        }
+        .alert("Karantinayı boşaltma onayı", isPresented: $model.showQuarantinePurgeAllConfirmation) {
+            Button("Vazgeç", role: .cancel) {}
+            Button("Tümünü Kalıcı Sil", role: .destructive) {
+                model.performQuarantinePurgeAll()
+            }
+        } message: {
+            Text(model.quarantinePurgeAllMessage)
         }
     }
 }

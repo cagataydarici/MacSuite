@@ -15,6 +15,7 @@ extension SidebarSection {
         case .logs: return BrandPalette.cool
         case .developer: return BrandPalette.violetBlue
         case .trash: return [BrandPalette.coral, BrandPalette.pink]
+        case .quarantine: return [BrandPalette.teal, BrandPalette.violet]
         case .uninstaller: return BrandPalette.violetBlue
         case .duplicates: return [BrandPalette.pink, BrandPalette.violet]
         case .history: return BrandPalette.aqua
@@ -30,14 +31,14 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             brandHeader
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
                     sidebarSection("Sistem", items: [.overview, .processes, .startup, .storage, .hardware, .security])
-                    sidebarSection("Temizlik", items: [.dashboard, .cache, .logs, .developer, .trash, .uninstaller, .duplicates])
+                    sidebarSection("Temizlik", items: [.dashboard, .cache, .logs, .developer, .trash, .quarantine, .uninstaller, .duplicates])
                     sidebarSection("Kayıtlar", items: [.history, .reports])
                 }
                 .padding(.horizontal, 10)
-                .padding(.top, 6)
-                .padding(.bottom, 8)
+                .padding(.top, 4)
+                .padding(.bottom, 6)
             }
             footer
         }
@@ -99,8 +100,8 @@ struct SidebarView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 14)
-        .padding(.top, 10)
-        .padding(.bottom, 10)
+        .padding(.top, 7)
+        .padding(.bottom, 7)
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(Palette.hairline)
@@ -111,13 +112,13 @@ struct SidebarView: View {
     // MARK: - Bölümler
 
     private func sidebarSection(_ title: String, items: [SidebarSection]) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(title.uppercased())
                 .font(.system(size: 9.5, weight: .bold))
                 .tracking(1.6)
                 .foregroundStyle(.secondary.opacity(0.72))
                 .padding(.horizontal, 10)
-                .padding(.bottom, 3)
+                .padding(.bottom, 2)
 
             ForEach(items) { section in
                 SidebarRow(
@@ -155,6 +156,8 @@ struct SidebarView: View {
             return ByteFormatter.string(model.report.totalBytes(for: .developer))
         case .trash:
             return ByteFormatter.string(model.report.totalBytes(for: .trash))
+        case .quarantine:
+            return model.quarantineEntries.isEmpty ? nil : ByteFormatter.string(model.quarantineTotalBytes)
         case .uninstaller:
             return model.installedApps.isEmpty ? nil : "\(model.installedApps.count)"
         case .duplicates:
@@ -185,7 +188,7 @@ struct SidebarView: View {
                     .foregroundStyle(.secondary.opacity(0.8))
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 6)
+            .padding(.vertical, 5)
         }
     }
 }
@@ -202,19 +205,19 @@ struct SidebarRow: View {
         Button(action: action) {
             HStack(spacing: 9) {
                 Image(systemName: section.systemImage)
-                    .font(.system(size: 11.5, weight: .bold))
+                    .font(.system(size: 10.5, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 26, height: 26)
+                    .frame(width: 24, height: 24)
                     .background(
                         LinearGradient(
                             colors: section.tileGradient,
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        in: RoundedRectangle(cornerRadius: 7.5, style: .continuous)
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        RoundedRectangle(cornerRadius: 7.5, style: .continuous)
                             .strokeBorder(Color.white.opacity(isSelected ? 0.50 : 0.25), lineWidth: 0.7)
                     )
                     .shadow(
@@ -245,10 +248,10 @@ struct SidebarRow: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.vertical, 3)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
                         .fill(
                             LinearGradient(
                                 colors: [Color.white.opacity(0.16), Color.white.opacity(0.06)],
