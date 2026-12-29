@@ -35,9 +35,9 @@ struct QuarantineView: View {
 
     private var header: some View {
         PageHeader(
-            eyebrow: "MACSUITE · TEMİZLİK",
-            title: "Karantina",
-            subtitle: "Geri yüklenebilir silme arşivi — öğeler kalıcı olarak silinene kadar burada saklanır.",
+            eyebrow: L("MACSUITE · TEMİZLİK", "MACSUITE · CLEANUP"),
+            title: L("Karantina", "Quarantine"),
+            subtitle: L("Geri yüklenebilir silme arşivi — öğeler kalıcı olarak silinene kadar burada saklanır.", "Recoverable removal archive — items stay here until permanently deleted."),
             systemImage: "archivebox",
             colors: [BrandPalette.teal, BrandPalette.violet]
         ) {

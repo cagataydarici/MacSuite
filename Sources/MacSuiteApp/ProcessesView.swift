@@ -30,8 +30,8 @@ struct ProcessesView: View {
 
     private var header: some View {
         PageHeader(
-            title: "İşlemler",
-            subtitle: "\(model.processes.count) çalışan işlem · 1 saniyede bir güncellenir",
+            title: L("İşlemler", "Processes"),
+            subtitle: L("\(model.processes.count) çalışan işlem · canlı güncellenir", "\(model.processes.count) running processes · live updates"),
             systemImage: "cpu",
             colors: BrandPalette.cool
         )

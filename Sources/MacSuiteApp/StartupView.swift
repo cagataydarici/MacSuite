@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import MacSuiteCore
 
@@ -30,6 +31,7 @@ struct StartupView: View {
                 header
                 if let result = model.startupResult {
                     summary(result)
+                    StartupLoadCard(summary: StartupLoadAnalyzer.analyze(result))
                     controls
                     listCard(result)
                     Label(
@@ -67,10 +69,10 @@ struct StartupView: View {
 
     private var header: some View {
         PageHeader(
-            title: "Başlangıç",
-            subtitle: "Girişte otomatik başlayan ajanlar, daemon'lar ve arka plan öğeleri",
+            title: L("Başlangıç", "Startup"),
+            subtitle: L("Girişte otomatik başlayan ajanlar, daemon'lar ve arka plan öğeleri", "Agents, daemons and background items launched at login"),
             systemImage: "power",
-            colors: BrandPalette.violetBlue
+            colors: BrandPalette.royal
         ) {
             Button {
                 model.loadStartup(force: true)
@@ -78,10 +80,10 @@ struct StartupView: View {
                 if model.isLoadingStartup {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.small)
-                        Text("Taranıyor…")
+                        Text(L("Taranıyor…", "Scanning…"))
                     }
                 } else {
-                    Label("Yeniden Tara", systemImage: "arrow.clockwise")
+                    Label(L("Yeniden Tara", "Rescan"), systemImage: "arrow.clockwise")
                 }
             }
             .buttonStyle(GradientButtonStyle(colors: BrandPalette.violetBlue))
@@ -284,6 +286,19 @@ struct StartupRow: View {
                 .controlSize(.small)
                 .disabled(model.isLoadingStartup)
                 .help(item.isEnabled ? "Devre dışı bırak" : "Etkinleştir")
+            } else if item.kind == .backgroundItem {
+                Button {
+                    openLoginItemsSettings()
+                } label: {
+                    Label(L("Sistem Ayarları", "System Settings"), systemImage: "gearshape")
+                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.32), lineWidth: 0.7))
+                }
+                .buttonStyle(.plain)
+                .help(L("Giriş / Arka Plan öğelerini Sistem Ayarları'nda yönet", "Manage Login & Background items in System Settings"))
             } else {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(.secondary)
@@ -292,6 +307,12 @@ struct StartupRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
+    }
+
+    private func openLoginItemsSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     private var locationText: String {
@@ -320,5 +341,120 @@ struct StartupRow: View {
         case .globalDaemon: return .indigo
         case .systemAgent, .systemDaemon: return .secondary
         }
+    }
+}
+
+// MARK: - Başlangıç yükü kartı
+
+struct StartupLoadCard: View {
+    let summary: StartupLoadSummary
+
+    private var tint: Color {
+        switch summary.level {
+        case .low: return Palette.success
+        case .medium: return Palette.warning
+        case .high: return Palette.danger
+        }
+    }
+
+    private var levelTitle: String {
+        switch summary.level {
+        case .low: return L("Düşük", "Low")
+        case .medium: return L("Orta", "Medium")
+        case .high: return L("Yüksek", "High")
+        }
+    }
+
+    private var levelIcon: String {
+        switch summary.level {
+        case .low: return "checkmark.shield.fill"
+        case .medium: return "exclamationmark.triangle.fill"
+        case .high: return "exclamationmark.octagon.fill"
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 16) {
+            ZStack {
+                Circle()
+                    .stroke(Color.white.opacity(0.10), lineWidth: 10)
+                    .frame(width: 84, height: 84)
+                Circle()
+                    .trim(from: 0, to: CGFloat(summary.score) / 100)
+                    .stroke(
+                        AngularGradient(
+                            colors: [tint.opacity(0.50), tint, Color.white.opacity(0.95), tint],
+                            center: .center
+                        ),
+                        style: StrokeStyle(lineWidth: 10, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: 84, height: 84)
+                    .shadow(color: tint.opacity(0.55), radius: 9)
+                VStack(spacing: -2) {
+                    Text("\(summary.score)")
+                        .font(.system(size: 26, weight: .heavy, design: .rounded).monospacedDigit())
+                    Text("/ 100")
+                        .font(.system(size: 8.5, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 8) {
+                    Text(L("Başlangıç Yükü", "Startup Load"))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                    Badge(text: levelTitle, systemImage: levelIcon, tint: tint)
+                }
+                Text(summary.explanation)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            if summary.factors.isEmpty {
+                VStack(spacing: 4) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.title2)
+                        .foregroundStyle(Palette.success)
+                    Text(L("Etkin yük yok", "No active load"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(width: 118)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(summary.factors.prefix(3)) { factor in
+                        HStack(alignment: .top, spacing: 6) {
+                            Text("−\(factor.penalty)")
+                                .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
+                                .foregroundStyle(tint)
+                                .frame(width: 26, alignment: .trailing)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(factor.title)
+                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .lineLimit(1)
+                                Text(factor.detail)
+                                    .font(.system(size: 9))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                        }
+                        .help(factor.detail)
+                    }
+                    if summary.factors.count > 3 {
+                        Text(L("+\(summary.factors.count - 3) etken daha", "+\(summary.factors.count - 3) more factor(s)"))
+                            .font(.system(size: 9))
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, 32)
+                    }
+                }
+                .frame(width: 245, alignment: .leading)
+            }
+        }
+        .padding(16)
+        .glassCard(tint: tint)
     }
 }

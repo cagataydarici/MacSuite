@@ -233,12 +233,11 @@ public final class AppUninstaller {
 
     // MARK: - Kaldırma
 
-    public func uninstall(plan: AppUninstallPlan) throws -> UninstallResult {
+    private func validatedAppURL(for plan: AppUninstallPlan) throws -> URL {
         let app = plan.app
         if app.isSystem || app.path.hasPrefix("/System/") || (app.bundleID?.hasPrefix("com.apple.") ?? false) {
             throw UninstallError.protectedSystemApp(app.name)
         }
-
         let appURL = URL(fileURLWithPath: app.path).standardizedFileURL
         guard appURL.pathExtension.lowercased() == "app", fileManager.fileExists(atPath: appURL.path) else {
             throw UninstallError.appNotFound(app.path)
@@ -250,6 +249,13 @@ public final class AppUninstaller {
         guard allowedRoots.contains(where: { appURL.path.hasPrefix($0) }) else {
             throw UninstallError.invalidPath(app.path)
         }
+        return appURL
+    }
+
+    /// Uygulamayı ve doğrulanmış artıklarını Çöp Kutusu'na taşır.
+    public func uninstall(plan: AppUninstallPlan) throws -> UninstallResult {
+        let app = plan.app
+        let appURL = try validatedAppURL(for: plan)
 
         var movedPaths: [String] = []
         var failures: [UninstallFailure] = []
@@ -280,6 +286,53 @@ public final class AppUninstaller {
             }
             guard fileManager.fileExists(atPath: url.path) else { continue }
             move(url, bytes: leftover.bytes)
+        }
+
+        return UninstallResult(appName: app.name, movedPaths: movedPaths, failures: failures, movedBytes: movedBytes)
+    }
+
+    /// Uygulamayı ve doğrulanmış artıklarını geri yüklenebilir MacSuite Karantinası'na taşır.
+    /// Sistem uygulamaları, `/Applications` veya `~/Applications` dışındaki yollar ve sembolik bağlantılar reddedilir.
+    public func uninstallToQuarantine(plan: AppUninstallPlan) throws -> UninstallResult {
+        let app = plan.app
+        let appURL = try validatedAppURL(for: plan)
+        let store = QuarantineStore(home: home, fileManager: fileManager)
+
+        var movedPaths: [String] = []
+        var failures: [UninstallFailure] = []
+        var movedBytes: Int64 = 0
+
+        func moveToArchive(_ url: URL, bytes: Int64) {
+            let outcome = store.quarantine(
+                [QuarantineRequest(url: url, byteSize: bytes, category: "Uygulama")],
+                source: "uninstaller"
+            )
+            if outcome.moved.count == 1 {
+                movedPaths.append(url.path)
+                movedBytes += bytes
+            } else {
+                failures.append(UninstallFailure(
+                    path: url.path,
+                    message: outcome.failures.first?.message ?? "Karantinaya taşınamadı."
+                ))
+            }
+        }
+
+        moveToArchive(appURL, bytes: app.bytes)
+
+        let libraryPrefix = home.appendingPathComponent("Library", isDirectory: true).standardizedFileURL.path + "/"
+        for leftover in plan.leftovers {
+            let url = URL(fileURLWithPath: leftover.path).standardizedFileURL
+            guard url.path.hasPrefix(libraryPrefix) else {
+                failures.append(UninstallFailure(path: leftover.path, message: "Güvenlik reddi: bilinen klasör dışında."))
+                continue
+            }
+            if let values = try? url.resourceValues(forKeys: [.isSymbolicLinkKey]), values.isSymbolicLink == true {
+                failures.append(UninstallFailure(path: leftover.path, message: "Güvenlik reddi: sembolik bağlantı."))
+                continue
+            }
+            guard fileManager.fileExists(atPath: url.path) else { continue }
+            moveToArchive(url, bytes: leftover.bytes)
         }
 
         return UninstallResult(appName: app.name, movedPaths: movedPaths, failures: failures, movedBytes: movedBytes)

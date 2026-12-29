@@ -46,6 +46,23 @@ public struct StorageScanResult: Sendable {
     public var volumeUsedBytes: Int64 { max(0, volumeTotalBytes - volumeFreeBytes) }
 }
 
+public struct StorageScanProgress: Sendable {
+    public let phase: String
+    public let completed: Int
+    public let total: Int
+
+    public var fraction: Double {
+        guard total > 0 else { return 0 }
+        return min(1, max(0, Double(completed) / Double(total)))
+    }
+
+    public init(phase: String, completed: Int, total: Int) {
+        self.phase = phase
+        self.completed = completed
+        self.total = total
+    }
+}
+
 /// Disk alanı analizi: bilinen kategorilerin gerçek boyutları + büyük dosya taraması (salt okunur).
 public struct StorageAnalyzer {
     public let home: URL
@@ -70,44 +87,85 @@ public struct StorageAnalyzer {
     }
 
     public func scan(options: StorageScanOptions = StorageScanOptions()) -> StorageScanResult {
+        scan(options: options, progress: nil, isCancelled: { false }) ?? StorageScanResult(
+            generatedAt: Date(),
+            volumeTotalBytes: 0,
+            volumeFreeBytes: 0,
+            categories: [],
+            largeFiles: []
+        )
+    }
+
+    /// İlerleme bildiren ve iptal edilebilir tarama. İptal edilirse `nil` döner.
+    /// Kategoriler 4'lü gruplar halinde eşzamanlı `du -sk` ile ölçülür; her grup sonunda ilerleme bildirilir.
+    public func scan(
+        options: StorageScanOptions = StorageScanOptions(),
+        progress: (@Sendable (StorageScanProgress) -> Void)?,
+        isCancelled: @escaping @Sendable () -> Bool
+    ) -> StorageScanResult? {
         let volume = Self.volumeInfo(home: home)
+        let specs = categorySpecs(options: options).filter { fileManager.fileExists(atPath: $0.url.path) }
+        let includeLarge = options.largeFileThresholdBytes > 0
+        let totalSteps = specs.count + (includeLarge ? 1 : 0)
+        var completed = 0
         var categories: [StorageCategoryResult] = []
 
-        let specs = categorySpecs(options: options).filter { fileManager.fileExists(atPath: $0.url.path) }
-        // Kategorileri sınırlı eşzamanlılıkla ölç (du process'leri); sonuç sırası önemli değil, sonra boyuta göre sıralanır.
-        let lock = NSLock()
-        let semaphore = DispatchSemaphore(value: 6)
-        let group = DispatchGroup()
-        let queue = DispatchQueue(label: "macsuite.storage.categories", attributes: .concurrent)
+        progress?(StorageScanProgress(phase: "Hazırlanıyor", completed: 0, total: totalSteps))
 
-        for spec in specs {
-            group.enter()
-            queue.async {
-                semaphore.wait()
-                let measured = Self.measure(spec.url)
-                semaphore.signal()
-                let result = StorageCategoryResult(
-                    id: spec.id,
-                    title: spec.title,
-                    systemImage: spec.systemImage,
-                    bytes: measured.bytes,
-                    displayPath: spec.displayPath,
-                    note: spec.note,
-                    isAccessible: measured.accessible
-                )
-                lock.lock()
-                categories.append(result)
-                lock.unlock()
-                group.leave()
+        var index = 0
+        while index < specs.count {
+            if isCancelled() { return nil }
+            let batch = Array(specs[index..<min(index + 4, specs.count)])
+            let lock = NSLock()
+            let group = DispatchGroup()
+            let queue = DispatchQueue(label: "macsuite.storage.categories", attributes: .concurrent)
+            for spec in batch {
+                group.enter()
+                queue.async {
+                    if !isCancelled() {
+                        let measured = Self.measure(spec.url)
+                        let result = StorageCategoryResult(
+                            id: spec.id,
+                            title: spec.title,
+                            systemImage: spec.systemImage,
+                            bytes: measured.bytes,
+                            displayPath: spec.displayPath,
+                            note: spec.note,
+                            isAccessible: measured.accessible
+                        )
+                        lock.lock()
+                        categories.append(result)
+                        lock.unlock()
+                    }
+                    group.leave()
+                }
             }
+            group.wait()
+            if isCancelled() { return nil }
+            index += batch.count
+            completed += batch.count
+            let lastTitle = batch.last?.title ?? ""
+            progress?(StorageScanProgress(
+                phase: "Kategoriler ölçülüyor · \(lastTitle)",
+                completed: completed,
+                total: totalSteps
+            ))
         }
-        group.wait()
         categories.sort { $0.bytes > $1.bytes }
 
-        let largeFiles = findLargeFiles(
-            minBytes: options.largeFileThresholdBytes,
-            maxCount: options.maxLargeFiles
-        )
+        var largeFiles: [LargeFile] = []
+        if includeLarge {
+            if isCancelled() { return nil }
+            progress?(StorageScanProgress(phase: "Büyük dosyalar taranıyor", completed: completed, total: totalSteps))
+            largeFiles = findLargeFiles(
+                minBytes: options.largeFileThresholdBytes,
+                maxCount: options.maxLargeFiles,
+                isCancelled: isCancelled
+            )
+            if isCancelled() { return nil }
+            completed += 1
+        }
+        progress?(StorageScanProgress(phase: "Tamamlandı", completed: totalSteps, total: totalSteps))
 
         return StorageScanResult(
             generatedAt: Date(),
@@ -120,7 +178,12 @@ public struct StorageAnalyzer {
 
     /// Belirtilen köklerde (varsayılan: kullanıcı içerik klasörleri) eşik üzerindeki büyük dosyaları bulur.
     /// Paketlerin (ör. .app) içine girmez, sembolik bağlantıları takip etmez.
-    public func findLargeFiles(minBytes: Int64, roots: [URL]? = nil, maxCount: Int = 40) -> [LargeFile] {
+    public func findLargeFiles(
+        minBytes: Int64,
+        roots: [URL]? = nil,
+        maxCount: Int = 40,
+        isCancelled: @escaping @Sendable () -> Bool = { false }
+    ) -> [LargeFile] {
         let defaultRoots = ["Downloads", "Desktop", "Documents", "Movies", "Music", "Pictures"]
             .map { home.appendingPathComponent($0, isDirectory: true) }
         let searchRoots = (roots ?? defaultRoots).filter { fileManager.fileExists(atPath: $0.path) }
@@ -131,7 +194,9 @@ public struct StorageAnalyzer {
         ]
 
         var results: [LargeFile] = []
+        var visited = 0
         for root in searchRoots {
+            if isCancelled() { break }
             guard let enumerator = fileManager.enumerator(
                 at: root,
                 includingPropertiesForKeys: Array(keys),
@@ -140,6 +205,8 @@ public struct StorageAnalyzer {
             ) else { continue }
 
             for case let url as URL in enumerator {
+                visited += 1
+                if visited % 128 == 0 && isCancelled() { break }
                 guard let values = try? url.resourceValues(forKeys: keys), values.isSymbolicLink != true else { continue }
                 if values.isDirectory == true {
                     if values.isPackage == true { enumerator.skipDescendants() }

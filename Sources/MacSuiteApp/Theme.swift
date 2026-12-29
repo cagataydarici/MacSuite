@@ -2,29 +2,32 @@ import AppKit
 import SwiftUI
 import MacSuiteCore
 
-// MARK: - Palet — “Cosmic Glass” (CleanMyMac seviyesi premium)
+// MARK: - Palet — “Liquid Glass” (iOS 26 esintili premium cam sistemi)
 
 enum BrandPalette {
-    static let mint = Color(red: 0.32, green: 0.92, blue: 0.78)
-    static let teal = Color(red: 0.20, green: 0.78, blue: 0.86)
-    static let cyan = Color(red: 0.25, green: 0.72, blue: 0.99)
-    static let blue = Color(red: 0.38, green: 0.52, blue: 0.99)
-    static let indigo = Color(red: 0.48, green: 0.42, blue: 0.98)
-    static let violet = Color(red: 0.64, green: 0.42, blue: 0.99)
-    static let pink = Color(red: 0.96, green: 0.44, blue: 0.72)
-    static let amber = Color(red: 1.00, green: 0.72, blue: 0.26)
-    static let coral = Color(red: 1.00, green: 0.45, blue: 0.40)
-    static let success = Color(red: 0.32, green: 0.86, blue: 0.58)
+    static let mint = Color(red: 0.35, green: 0.94, blue: 0.76)
+    static let teal = Color(red: 0.22, green: 0.82, blue: 0.88)
+    static let cyan = Color(red: 0.34, green: 0.80, blue: 1.00)
+    static let blue = Color(red: 0.24, green: 0.52, blue: 1.00)
+    static let indigo = Color(red: 0.44, green: 0.44, blue: 0.99)
+    static let violet = Color(red: 0.67, green: 0.44, blue: 1.00)
+    static let pink = Color(red: 1.00, green: 0.42, blue: 0.72)
+    static let amber = Color(red: 1.00, green: 0.74, blue: 0.28)
+    static let coral = Color(red: 1.00, green: 0.46, blue: 0.40)
+    static let success = Color(red: 0.30, green: 0.88, blue: 0.56)
 
-    // Uyumlu gradyan çiftleri
+    // Uyumlu gradyan çiftleri / üçlüleri (iOS sistem renkleri dengesinde)
     static let brand: [Color] = [mint, cyan, blue]
     static let cool: [Color] = [cyan, blue]
     static let aqua: [Color] = [mint, cyan]
     static let violetBlue: [Color] = [violet, blue]
-    static let royal: [Color] = [blue, violet]
+    static let royal: [Color] = [blue, indigo, violet]
     static let sunset: [Color] = [amber, coral]
     static let pinkViolet: [Color] = [pink, violet]
     static let green: [Color] = [mint, success]
+    static let iris: [Color] = [indigo, pink]
+    static let lagoon: [Color] = [teal, blue]
+    static let quartz: [Color] = [Color(red: 0.92, green: 0.94, blue: 1.0), Color(red: 0.66, green: 0.72, blue: 0.94)]
 }
 
 enum Palette {
@@ -43,30 +46,30 @@ enum Palette {
     }
 
     // Zemin
-    static let canvas = dynamic(dark: rgb(0.027, 0.043, 0.078), light: rgb(0.945, 0.957, 0.984))
-    static let canvasTop = dynamic(dark: rgb(0.027, 0.043, 0.078), light: rgb(0.945, 0.957, 0.984))
-    static let canvasBottom = dynamic(dark: rgb(0.051, 0.071, 0.125), light: rgb(0.914, 0.933, 0.972))
-    static let sidebar = dynamic(dark: rgb(0.039, 0.055, 0.099), light: rgb(0.925, 0.941, 0.972))
-    static let panel = dynamic(dark: rgb(0.090, 0.115, 0.180), light: rgb(1, 1, 1))
-    static let tile = dynamic(dark: rgb(0.12, 0.15, 0.23), light: rgb(0.93, 0.94, 0.97))
+    static let canvas = dynamic(dark: rgb(0.024, 0.034, 0.074), light: rgb(0.937, 0.949, 0.976))
+    static let canvasTop = dynamic(dark: rgb(0.024, 0.034, 0.074), light: rgb(0.945, 0.957, 0.984))
+    static let canvasBottom = dynamic(dark: rgb(0.050, 0.062, 0.130), light: rgb(0.902, 0.925, 0.972))
+    static let sidebar = dynamic(dark: rgb(0.035, 0.047, 0.094), light: rgb(0.922, 0.939, 0.975))
+    static let panel = dynamic(dark: rgb(0.086, 0.108, 0.180), light: rgb(1, 1, 1))
+    static let tile = dynamic(dark: rgb(0.12, 0.15, 0.24), light: rgb(0.93, 0.94, 0.97))
 
     // Çizgiler ve etkileşim
-    static let hairline = dynamic(dark: white(1, 0.10), light: white(0, 0.09))
-    static let hairlineStrong = dynamic(dark: white(1, 0.20), light: white(0, 0.20))
-    static let grid = dynamic(dark: white(1, 0.020), light: white(0, 0.030))
-    static let selection = dynamic(dark: white(1, 0.10), light: white(0, 0.06))
-    static let hover = dynamic(dark: white(1, 0.055), light: white(0, 0.04))
+    static let hairline = dynamic(dark: white(1, 0.10), light: white(0.10, 0.10))
+    static let hairlineStrong = dynamic(dark: white(1, 0.22), light: white(0.10, 0.22))
+    static let grid = dynamic(dark: white(1, 0.022), light: white(0.1, 0.03))
+    static let selection = dynamic(dark: white(1, 0.10), light: white(0.1, 0.05))
+    static let hover = dynamic(dark: white(1, 0.06), light: white(0.1, 0.045))
 
     // Vurgu ve semantik renkler
-    static let accent = dynamic(dark: rgb(0.42, 0.93, 0.82), light: rgb(0.02, 0.52, 0.52))
-    static let success = dynamic(dark: rgb(0.36, 0.88, 0.62), light: rgb(0.06, 0.52, 0.30))
-    static let warning = dynamic(dark: rgb(0.99, 0.76, 0.34), light: rgb(0.68, 0.43, 0.05))
-    static let danger = dynamic(dark: rgb(0.98, 0.48, 0.46), light: rgb(0.76, 0.19, 0.17))
-    static let info = dynamic(dark: rgb(0.52, 0.68, 1.0), light: rgb(0.20, 0.34, 0.72))
+    static let accent = dynamic(dark: rgb(0.38, 0.93, 0.86), light: rgb(0.0, 0.50, 0.56))
+    static let success = dynamic(dark: rgb(0.34, 0.90, 0.62), light: rgb(0.05, 0.52, 0.30))
+    static let warning = dynamic(dark: rgb(1.0, 0.76, 0.32), light: rgb(0.68, 0.43, 0.05))
+    static let danger = dynamic(dark: rgb(1.0, 0.46, 0.44), light: rgb(0.78, 0.19, 0.17))
+    static let info = dynamic(dark: rgb(0.48, 0.68, 1.0), light: rgb(0.20, 0.34, 0.74))
 
     // Birincil buton
-    static let primaryButtonBackground = dynamic(dark: rgb(0.94, 0.96, 0.98), light: rgb(0.07, 0.08, 0.11))
-    static let primaryButtonForeground = dynamic(dark: rgb(0.04, 0.06, 0.09), light: rgb(0.97, 0.98, 0.99))
+    static let primaryButtonBackground = dynamic(dark: rgb(0.94, 0.96, 0.99), light: rgb(0.07, 0.08, 0.12))
+    static let primaryButtonForeground = dynamic(dark: rgb(0.04, 0.06, 0.10), light: rgb(0.97, 0.98, 0.99))
 }
 
 // MARK: - Kategoriler
@@ -116,7 +119,7 @@ extension SafetyLevel {
     }
 }
 
-// MARK: - Arka plan — aurora ışıltılı kozmik zemin
+// MARK: - Arka plan — Liquid Glass aurora zemini
 
 struct AppBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -124,7 +127,7 @@ struct AppBackdrop: View {
     @State private var drift = false
 
     var body: some View {
-        let boost: Double = colorScheme == .dark ? 1.0 : 0.42
+        let boost: Double = colorScheme == .dark ? 1.0 : 0.55
 
         ZStack {
             LinearGradient(
@@ -133,67 +136,91 @@ struct AppBackdrop: View {
                 endPoint: .bottomTrailing
             )
 
-            // Mint/camgöbeği: sol üst
-            Rectangle()
-                .fill(
-                    RadialGradient(
-                        colors: [BrandPalette.mint.opacity(0.20 * boost), BrandPalette.cyan.opacity(0.09 * boost), .clear],
-                        center: .topLeading,
-                        startRadius: 20,
-                        endRadius: 680
-                    )
-                )
-                .opacity(drift ? 1.0 : 0.72)
+            // Mint/camgöbeği — sol üst
+            blob(
+                colors: [BrandPalette.mint.opacity(0.26 * boost), BrandPalette.cyan.opacity(0.11 * boost), .clear],
+                center: .topLeading,
+                radius: 760,
+                opacity: drift ? 1.0 : 0.72,
+                offset: drift ? CGSize(width: 34, height: 24) : .zero
+            )
+            // Menekşe/mavi — sağ üst
+            blob(
+                colors: [BrandPalette.violet.opacity(0.30 * boost), BrandPalette.indigo.opacity(0.14 * boost), .clear],
+                center: UnitPoint(x: 0.94, y: 0.12),
+                radius: 740,
+                opacity: drift ? 0.72 : 1.0,
+                offset: drift ? CGSize(width: -30, height: 28) : .zero
+            )
+            // Pembe/menekşe — sağ alt
+            blob(
+                colors: [BrandPalette.pink.opacity(0.16 * boost), BrandPalette.violet.opacity(0.14 * boost), .clear],
+                center: UnitPoint(x: 0.92, y: 0.94),
+                radius: 700,
+                opacity: drift ? 1.0 : 0.70,
+                offset: drift ? CGSize(width: -26, height: -22) : .zero
+            )
+            // Derin mavi / lagoon — sol alt
+            blob(
+                colors: [BrandPalette.blue.opacity(0.20 * boost), BrandPalette.teal.opacity(0.08 * boost), .clear],
+                center: UnitPoint(x: 0.08, y: 0.98),
+                radius: 640,
+                opacity: drift ? 0.86 : 0.66,
+                offset: drift ? CGSize(width: 24, height: -18) : .zero
+            )
+            // Sıcak amber kırıntısı — orta sağ (denge)
+            blob(
+                colors: [BrandPalette.amber.opacity(0.07 * boost), .clear],
+                center: UnitPoint(x: 0.62, y: 0.48),
+                radius: 520,
+                opacity: drift ? 0.6 : 1.0,
+                offset: .zero
+            )
 
-            // Menekşe/mavi: sağ üst
-            Rectangle()
-                .fill(
-                    RadialGradient(
-                        colors: [BrandPalette.violet.opacity(0.24 * boost), BrandPalette.blue.opacity(0.11 * boost), .clear],
-                        center: UnitPoint(x: 0.92, y: 0.16),
-                        startRadius: 10,
-                        endRadius: 640
-                    )
-                )
-                .opacity(drift ? 0.74 : 1.0)
-
-            // Pembe/menekşe: sağ alt
-            Rectangle()
-                .fill(
-                    RadialGradient(
-                        colors: [BrandPalette.pink.opacity(0.13 * boost), BrandPalette.violet.opacity(0.11 * boost), .clear],
-                        center: UnitPoint(x: 0.90, y: 0.94),
-                        startRadius: 10,
-                        endRadius: 660
-                    )
-                )
-                .opacity(drift ? 1.0 : 0.70)
-
-            // Derin mavi: sol alt
-            Rectangle()
-                .fill(
-                    RadialGradient(
-                        colors: [BrandPalette.blue.opacity(0.16 * boost), .clear],
-                        center: UnitPoint(x: 0.10, y: 0.96),
-                        startRadius: 10,
-                        endRadius: 560
-                    )
-                )
+            // Üstten gelen cam parıltısı
+            LinearGradient(
+                colors: [Color.white.opacity(colorScheme == .dark ? 0.075 : 0.28), .clear],
+                startPoint: .top,
+                endPoint: UnitPoint(x: 0.5, y: 0.42)
+            )
 
             // Alt vinyet
             LinearGradient(
-                colors: [Color.clear, Color.black.opacity(colorScheme == .dark ? 0.28 : 0.035)],
+                colors: [.clear, Color.black.opacity(colorScheme == .dark ? 0.32 : 0.04)],
                 startPoint: .center,
                 endPoint: .bottom
             )
         }
         .ignoresSafeArea()
+        .allowsHitTesting(false)
         .onAppear {
             guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) {
+            withAnimation(.easeInOut(duration: 15).repeatForever(autoreverses: true)) {
                 drift = true
             }
         }
+    }
+
+    private func blob(
+        colors: [Color],
+        center: UnitPoint,
+        radius: CGFloat,
+        opacity: Double,
+        offset: CGSize
+    ) -> some View {
+        Rectangle()
+            .fill(
+                RadialGradient(
+                    colors: colors,
+                    center: center,
+                    startRadius: 10,
+                    endRadius: radius
+                )
+            )
+            .opacity(opacity)
+            .offset(offset)
+            .scaleEffect(drift ? 1.06 : 1.0)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 15).repeatForever(autoreverses: true), value: drift)
     }
 }
 
@@ -209,21 +236,39 @@ struct Badge: View {
             Image(systemName: systemImage)
                 .font(.system(size: 8.5, weight: .bold))
             Text(text)
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                 .lineLimit(1)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 3.5)
         .foregroundStyle(tint)
-        .background(tint.opacity(0.16), in: Capsule())
-        .overlay(
-            Capsule()
-                .strokeBorder(tint.opacity(0.34), lineWidth: 0.7)
+        .background(
+            ZStack {
+                Capsule().fill(tint.opacity(0.15))
+                Capsule().fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.20), .clear],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+            }
         )
+        .overlay(
+            Capsule().strokeBorder(
+                LinearGradient(
+                    colors: [tint.opacity(0.55), tint.opacity(0.22)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: 0.8
+            )
+        )
+        .shadow(color: tint.opacity(0.22), radius: 4, x: 0, y: 2)
     }
 }
 
-/// Parlayan gradyan ikon karosu (CleanMyMac tarzı squircle).
+/// Parlayan gradyan ikon karosu — cam gloss, üst ışık, renkli glow.
 struct IconTile: View {
     let systemName: String
     let colors: [Color]
@@ -237,20 +282,36 @@ struct IconTile: View {
 
     var body: some View {
         let palette = colors.isEmpty ? BrandPalette.cool : colors
-        let radius = size * 0.30
+        let radius = size * 0.31
+        let glow = palette.last ?? palette.first ?? .blue
+
         Image(systemName: systemName)
-            .font(.system(size: size * 0.43, weight: .bold))
+            .font(.system(size: size * 0.42, weight: .bold))
             .foregroundStyle(.white)
+            .shadow(color: Color.black.opacity(0.22), radius: 1.5, x: 0, y: 1)
             .frame(width: size, height: size)
             .background(
-                LinearGradient(colors: palette, startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: radius, style: .continuous)
+                ZStack {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(
+                            LinearGradient(colors: palette, startPoint: .topLeading, endPoint: .bottomTrailing)
+                        )
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(
+                            RadialGradient(
+                                colors: [Color.white.opacity(0.42), .clear],
+                                center: .topLeading,
+                                startRadius: 1,
+                                endRadius: size * 0.85
+                            )
+                        )
+                }
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(
                         LinearGradient(
-                            colors: [Color.white.opacity(0.36), Color.clear, Color.black.opacity(0.16)],
+                            colors: [Color.white.opacity(0.30), .clear, Color.black.opacity(0.18)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
@@ -261,20 +322,24 @@ struct IconTile: View {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(
                         LinearGradient(
-                            colors: [Color.white.opacity(0.55), Color.white.opacity(0.06)],
+                            colors: [Color.white.opacity(0.70), Color.white.opacity(0.12), Color.white.opacity(0.05)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        lineWidth: 0.9
+                        lineWidth: 1
                     )
             )
-            .shadow(color: (palette.last ?? palette.first ?? .blue).opacity(0.48), radius: size * 0.26, x: 0, y: size * 0.12)
+            .shadow(color: glow.opacity(0.55), radius: size * 0.28, x: 0, y: size * 0.13)
+            .shadow(color: Color.black.opacity(0.20), radius: 2, x: 0, y: 1)
     }
 }
 
-/// Derinlikli cam panel: ultraThinMaterial + iç ışık + gradyan kenarlık + yumuşak gölge.
+/// Derinlikli Liquid Glass paneli: ultraThinMaterial + renkli iç ışık + üst speküler parıltı + gradyan kenarlık + çift gölge.
 struct GlassCardModifier: ViewModifier {
-    var cornerRadius: CGFloat = 20
+    var cornerRadius: CGFloat = 22
+    var tint: Color? = nil
+
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         content
@@ -282,34 +347,64 @@ struct GlassCardModifier: ViewModifier {
                 ZStack {
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                         .fill(.ultraThinMaterial)
+                    if let tint {
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [tint.opacity(colorScheme == .dark ? 0.20 : 0.13), tint.opacity(0.03)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                    }
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.12), Color.white.opacity(0.035), Color.white.opacity(0.015)],
+                                colors: [
+                                    Color.white.opacity(colorScheme == .dark ? 0.15 : 0.52),
+                                    Color.white.opacity(colorScheme == .dark ? 0.035 : 0.14),
+                                    Color.white.opacity(0.01)
+                                ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
+                    // Üst kenarda cam parıltısı
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(colorScheme == .dark ? 0.16 : 0.40), .clear],
+                                startPoint: .top,
+                                endPoint: UnitPoint(x: 0.5, y: 0.28)
+                            )
+                        )
+                        .allowsHitTesting(false)
                 }
             }
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(
                         LinearGradient(
-                            colors: [Color.white.opacity(0.32), Color.white.opacity(0.07), Color.white.opacity(0.12)],
+                            colors: [
+                                Color.white.opacity(colorScheme == .dark ? 0.48 : 0.85),
+                                Color.white.opacity(colorScheme == .dark ? 0.07 : 0.20),
+                                Color.white.opacity(colorScheme == .dark ? 0.16 : 0.34)
+                            ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
                         lineWidth: 1
                     )
+                    .allowsHitTesting(false)
             )
-            .shadow(color: Color.black.opacity(0.35), radius: 24, x: 0, y: 14)
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.42 : 0.12), radius: 26, x: 0, y: 15)
+            .shadow(color: (tint ?? .clear).opacity(colorScheme == .dark ? 0.16 : 0.08), radius: 20, x: 0, y: 8)
     }
 }
 
 extension View {
-    func glassCard(cornerRadius: CGFloat = 20) -> some View {
-        modifier(GlassCardModifier(cornerRadius: cornerRadius))
+    func glassCard(cornerRadius: CGFloat = 22, tint: Color? = nil) -> some View {
+        modifier(GlassCardModifier(cornerRadius: cornerRadius, tint: tint))
     }
 }
 
@@ -320,9 +415,11 @@ struct StatCard: View {
     let systemImage: String
     let tint: Color
 
+    @State private var hovering = false
+
     var body: some View {
         HStack(spacing: 12) {
-            IconTile(systemName: systemImage, colors: [tint, tint.opacity(0.60)], size: 44)
+            IconTile(systemName: systemImage, colors: [tint, tint.opacity(0.58)], size: 44)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title.uppercased())
@@ -331,9 +428,9 @@ struct StatCard: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Text(value)
-                    .font(.system(size: 23, weight: .bold, design: .rounded).monospacedDigit())
+                    .font(.system(size: 24, weight: .heavy, design: .rounded).monospacedDigit())
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.65)
                 Text(subtitle)
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
@@ -343,11 +440,15 @@ struct StatCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard(cornerRadius: 18)
+        .glassCard(cornerRadius: 20, tint: tint)
+        .scaleEffect(hovering ? 1.012 : 1)
+        .shadow(color: tint.opacity(hovering ? 0.24 : 0), radius: 16, x: 0, y: 8)
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: hovering)
+        .onHover { hovering = $0 }
     }
 }
 
-/// Gradyan dolgulu, hafif parlayan veri çubuğu; değer değişiminde animasyonlu.
+/// Gradyan dolgulu, cam parıltılı veri çubuğu; değer değişiminde yay animasyonuyla güncellenir.
 struct GradientProgressBar: View {
     let value: Double
     var tint: Color = Palette.accent
@@ -359,24 +460,38 @@ struct GradientProgressBar: View {
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(Color.primary.opacity(0.10))
+                    .overlay(
+                        Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5)
+                    )
                 Capsule()
                     .fill(
                         LinearGradient(
-                            colors: [tint.opacity(0.68), tint],
+                            colors: [tint.opacity(0.64), tint, tint.opacity(0.92)],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
                     )
+                    .overlay(
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.55), Color.white.opacity(0.02)],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
+                            )
+                            .padding(.horizontal, 1)
+                    )
                     .frame(width: clamped > 0 ? max(height, geometry.size.width * clamped) : 0)
-                    .shadow(color: tint.opacity(0.55), radius: 5, x: 0, y: 1)
+                    .shadow(color: tint.opacity(0.60), radius: 6, x: 0, y: 1)
             }
         }
         .frame(height: height)
-        .animation(.easeOut(duration: 0.5), value: value)
+        .animation(.spring(response: 0.55, dampingFraction: 0.85), value: value)
     }
 }
 
-/// Premium sayfa başlığı: gradyan ikon karosu + mikro etiket + yuvarlatılmış kalın başlık + sağ aksiyonlar.
+/// Premium sayfa başlığı: 56 pt gradyan ikon + cam mikro etiket + ağır yuvarlatılmış başlık + sağ aksiyonlar.
 struct PageHeader<Trailing: View>: View {
     let eyebrow: String
     let title: String
@@ -402,19 +517,26 @@ struct PageHeader<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            IconTile(systemName: systemImage, colors: colors, size: 54)
+        HStack(alignment: .center, spacing: 15) {
+            IconTile(systemName: systemImage, colors: colors, size: 56)
             VStack(alignment: .leading, spacing: 3) {
-                Text(eyebrow.uppercased())
-                    .font(.system(size: 10, weight: .bold))
-                    .tracking(1.5)
-                    .foregroundStyle(Palette.accent)
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill((colors.last ?? Palette.accent))
+                        .frame(width: 5, height: 5)
+                        .shadow(color: (colors.last ?? Palette.accent).opacity(0.8), radius: 3)
+                    Text(eyebrow.uppercased())
+                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                        .tracking(1.5)
+                        .foregroundStyle(Palette.accent)
+                }
                 Text(title)
-                    .font(.system(size: 30, weight: .heavy, design: .rounded))
-                    .tracking(-0.3)
+                    .font(.system(size: 31, weight: .heavy, design: .rounded))
+                    .tracking(-0.4)
                     .lineLimit(1)
+                    .shadow(color: Color.black.opacity(0.18), radius: 4, x: 0, y: 2)
                 Text(subtitle)
-                    .font(.callout)
+                    .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -438,29 +560,80 @@ extension PageHeader where Trailing == EmptyView {
     }
 }
 
-/// Gradyan dolgulu, parlayan premium birincil buton.
+/// Grayson dolgulu, cam gloss'lu, yay animasyonlu premium birincil buton.
 struct GradientButtonStyle: ButtonStyle {
     var colors: [Color] = BrandPalette.cool
 
     func makeBody(configuration: Configuration) -> some View {
         let palette = colors.isEmpty ? BrandPalette.cool : colors
         configuration.label
-            .font(.system(size: 13, weight: .semibold))
+            .font(.system(size: 13, weight: .bold, design: .rounded))
             .foregroundStyle(.white)
+            .shadow(color: Color.black.opacity(0.20), radius: 1.5, x: 0, y: 1)
             .padding(.horizontal, 15)
             .padding(.vertical, 8.5)
             .background {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
                         .fill(
                             LinearGradient(colors: palette, startPoint: .topLeading, endPoint: .bottomTrailing)
                         )
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.36), Color.white.opacity(0.02), Color.clear],
+                                startPoint: .top,
+                                endPoint: UnitPoint(x: 0.5, y: 0.55)
+                            )
+                        )
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [.clear, Color.black.opacity(0.14)],
+                                startPoint: .center,
+                                endPoint: .bottom
+                            )
+                        )
+                }
+            }
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.65), Color.white.opacity(0.10)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.9
+                    )
+            )
+            .shadow(color: (palette.last ?? .blue).opacity(configuration.isPressed ? 0.30 : 0.55), radius: configuration.isPressed ? 6 : 13, x: 0, y: configuration.isPressed ? 2 : 6)
+            .scaleEffect(configuration.isPressed ? 0.955 : 1)
+            .brightness(configuration.isPressed ? -0.04 : 0)
+            .animation(.spring(response: 0.28, dampingFraction: 0.68), value: configuration.isPressed)
+    }
+}
+
+/// İkincil aksiyonlar için cam buton (materyal + speküler kenarlık).
+struct GlassButtonStyle: ButtonStyle {
+    var tint: Color? = nil
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+            .foregroundStyle(tint ?? Color.primary)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 7.5)
+            .background {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.ultraThinMaterial)
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.26), Color.clear],
+                                colors: [Color.white.opacity(0.20), Color.white.opacity(0.04)],
                                 startPoint: .top,
-                                endPoint: .center
+                                endPoint: .bottom
                             )
                         )
                 }
@@ -469,22 +642,26 @@ struct GradientButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(
                         LinearGradient(
-                            colors: [Color.white.opacity(0.50), Color.white.opacity(0.06)],
+                            colors: [Color.white.opacity(0.48), Color.white.opacity(0.08)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
                         lineWidth: 0.8
                     )
             )
-            .shadow(color: (palette.last ?? .blue).opacity(0.50), radius: 12, x: 0, y: 5)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .shadow(color: Color.black.opacity(0.18), radius: 7, x: 0, y: 3)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .opacity(configuration.isPressed ? 0.86 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(.spring(response: 0.26, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
 
 extension ButtonStyle where Self == GradientButtonStyle {
     static var gradient: GradientButtonStyle { GradientButtonStyle() }
+}
+
+extension ButtonStyle where Self == GlassButtonStyle {
+    static var glass: GlassButtonStyle { GlassButtonStyle() }
 }
 
 // MARK: - Paylaşılan biçimlendiriciler

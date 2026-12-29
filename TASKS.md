@@ -1,4 +1,15 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.4.2)
+# MacSuite — Görev Durumu (30.12.2026, v0.5.0)
+
+## ✅ Tamamlananlar (v0.5.0 — Liquid Glass + Tüm Faz 2 Görevleri)
+- [x] **Liquid Glass tasarım sistemi:** iOS renk dengesi, 6 katmanlı aurora zemini (reduce-motion uyumlu), renkli cam kartlar (speküler + gradyan kenarlık + çift gölge), gloss’lu ikonlar, yaylı butonlar, `GlassButtonStyle`, hover’da yükselen kartlar; `matchedGeometryEffect` ile kayan kenar çubuğu seçimi; sayfa geçiş animasyonları; Liquid Glass menü çubuğu paneli
+- [x] **Ayarlar:** tema (Sistem/Açık/Koyu), görünüm modu (Basit/Gelişmiş), dil (TR/EN beta), izleme aralığı (1/2/5 sn), yalnızca menü çubuğunda çalışma (Dock gizleme), yinelenen/kaldırma için Karantina tercihleri, hakkında; `AppSettings` + `UserDefaults`
+- [x] **Depolama:** `StorageAnalyzer` ilerleme + iptal, AppModel `storageProgress`/`cancelStorageScan`, aşama + ilerleme çubuğu + İptal kartı; `TreemapLayout.squarify` + `StorageTreemapCard` (Canvas gradyan karolar, hover, lejant)
+- [x] **Duplicate Finder:** dHash benzer fotoğraf grupları (`PerceptualHash`, `DuplicateGroupKind.similar`, `similarGroups`, eşik/64 KB ayarları), çoklu klasör kökleri (çipler + çoklu `NSOpenPanel`), 4 özet kartı, SHA-256 ve dHash bölümleri, seçim/öneri tüm gruplarda
+- [x] **Karantina entegrasyonu:** `DuplicateTrasher.moveToQuarantine`, `AppUninstaller.uninstallToQuarantine`; Ayarlar tercihiyle Çöp Kutusu yerine Karantina; onay/özet metinleri + “Karantinayı Aç”; audit log
+- [x] **Başlangıç:** `StartupLoadAnalyzer` yük puanı/seviye/gerekçeler + `StartupLoadCard` halka göstergesi (gerçek açılış süresi ölçülemez notu); BTM satırlarında Sistem Ayarları yönlendirmesi; `sfltool dumpbtm` (8 sn), `codesign` (5 sn), `launchctl` (4–6 sn) zaman aşımları — yavaş/yanıtsız komut sayfayı kilitlemez
+- [x] **Sistem geçmişi arşivi:** `SystemSnapshotRecord` + `SystemHistoryStore` (`system-history.jsonl`), 2 dakikalık kayıt + 7 gün yükleme; Geçmiş sayfasında Temizlik / Sistem Geçmişi sekmeleri, Charts grafikleri, donanım bağlamı, anlık görüntü listesi; QA `MACSUITE_HISTORY_TAB=system`
+- [x] **Testler:** `V05CoreTests` (10 test) → **51/51 test**; ekran görüntüleri: Genel Bakış, Ayarlar, Geçmiş (Sistem), Depolama (ilerleme + Treemap), Yinelenenler, Başlangıç, Karantina
+- [x] Sürüm 0.5.0 (build 12); dokümanlar güncellendi; git commit
 
 ## ✅ Tamamlananlar (v0.4.2 — Karantina / Geri Yüklenebilir Silme Arşivi)
 - [x] `QuarantineStore` (`Quarantine.swift`): `~/Library/Application Support/MacSuite/Quarantine/<uuid>/<öğe>` + `.meta.json`; `loadEntries`, `quarantine`, `restore`, `purge`, `purgeAll`; yalnızca normal dosya/klasör, symlink reddi, hata halinde geri koyma
@@ -108,10 +119,10 @@
 - [ ] **Yalnızca Intel iMac'te test edildi:** Apple Silicon ve harici disk senaryoları test edilmedi.
 
 ## 🎯 Sıradaki Öncelikli Görevler
-1. Depolama için ilerleme + iptal + Treemap
-2. Duplicate Finder görsel benzerlik (perceptual hash) + çoklu klasör
-3. Karantina entegrasyonu: Duplicate Finder ve Uygulama Kaldırıcı öğelerini Çöp Kutusu yerine (isteğe bağlı) karantinaya alma
-4. Ayarlar sayfası (TR/EN, basit/gelişmiş görünüm, örnekleme aralığı)
-5. BTM Giriş/Arka Plan öğeleri için Sistem Ayarları yönlendirmesi ve Startup performans analizi
-6. Yalnızca menü çubuğunda çalışma modu (LSUIElement / Dock ikonu gizleme)
-7. Geçmiş arşivi (önceki sistem durumu anlık görüntüleri, donanım/performans geçmişi)
+1. İngilizce çeviriyi tamamla (içerik metinleri, ipuçları, onaylar) — şu an beta: gezinme, Ayarlar, menü çubuğu, sayfa başlıkları
+2. MaintenanceEngine: DNS cache temizliği (uygun komut), Spotlight durumu, APFS snapshot listesi, disk doğrulama (onaylı)
+3. Security Auditor genişletme: güncelleme durumu, imzasız uygulamalar, TCC izin özeti (kamera/mikrofon/Accessibility/Full Disk Access)
+4. İşlemler: uygulama bazında gruplama, alt süreç ağacı, yeniden başlatma
+5. Duplicate Finder: perceptual hash ince ayarı (kullanıcı eşiği), benzer fotoğraflar için küçük resim önizlemesi
+6. Raporlara karantina + sistem geçmişi bölümleri ekleme
+7. UI otomasyon testleri (XCUITest benzeri veya durum tabanlı snapshot testleri)

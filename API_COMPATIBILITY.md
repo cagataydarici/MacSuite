@@ -32,7 +32,7 @@ Apple Silicon ve diğer macOS sürümleri bu sürümde test edilmemiştir.
 | Hard link tespiti | `lstat` (`st_dev`, `st_ino`) | ✅ | Aynı inode'un ek bağlantıları ayrı kopya sayılmaz |
 | Yinelenen dosya taşıma | `FileManager.trashItem` + `lstat` `S_IFREG`/symlink kontrolü | ✅ | Yalnızca normal dosyalar; onaylı |
 | APFS klon tespiti (paylaşılan bloklar) | — | 🟡 | Public API'de dosya bazlı paylaşılan blok bilgisi yok; kazanılabilir alan üst sınır olarak sunulur |
-| Benzer fotoğraf (perceptual hash) | — | ⬜ | Planlanan (Faz 2) |
+| Benzer fotoğraf (perceptual hash) | ImageIO + CoreGraphics dHash | ✅ | 64 bit dHash; ≤ 10 bit fark; yanlış pozitif olabilir, kullanıcı onayı zorunlu |
 | Disk model/SMART/SSD | `diskutil info -plist /` | ✅ | Bazı SATA SSD'lerde `DeviceModel` boş dönebilir |
 | Pil bilgisi | IOKit `AppleSmartBattery` | ✅ (dizüstü) | Masaüstünde servis yok → "Pil algılanmadı" |
 | Sıcaklık / fan devri | AppleSMC (özel anahtarlar) | ❌ | Bu sürümde uygulanmadı; sensörler "Desteklenmiyor" listelenir |
@@ -49,7 +49,13 @@ Apple Silicon ve diğer macOS sürümleri bu sürümde test edilmemiştir.
 | GPU / grafik | Metal, SwiftUI, Charts | ✅ | macOS 13+ |
 | Menü çubuğu göstergeleri | SwiftUI `MenuBarExtra` (`.window` stili; NSStatusItem tabanlı) + `openWindow(id:)` | ✅ | Dinamik etiket; 1/2/5 sn hafif örnekleme; seçimler `UserDefaults`'ta |
 | Rapor dışa aktarma | `JSONEncoder` (ISO8601), `NSSavePanel`, `Data.write(options: .atomic)` | ✅ | JSON/CSV/HTML; HTML kaçışı + CSV formül enjeksiyonu önlemi |
-| Tasarım sistemi | SwiftUI `RadialGradient`/`AngularGradient` (aurora zemini, sağlık orbu), `ultraThinMaterial` cam paneller, `NSColor(name:dynamicProvider:)` token'lar, `Charts`, `TimelineView` (canlı nokta) | ✅ | Aurora animasyonu yalnızca opaklık; `accessibilityReduceMotion` açıkken tüm animasyonlar statik |
+| Tasarım sistemi | SwiftUI `RadialGradient`/`AngularGradient` (aurora zemini, sağlık orbu, halkalar), `ultraThinMaterial` cam paneller, `NSColor(name:dynamicProvider:)` token'lar, `matchedGeometryEffect`, `Canvas` (Treemap), `Charts` | ✅ | Liquid Glass; animasyonlar `accessibilityReduceMotion` açıkken statik |
+| Benzer fotoğraf hash'i (dHash) | CoreGraphics `CGContext` + ImageIO `CGImageSourceCreateThumbnailAtIndex` (9×8 gri, 64 bit) | ✅ | Görsel uzantıları (jpg/jpeg/png/heic/heif/tiff/bmp/gif/webp), ≥ 64 KB; Hamming ≤ 10 bit |
+| Treemap yerleşimi | Saf Swift/`CoreGraphics` (`TreemapLayout.squarify`) | ✅ | UI’dan bağımsız; oranlı, boşluksuz |
+| Yalnızca menü çubuğunda çalışma | `NSApplication.setActivationPolicy(.accessory/.regular)` | ✅ | Dock simgesini gizler; yetki yükseltmez, daemon yok |
+| Ayar kalıcılığı | `UserDefaults` (`settings.*`) | ✅ | Tema, dil, görünüm modu, aralık, menü çubuğu modu, karantina tercihleri |
+| Sistem geçmişi arşivi | `JSONEncoder`/`JSONDecoder` + `FileHandle` (`~/Library/Application Support/MacSuite/system-history.jsonl`) | ✅ | İlk örnek + 2 dk aralık, 7 gün, en fazla 600 kayıt bellekte |
+| Sistem Ayarları yönlendirmesi | `NSWorkspace.open` + `x-apple.systempreferences:com.apple.LoginItems-Settings.extension` | ✅ | BTM (Giriş/Arka Plan) satırlarından; yalnızca açar, ayar değiştirmez |
 | GPU menü çubuğu göstergesi | — | 🟡 | Kullanım API'si olmadığından "GPU —" gösterilir |
 | Yalnızca menü çubuğunda çalışma (Dock ikonu gizleme) | `LSUIElement` / `NSApp.setActivationPolicy(.accessory)` | ⬜ | Planlanan; şu an Dock ikonu kalır |
 

@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.4.2)
+# MacSuite — Özellik Matrisi (v0.5.0)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -38,7 +38,8 @@ Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlan
 | Klasör türü dağılımı / boyut sıralı liste | ✅ | Kategoriler + büyük dosyalar |
 | Eski dosya, erişim/değiştirme filtresi, gizli dosyalar | ⬜ | |
 | Yinelenen dosyalar (SHA-256, perceptual hash) | ⬜ | Faz 2 |
-| Treemap / Sunburst / klasör ağacı | ⬜ | Faz 2 (Charts/Canvas) |
+| Treemap / Sunburst / klasör ağacı | ✅ | `TreemapLayout.squarify` (saf geometri) + `StorageTreemapCard` Canvas gradyan karolar, etiketler, hover vurgusu ve lejant; Sunburst/klasör ağacı ⬜ |
+| Tarama ilerlemesi + iptal | ✅ | 4’lü kategori grupları + büyük dosya aşaması; aşama metni, ilerleme çubuğu ve İptal; iptalde mevcut sonuç korunur |
 | APFS volume bilgileri, harici diskler | 🟡 | Tek volume özeti; çoklu disk/APFS detayı yok |
 | node_modules / proje taraması | ⬜ | |
 
@@ -65,14 +66,15 @@ Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlan
 | Kullanıcı seçimiyle Çöp Kutusu'na taşıma | ✅ | Varsayılan hiçbir şey seçili değil; "Önerilenleri Seç" en eskiyi korur; onay + audit log; tüm kopyalar seçilirse uyarı |
 | İptal + ilerleme | ✅ | Aşama + dosya sayısı; İptal |
 | APFS klon farkındalığı | 🟡 | Hard link ek alan sayılmaz; APFS klonlarında kazanım "üst sınır" olarak sunulur (public API'de paylaşılan blok bilgisi yok) |
-| Görsel benzerlik / perceptual hash | ⬜ | Planlanan (benzer fotoğrafları gruplama) |
-| Çoklu klasör / karantina | ⬜ | Şu an tek klasör + Çöp Kutusu |
+| Görsel benzerlik / perceptual hash | ✅ | 64 bit dHash (CoreGraphics/ImageIO, 9×8 gri küçük resim); kesin kopyalara girmeyen görseller ≤ 10 bit farkla gruplanır; eşik ve 64 KB alt sınır ayarlanabilir; yanlış pozitif uyarısı gösterilir |
+| Çoklu klasör | ✅ | `duplicateRoots` listesi: çoklu seçimli `NSOpenPanel`, çipler, hızlı klasör aç/kapat; tüm kökler tek taramada |
+| Karantinaya taşıma (isteğe bağlı) | ✅ | Ayarlar › “Yinelenenleri Karantina’ya taşı” açıksa `DuplicateTrasher.moveToQuarantine`; varsayılan Çöp Kutusu; audit log `duplicates.quarantine` |
 ## 8. App Uninstaller — ✅/🟡
 | Özellik | Durum | Not |
 |---|---|---|
 | Kurulu uygulamalar, boyut, bundle ID, sürüm | ✅ | `/Applications`, `~/Applications`, `/System/Applications` |
 | Artık dosyalar (App Support, Prefs, Caches, Logs, Saved State, Containers, Group Containers, Launch Agents, Scripts, HTTPStorages, WebKit) | ✅ | Bundle ID + isim eşleşmesi |
-| Kaldırma ön izlemesi (onay metni), Çöp Kutusu'na taşıma, audit log | ✅ | |
+| Kaldırma ön izlemesi (onay metni), Çöp Kutusu'na taşıma, audit log | ✅ | Ayarlar › “Kaldırılan uygulamaları Karantina’ya taşı” açıksa `uninstallToQuarantine` (geri yüklenebilir) |
 | Sistem/Apple uygulama koruması | ✅ | "Sistem uygulamalarını göster" varsayılan kapalı |
 | Toplu kaldırma, kaldırma geçmişi ekranı, Launch Daemons/Login Items | ⬜ | |
 | Son kullanım tarihi | ⬜ | Güvenilir API yok |
@@ -83,12 +85,12 @@ Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlan
 | Kullanıcı LaunchAgents listesi (etkin + devre dışı) | ✅ | `~/Library/LaunchAgents` + `DisabledLaunchAgents` |
 | `/Library/LaunchAgents`, `/Library/LaunchDaemons` | ✅ | Salt okunur (yönetici izni gerekir) |
 | Apple sistem ajan/daemon'ları | ✅ | Opsiyonel "Apple sistem öğelerini göster" |
-| Giriş / Arka Plan Öğeleri (BTM) | ✅ | `sfltool dumpbtm`, salt okunur; Sistem Ayarları'ndan yönetilir |
+| Giriş / Arka Plan Öğeleri (BTM) | ✅ | `sfltool dumpbtm`, salt okunur; satırdaki **Sistem Ayarları** düğmesi Giriş/Arka Plan bölümünü açar |
 | İsim, yol, program, yayıncı, imza, RunAtLoad/KeepAlive, yüklenme durumu | ✅ | `codesign` + `launchctl list` |
 | Güvenlik değerlendirmesi (imzasız / program eksik / yayıncı bilinmiyor) | ✅ | Satır rozetleri + özet uyarı sayısı |
 | Kullanıcı ajanlarını açma/kapama (geri alınabilir) | ✅ | Onaylı; `launchctl bootout/bootstrap` + plist taşıma; audit log |
 | Login Items (klasik) yönetimi | 🟡 | BTM üzerinden görüntülenir; değiştirme Sistem Ayarları'nda |
-| Başlangıç performansı analizi, son çalıştırılma zamanı | ⬜ | |
+| Başlangıç performansı analizi, son çalıştırılma zamanı | 🟡 | `StartupLoadAnalyzer`: etkin ajan/BTM sayısı, RunAtLoad/KeepAlive, imza uyarılarından 0–100 yük puanı + gerekçeler; gerçek açılış süresi public API ile ölçülemez (dürüstçe belirtilir); son çalıştırılma zamanı yok |
 
 ## 10. Memory Optimizer — 🟡
 Bellek kullanımı, baskı, sıkıştırma, swap, süreç bazlı kullanım ✅ (Dashboard + İşlemler). Sahte RAM temizliği yok. Sızıntı şüphesi / bellek geçmişi ⬜.
@@ -113,7 +115,7 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | Tıklanınca küçük canlı panel | ✅ | CPU/bellek/disk/ağ/GPU, sağlık skoru, ayarlar, "MacSuite'ı Aç", "Çıkış" |
 | Yenileme aralığı | ✅ | 1 / 2 / 5 sn; hafif örnekleme (süreç listesi taranmaz) |
 | Ana pencere kapalıyken çalışmaya devam | ✅ | Menü çubuğu öğesi uygulamayı ayakta tutar; Dock ikonu kalır |
-| Yalnızca menü çubuğunda çalışma (LSUIElement / Dock ikonu gizleme) | ⬜ | Planlanan |
+| Yalnızca menü çubuğunda çalışma (Dock ikonu gizleme) | ✅ | Ayarlar › “Yalnızca menü çubuğunda çalış”: `NSApp.setActivationPolicy(.accessory/.regular)`; menü çubuğu öğesi uygulamayı ayakta tutar, ana pencere menüden açılır |
 
 ## 17. Raporlama & Geçmiş — ✅/🟡
 | Özellik | Durum | Not |
@@ -124,20 +126,20 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | CSV dışa aktarma | ✅ | `Bölüm,Öğe,Değer,Ayrıntı` uzun formatı; RFC 4180 kaçışı |
 | HTML sistem raporu | ✅ | Tek dosya, gömülü CSS, açık/koyu tema, yazdırma dostu, kaçışlı içerik |
 | Raporlar sayfası (bölüm önizlemesi + dışa aktarma) | ✅ | Hazır/Atlanır rozetleri; NSSavePanel; sonuç bildirimi |
-| Önceki sistem durumu anlık görüntüleri / donanım & performans geçmişi | 🟡 | Anlık metrikler 24 sa/7 güne kadar saklanır; tam "geçmiş sistem durumu" arşivi yok |
+| Önceki sistem durumu anlık görüntüleri / donanım & performans geçmişi | ✅ | `SystemHistoryStore` (`system-history.jsonl`): ilk örnek + 2 dakikalık aralıklarla sağlık/CPU/bellek/disk/swap/işlem/donanım özeti; 7 gün saklanır; Geçmiş sayfasında Charts (CPU + bellek), donanım bağlam çipleri ve anlık görüntü listesi |
 | Otomasyon geçmişi | ⬜ | AutomationEngine henüz yok |
 
 ## 18. UI/UX — ✅/🟡
 | Özellik | Durum | Not |
 |---|---|---|
-| CleanMyMac seviyesi “Cosmic Glass” tasarım | ✅ | Derin kozmik gradyan + aurora ışıltıları (yavaş opaklık animasyonu, reduce-motion uyumlu), cam paneller (gloss + gradyan kenarlık + gölge), parlayan gradyan ikon karoları, gradyan butonlar, animasyonlu `HealthOrb`, gradyan grafikler |
-| Sidebar & sayfa başlıkları | ✅ | Gradyan ⌘ logosu, bölüm başına gradyan ikon, cam seçili satır; 16 bölüm 740 pt yüksekliğe sığar (24 pt ikon, 30 pt satır); `PageHeader` 54 pt gradyan ikon + ağır yuvarlatılmış başlık |
-| Koyu / açık tema | ✅ | Dinamik renk token'ları (`NSColor` dynamic provider) |
-| Native SwiftUI, Charts, akıcı geçişler | ✅ | |
+| “Liquid Glass” tasarım (iOS 26 esintili) | ✅ | iOS renk dengesi, 6 katmanlı aurora zemini (reduce-motion uyumlu), renkli cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu ikon karoları, cam kapsül rozetler, yaylı gradyan/cam butonlar, hover’da yükselen kartlar, gradyan grafikler |
+| Sidebar & sayfa başlıkları | ✅ | Cam zemin + aurora, `matchedGeometryEffect` ile kayan seçim pill’i (bölüm rengine tonlu), gradyan ⌘ logosu, alt bilgide Ayarlar dişlisi; 16 bölüm 740 pt’ye sığar; `PageHeader` 56 pt ikon + ışıklı etiket + ağır yuvarlatılmış başlık; sayfa geçiş animasyonu |
+| Koyu / açık tema | ✅ | Dinamik token’lar + Ayarlar’dan Sistem/Açık/Koyu tema seçimi (`.preferredColorScheme`) |
+| Native SwiftUI, Charts, akıcı geçişler | ✅ | Yay animasyonları, geçişler, `matchedGeometryEffect`, Canvas Treemap |
 | Türkçe | ✅ | |
-| İngilizce dil desteği | ⬜ | |
-| Basit / gelişmiş görünüm seçeneği | ⬜ | |
-| Tema seçici (koyu/açık/sistem) | ⬜ | Şu an sistem görünümünü izler |
+| İngilizce dil desteği | 🟡 | Beta: gezinme, Ayarlar, menü çubuğu, sayfa başlıkları ve bazı aksiyonlar; içerik metinleri ağırlıklı Türkçe |
+| Basit / gelişmiş görünüm seçeneği | ✅ | Ayarlar › Görünüm Modu; Basit mod İşlemler, Başlangıç, Depolama, Donanım, Güvenlik’i kenar çubuğundan gizler |
+| Tema seçici (koyu/açık/sistem) | ✅ | Ayarlar › Tema |
 
 ## 20. Test — ✅/🟡
-41 birim testi ✅ (tarama, boyut, güvenlik, geliştirici temizliği whitelist/temizleme, karantina taşıma/meta/geri yükleme/çakışma/purge/symlink reddi/CLI Cleaner entegrasyonu/Çöp Kutusu ayrımı, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.
+51 birim testi ✅ (tarama, boyut, güvenlik, geliştirici temizliği whitelist/temizleme, karantina taşıma/meta/geri yükleme/çakışma/purge/symlink reddi/CLI Cleaner entegrasyonu/Çöp Kutusu ayrımı + DuplicateTrasher/AppUninstaller karantina, Treemap oran/kenar, depolama ilerleme/iptal, dHash benzer fotoğraf, çoklu kök, başlangıç yük skoru, sistem geçmişi round-trip/filtre/limit, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.

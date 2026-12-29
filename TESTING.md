@@ -2,7 +2,7 @@
 
 ## 1. Otomatik Testler
 
-Komut: `swift test` · Son çalıştırma: 30.12.2026 · **41 test, 0 hata** (~5 sn, x86_64 macOS 15.7.5)
+Komut: `swift test` · Son çalıştırma: 30.12.2026 · **51 test, 0 hata** (~5 sn, x86_64 macOS 15.7.5)
 
 ### Temizlik motoru (`TemizCoreTests` → `MacSuiteCoreTests`, 8 test)
 | Test | Doğruladığı |
@@ -77,7 +77,21 @@ Komut: `swift test` · Son çalıştırma: 30.12.2026 · **41 test, 0 hata** (~5
 | `testCleanerWithQuarantineOptionMovesAndRecordsHistory` | `CleanOptions(useQuarantine: true)` ile `Cleaner` öğeyi karantinaya taşır (`status == .quarantined`, `source == "cleaner"`), geçmişe `.quarantined` kaydı yazar; `QuarantineStore.restore` öğeyi geri getirir |
 | `testTrashCategoryIgnoresQuarantineOption` | Çöp Kutusu öğesi `useQuarantine: true` olsa bile izinsiz atlanır, `allowPermanentTrash: true` ile kalıcı silinir ve karantinaya alınmaz |
 
-Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşıyıcıları kullanılır), gerçek `launchctl` çağrısı yapmaz (enjekte runner), gerçek karantina klasörüne yazmaz (geçici `home` ile `QuarantineStore(home:)`) ve geçici dizinlerde çalışır.
+### v0.5.0 modülleri (`V05CoreTests`, 10 test)
+| Test | Doğruladığı |
+|---|---|
+| `testTreemapLayoutIsProportionalAndContained` | 4 öğeli squarified treemap: sınırlar içinde kalma, boşluksuz toplam alan, her karonun alan oranı = değer oranı, ilk karo en büyük öğe sol üstte |
+| `testTreemapLayoutHandlesDegenerateInput` | Boş liste, sıfır dikdörtgen ve negatif değer → boş sonuç |
+| `testStorageScanReportsProgressAndCompletes` | Geçici home’da `Library/Caches` 8192 bayt ölçülür; ilerleme “Hazırlanıyor” ile başlar, “Büyük dosyalar taranıyor” içerir, “Tamamlandı” ile `completed == total` biter |
+| `testStorageScanHonorsCancellation` | `isCancelled = true` → tarama `nil` döner |
+| `testPerceptualHashGroupsSimilarPhotosAndSkipsDistinct` | Yatay gradyan + hafif gürültülü kopyası dHash’te ≤ 10 bit; dama desenli görsel > 10 bit; tarama `similarGroups` 1 grup (2 dosya, `kind == .similar`), ayrık görsel dışarıda; SHA-256 grubu boş |
+| `testDuplicateScanAcrossMultipleRoots` | İki kökte aynı içerikli dosyalar tek grupta; `roots.count == 2`; kazanılabilir alan tahsis edilen blokla uyumlu |
+| `testDuplicateTrasherMovesToQuarantineAndRejectsHardLinks` | Hard link kopyası reddedilir; normal dosya `QuarantineStore`’a taşınır (`category == "Yinelenen Dosya"`, `source == "duplicates"`); bayt ve kayıt doğru |
+| `testUninstallerQuarantineMovesAppAndLeftovers` | `.app` + artık dosya karantinaya taşınır (`category == "Uygulama"`), `restore` uygulamayı geri getirir; `isSystem` uygulama `protectedSystemApp` ile reddedilir |
+| `testStartupLoadAnalyzerScoresCleanAndHeavyConfigurations` | Temiz yapılandırma 100/Düşük/etkensiz; 14 etkin ajan + 5 BTM + RunAtLoad/KeepAlive + imza uyarıları → tam 35/Yüksek, ceza toplamı 65, devre dışı ajanlar hesaba katılmaz |
+| `testSystemHistoryStoreRoundTripFilterAndLimit` | 3 anlık görüntü JSONL round-trip, sıralama, `since` filtresi, `limit`, `latest`, bellek/disk oranları |
+
+Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşıyıcıları kullanılır), gerçek `launchctl` çağrısı yapmaz (enjekte runner), gerçek karantina klasörüne yazmaz (geçici `home` ile `QuarantineStore(home:)`) ve geçici dizinlerde çalışır. `V05CoreTests` görselleri geçici dizinde CoreGraphics/ImageIO ile üretir.
 
 ## 2. Manuel QA (gerçek çalışan uygulama, ekran görüntüleriyle doğrulandı)
 
@@ -87,6 +101,10 @@ Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşı
 | İşlemler | 731 gerçek süreç; CPU'ya göre sıralama (node %95,8, MacSuiteApp %59 korumalı), arama/sıralama kontrolleri, Sonlandır/Zorla düğmeleri, korumalı süreçlerde kalkan simgesi |
 | Geliştirici | `MACSUITE_SECTION=developer` ile gerçek tarama: **7.6 GB / 20 öğe** (npm `content-v2` 3.0 GB, Gradle `9.3.1` 2.5 GB, pub `hosted` 1.2 GB, Gradle `modules-2` 892 MB, `index-v5` 29 MB…); CLI `.build/debug/temizmac scan --category developer` aynı sonucu doğruladı; ekran görüntüsü alındı (kenar çubuğunda “Geliştirici 7.6 GB” rozeti, 15 satır 740 pt'ye sığdı) |
 | Karantina (v0.4.2) | Boş durum ekranı (arşiv simgesi + açıklama) doğrulandı. CLI `clean --category cache --match MacSuiteQA --quarantine --yes` ile 2 sahte önbellek öğesi (MacSuiteQA-Demo 2.9 MB, MacSuiteQA-Demo2 1.7 MB) gerçek karantinaya taşındı; dolu sayfa ekran görüntüsü: 3 özet kartı (4.6 MB / 2 öğe / en eski kayıt), arşiv listesi (kategori rozeti, özgün yol, tarih · Temizlik, boyut), “Geri Yükle” ve çöp simgesi, “Tümünü Kalıcı Sil”; kenar çubuğunda “Karantina 4.6 MB” rozeti ve 16 bölümün tamamı 740 pt'ye sığdı. QA öğeleri ve geçmiş kayıtları sonrasında temizlendi |
+| Arayüz (v0.5.0 — Liquid Glass) | Ekran görüntüleriyle doğrulandı: **Genel Bakış** (renkli cam hero, HealthOrb, cam grafik kartı, parlak ikonlar, ışıklı “CANLI” rozeti), **Ayarlar** (Görünüm / İzleme & Menü Çubuğu / Güvenlik kartları, segment kontrolleri, dişli ile açılan sayfa), **Geçmiş** (Temizlik + Sistem Geçmişi sekmeleri), **Depolama** (ilerleme + İptal kartı; tamamlanınca Disk Alanı + Alan Haritası Treemap: 17 kategori, 35 GB kategorik alan, hover/lejant), **Yinelenenler** (çoklu klasör kartı, hızlı klasör çipleri, 100 KB/1 MB/10 MB), **Karantina**; cam kenar çubuğunda `matchedGeometryEffect` pill, 16 bölüm + alt bilgi dişlisi 740 pt’ye sığdı |
+| Sistem Geçmişi (v0.5.0) | `MACSUITE_SECTION=history MACSUITE_HISTORY_TAB=system` + 14 QA anlık görüntüsüyle: 3 özet kartı (14 anlık görüntü · 1 sa 57 dk aralık, son sağlık 68/100, son CPU %55 en yoğun WindowServer), CPU + bellek Charts grafikleri, donanım bağlam çipleri (iMac20,2 · macOS 15.7.5 · SMART Verified · Pil yok), anlık görüntü listesi; QA kayıtları sonrasında temizlendi |
+| Depolama ilerleme/iptal (v0.5.0) | `MACSUITE_SECTION=storage`: tarama sırasında “Kategoriler ölçülüyor · Tarayıcı Verileri 12/18” + ilerleme çubuğu + İptal düğmesi; tamamlandığında Disk Alanı (%97 dolu, 7.4 GB boş), 17 kategorili Treemap ve kategori listesi |
+| Başlangıç (v0.5.0) | `sfltool dumpbtm` bu oturumda >2 dk yanıt vermediği için 8 sn zaman aşımı eklendi; sonrasında sayfa ~15 sn’de yüklendi: 14/14 kullanıcı ajanı, 14 yönetilebilir, 10 uyarı; **Başlangıç Yükü 23/100 “Yüksek”** halkası ve gerekçeler (−25 etkin ajan, −15 imzasız, −12 eksik program, +3 etken); filtre sekmeleri, arama, switch’ler. BTM bölümü zaman aşımında boş kalır (dürüstçe gizlenir) |
 | Arayüz (v0.4.0–v0.4.2) | Genel Bakış (animasyonlu sağlık orbu, 2×2 hızlı çipler, gradyan grafikler, gradyan metrik kartlar), Temizlik (başlık gradyanı, “Karantinaya Taşı” butonu, güncellenmiş alt bilgi), Karantina, İşlemler, Donanım, Raporlar, Depolama, Başlangıç sayfaları ekran görüntüleriyle doğrulandı: kozmik gradyan zemin + aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, gradyan butonlar, bölüm başına gradyan ikonlu cam sidebar; paketlenmiş `dist/MacSuite.app` v0.4.2 (build 11) |
 | Raporlar | Raporlar sayfası: 10 bölüm önizlemesi (Sistem, Anlık Metrikler, Sistem Sağlığı, Donanım, Güvenlik, Depolama, Başlangıç, En Yoğun İşlemler, Temizlik Geçmişi, Denetim Kaydı) ve Hazır/Atlanır rozetleri doğrulandı. `MACSUITE_EXPORT_REPORT=qa-report.html` ile uçtan uca dışa aktarma: 5.733 baytlık geçerli HTML (`<!DOCTYPE html>`, başlık, gömülü CSS) üretildi; `audit.jsonl`'da `report.export` kaydı `success: true`, `bytes: 5733` |
 | Yinelenenler | QA klasörüyle (`MACSUITE_SECTION=duplicates MACSUITE_DUPLICATES_ROOT=…`): 9 dosya tarandı, 2 grup; `rapor-hardlink.bin` grubu 4 dosya (2 normal kopya + 1 hard link, 2 fazla kopya, 4.0 MB), `foto.jpg` 2 dosya (1 fazla kopya, 1.2 MB); toplam 3 fazla kopya · 5.2 MB üst sınır; hard link rozeti, "Önerilen: sakla", seçim çubuğu ve özet kartları doğrulandı |
@@ -102,7 +120,8 @@ Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşı
 - UI tıklama akışları (onay alert'leri, sheet'ler, kaldırma sonrası liste güncelleme) için XCUITest yok; çekirdek mantıklar birim testleriyle kapsanmıştır.
 - Apple Silicon, harici disk, APFS snapshot, TCC reddi senaryoları test edilmedi.
 - Yüksek sistem yükünde (load avg > 50) Depolama/Uygulamalar taraması 10–25 sn sürebilir; performans testi otomatik değildir.
-- Arayüz testleri yalnızca Türkçe ve koyu temada yapıldı; açık tema görsel doğrulaması yapılmadı.
+- Arayüz testleri yalnızca Türkçe ve koyu temada yapıldı; açık tema ve İngilizce (beta) görsel doğrulaması yapılmadı.
+- Dış komut zaman aşımları birim testleriyle ayrıca kapsanmadı; gerçek `sfltool dumpbtm` gecikmesiyle manuel QA’da doğrulandı (8 sn sonra sayfa yüklendi).
 
 ## 4. Testleri Çalıştırma
 ```bash

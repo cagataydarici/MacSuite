@@ -9,8 +9,8 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 PageHeader(
-                    title: "Genel Bakış",
-                    subtitle: "Canlı sistem durumu · her saniye güncellenir",
+                    title: L("Genel Bakış", "Overview"),
+                    subtitle: L("Canlı sistem durumu · ayarlanan aralıkla güncellenir", "Live system health · refreshes at the selected interval"),
                     systemImage: "gauge",
                     colors: BrandPalette.brand
                 ) {
@@ -48,12 +48,12 @@ struct OverviewView: View {
                 }
             }
             .frame(width: 14, height: 14)
-            Text("CANLI")
-                .font(.system(size: 9.5, weight: .bold))
+            Text(L("CANLI", "LIVE"))
+                .font(.system(size: 9.5, weight: .heavy, design: .rounded))
                 .tracking(1.3)
                 .foregroundStyle(Palette.accent)
-            Text("1 sn")
-                .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
+            Text("\(AppSettings.shared.sampleInterval) \(L("sn", "s"))")
+                .font(.system(size: 9.5, weight: .semibold, design: .rounded).monospacedDigit())
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 11)

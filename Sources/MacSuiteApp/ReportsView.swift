@@ -28,8 +28,8 @@ struct ReportsView: View {
 
     private var header: some View {
         PageHeader(
-            title: "Raporlar",
-            subtitle: "Sistem durumu, donanım, güvenlik, depolama, başlangıç, temizlik ve denetim kayıtlarını tek dosyada dışa aktar.",
+            title: L("Raporlar", "Reports"),
+            subtitle: L("Sistem durumu, donanım, güvenlik, depolama, başlangıç, temizlik ve denetim kayıtlarını tek dosyada dışa aktar.", "Export system health, hardware, security, storage, startup, cleanup and audit records in one file."),
             systemImage: "square.and.arrow.up",
             colors: BrandPalette.violetBlue
         )

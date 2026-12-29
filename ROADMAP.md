@@ -21,18 +21,24 @@
 - [x] **StartupManager (v0.3.1):** LaunchAgents / `/Library` ajanları ve daemon'ları / BTM Giriş-Arka Plan öğeleri listeleme; imza-yayıncı analizi; kullanıcı ajanlarını güvenli ve geri alınabilir açma/kapama; audit log
 - [x] **Menü çubuğu (v0.3.2):** MenuBarExtra ile CPU/RAM/Ağ/Disk/GPU göstergeleri (seçilebilir, `UserDefaults` kalıcı), 1/2/5 sn hafif örnekleme, tıklanınca canlı panel (sağlık skoru + ayarlar + "MacSuite'ı Aç"/"Çıkış")
 - [x] **Duplicate Finder (v0.3.3):** boyut ön elemesi + kısmi/tam SHA-256, hard link farkındalığı (inode), symlink/paket reddi, iptal + ilerleme, onaylı Çöp Kutusu'na taşıma, audit log
-- [ ] **Duplicate Finder — görsel benzerlik:** perceptual hash ile benzer fotoğraf gruplama; çoklu klasör desteği + karantina
+- [x] **Duplicate Finder — görsel benzerlik (v0.5.0):** 64 bit dHash ile benzer fotoğraf grupları (≤ 10 bit, 64 KB üstü), çoklu klasör kökleri (çipler + çoklu seçim), SHA-256 ve dHash bölümleri, seçim/öneri tüm gruplarda
+- [ ] **Duplicate Finder — küçük resim önizlemesi:** benzer fotoğraf gruplarında görsel thumbnail ve kullanıcı ayarlı eşik
 - [x] **Geliştirici temizliği (v0.4.1):** Xcode DerivedData, npm, Gradle, Maven, pub, Cargo, Bun önbellekleri için ayrı “Geliştirici” kategorisi (yalnızca 7 beyaz liste kökünün alt öğeleri; komşu klasörler reddedilir); `du -sk` hızlı boyut; CLI `--category developer`
 - [ ] **Geliştirici temizliği — ek hedefler:** node_modules taraması, SPM/CocoaPods ayrı kategorileri, eski build çıktıları
 - [x] **Karantina (v0.4.2):** geri yüklenebilir silme arşivi (`~/Library/Application Support/MacSuite/Quarantine/<uuid>/` + `.meta.json`); Geri Yükle / kalıcı sil / tümünü boşalt (onaylı); UI temizliği karantinaya taşır; CLI `--quarantine`; audit log
-- [ ] **Karantina — ek hedefler:** Duplicate Finder ve Uygulama Kaldırıcı öğelerini de karantinaya alma seçeneği; otomatik yaş bazlı temizleme politikası
-- [ ] **Depolama görselleştirme:** Treemap (Canvas) + klasör ağacı; yaş/erişim filtreleri; APFS/harici disk detayları
+- [x] **Karantina entegrasyonu (v0.5.0):** DuplicateTrasher.moveToQuarantine + AppUninstaller.uninstallToQuarantine; Ayarlar’dan isteğe bağlı (varsayılan Çöp Kutusu); onay/özet metinleri + “Karantinayı Aç”
+- [ ] **Karantina — otomatik politika:** yaş bazlı otomatik temizleme veya boyut sınırı
+- [x] **Depolama görselleştirme (v0.5.0):** `TreemapLayout.squarify` + `StorageTreemapCard` Canvas Treemap (gradyan karolar, hover, lejant); aşamalı ilerleme + İptal (`StorageAnalyzer.scan(options:progress:isCancelled:)`)
+- [ ] **Depolama ek:** klasör ağacı, yaş/erişim filtreleri, APFS/harici disk detayları
 - [x] **Raporlama (v0.3.4):** JSON/CSV/HTML dışa aktarma + Raporlar sayfası (sistem, sağlık, metrikler, donanım, güvenlik, depolama, başlangıç, süreçler, temizlik geçmişi, denetim kaydı)
-- [ ] **Raporlama — geçmiş arşivi:** önceki sistem durumu anlık görüntüleri, donanım/performans geçmişi ve otomasyon geçmişi
+- [x] **Sistem geçmişi arşivi (v0.5.0):** `SystemHistoryStore` + Geçmiş sayfasında Sistem Geçmişi sekmesi (Charts, donanım bağlamı, anlık görüntüler)
+- [ ] **Raporlama — geçmiş arşivi:** raporlara karantina + sistem geçmişi bölümleri, otomasyon geçmişi
 - [ ] **MaintenanceEngine:** DNS cache temizliği (uygun komut), Spotlight durumu, APFS snapshot listesi, disk doğrulama (onaylı)
+- [x] **Başlangıç yükü + BTM yönlendirmesi (v0.5.0):** `StartupLoadAnalyzer` 0–100 yük puanı + gerekçeler; BTM satırlarında Sistem Ayarları düğmesi
 - [ ] **Security Auditor genişletme:** güncelleme durumu, imzasız uygulamalar, TCC izin özeti (kamera/mikrofon/Accessibility/Full Disk Access)
 - [ ] **İşlemler:** uygulama bazında gruplama, alt süreç ağacı, yeniden başlatma
-- [ ] **Ayarlar:** TR/EN dil desteği, basit/gelişmiş görünüm, tarama zamanlaması
+- [x] **Ayarlar (v0.5.0):** tema, basit/gelişmiş görünüm, TR/EN (beta), izleme aralığı, menü çubuğu modu, karantina tercihleri
+- [ ] **İngilizce (tam):** içerik metinleri, ipuçları ve onayların çevirisi
 - [ ] **UI testleri:** XCUITest benzeri otomasyon (veya durum tabanlı snapshot testleri)
 
 ## Faz 3 — İleri Seviye
@@ -45,7 +51,8 @@
 - [ ] **Dağıtım:** Developer ID imzalama, notarization, DMG, güncelleme kanalı
 
 ## Sürüm Hedefleri
-- **v0.5.0** — Depolama Treemap/ilerleme-iptal + Duplicate Finder görsel benzerlik + geçmiş arşivi + MaintenanceEngine + Ayarlar/TR-EN
+- **v0.5.1** — İngilizce içerik çevirisi + MaintenanceEngine + Security Auditor genişletmeleri
+- **v0.5.0** — Liquid Glass tasarım + Ayarlar + Depolama Treemap/ilerleme-iptal + Duplicate Finder görsel benzerlik/çoklu klasör + Karantina entegrasyonu + Başlangıç yükü/BTM yönlendirmesi + menü çubuğu modu + sistem geçmişi arşivi (tamamlandı)
 - **v0.4.2** — Karantina / geri yüklenebilir silme arşivi (tamamlandı)
 - **v0.4.1** — Geliştirici Temizliği kategorisi (tamamlandı)
 - **v0.4.0** — Cosmic Glass arayüz (CleanMyMac seviyesi tasarım) (tamamlandı)

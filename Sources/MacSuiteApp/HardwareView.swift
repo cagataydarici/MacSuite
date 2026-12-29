@@ -107,10 +107,10 @@ struct HardwareView: View {
 
     private var header: some View {
         PageHeader(
-            title: "Donanım",
+            title: L("Donanım", "Hardware"),
             subtitle: model.hardwareReport.map {
                 "\($0.system.hardwareModel) · macOS \($0.system.macOSVersion) (\($0.system.buildNumber))"
-            } ?? "Donanım bilgileri yükleniyor…",
+            } ?? L("Donanım bilgileri yükleniyor…", "Loading hardware information…"),
             systemImage: "desktopcomputer",
             colors: BrandPalette.pinkViolet
         )

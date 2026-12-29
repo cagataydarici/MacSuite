@@ -19,27 +19,29 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     case duplicates
     case history
     case reports
+    case settings
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .overview: return "Genel Bakış"
-        case .processes: return "İşlemler"
-        case .startup: return "Başlangıç"
-        case .storage: return "Depolama"
-        case .hardware: return "Donanım"
-        case .security: return "Güvenlik"
-        case .dashboard: return "Temizlik"
-        case .cache: return "Önbellek"
-        case .logs: return "Loglar"
-        case .developer: return "Geliştirici"
-        case .trash: return "Çöp Kutusu"
-        case .quarantine: return "Karantina"
-        case .uninstaller: return "Uygulamalar"
-        case .duplicates: return "Yinelenenler"
-        case .history: return "Geçmiş"
-        case .reports: return "Raporlar"
+        case .overview: return L("Genel Bakış", "Overview")
+        case .processes: return L("İşlemler", "Processes")
+        case .startup: return L("Başlangıç", "Startup")
+        case .storage: return L("Depolama", "Storage")
+        case .hardware: return L("Donanım", "Hardware")
+        case .security: return L("Güvenlik", "Security")
+        case .dashboard: return L("Temizlik", "Cleanup")
+        case .cache: return L("Önbellek", "Caches")
+        case .logs: return L("Loglar", "Logs")
+        case .developer: return L("Geliştirici", "Developer")
+        case .trash: return L("Çöp Kutusu", "Trash")
+        case .quarantine: return L("Karantina", "Quarantine")
+        case .uninstaller: return L("Uygulamalar", "Apps")
+        case .duplicates: return L("Yinelenenler", "Duplicates")
+        case .history: return L("Geçmiş", "History")
+        case .reports: return L("Raporlar", "Reports")
+        case .settings: return L("Ayarlar", "Settings")
         }
     }
 
@@ -61,6 +63,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .duplicates: return "doc.on.doc"
         case .history: return "clock.arrow.circlepath"
         case .reports: return "square.and.arrow.up"
+        case .settings: return "gearshape"
         }
     }
 
@@ -128,6 +131,8 @@ final class AppModel: ObservableObject {
 
     @Published var storageResult: StorageScanResult?
     @Published var isScanningStorage = false
+    @Published var storageProgress: StorageScanProgress?
+    private var storageTask: Task<Void, Never>?
 
     // MARK: - Uygulama kaldırıcı
 
@@ -143,6 +148,7 @@ final class AppModel: ObservableObject {
     // MARK: - Yinelenen dosyalar
 
     @Published var duplicateRoot: URL?
+    @Published var duplicateRoots: [URL] = []
     @Published var duplicateMinimumSize: Int64 = 1_048_576
     @Published var duplicateResult: DuplicateScanResult?
     @Published var isScanningDuplicates = false
@@ -151,6 +157,13 @@ final class AppModel: ObservableObject {
     @Published var showDuplicateConfirmation = false
     @Published var showDuplicateSummary = false
     @Published var lastDuplicateRemoval: DuplicateRemovalOutcome?
+    @Published var lastDuplicateUsedQuarantine = false
+
+    // MARK: - Sistem geçmişi arşivi
+
+    @Published var systemHistory: [SystemSnapshotRecord] = []
+    private var lastSystemHistoryDate: Date?
+    private var historyWriteQueue = DispatchQueue(label: "macsuite.system-history", qos: .utility)
 
     // MARK: - Karantina (geri yüklenebilir arşiv)
 
@@ -195,7 +208,7 @@ final class AppModel: ObservableObject {
 
     var sectionItems: [ScanItem] {
         switch activeSection {
-        case .dashboard, .history, .reports, .overview, .processes, .startup, .storage, .hardware, .security, .uninstaller, .duplicates, .quarantine:
+        case .dashboard, .history, .reports, .overview, .processes, .startup, .storage, .hardware, .security, .uninstaller, .duplicates, .quarantine, .settings:
             return report.items
         case .cache:
             return report.items(in: .cache)
@@ -305,13 +318,21 @@ final class AppModel: ObservableObject {
     var uninstallConfirmationMessage: String {
         guard let plan = uninstallPlan else { return "" }
         let leftoverBytes = plan.leftovers.reduce(Int64(0)) { $0 + $1.bytes }
+        let quarantine = AppSettings.shared.quarantineUninstalls
         var lines: [String] = []
-        lines.append("\(plan.app.name) (\(plan.app.displayPath), \(ByteFormatter.string(plan.app.bytes))) ve \(plan.leftovers.count) ilişkili artık dosya (\(ByteFormatter.string(leftoverBytes))) Çöp Kutusu'na taşınacak.")
+        if quarantine {
+            lines.append("\(plan.app.name) (\(plan.app.displayPath), \(ByteFormatter.string(plan.app.bytes))) ve \(plan.leftovers.count) ilişkili artık dosya (\(ByteFormatter.string(leftoverBytes))) MacSuite Karantinası'na taşınacak (geri yüklenebilir).")
+        } else {
+            lines.append("\(plan.app.name) (\(plan.app.displayPath), \(ByteFormatter.string(plan.app.bytes))) ve \(plan.leftovers.count) ilişkili artık dosya (\(ByteFormatter.string(leftoverBytes))) Çöp Kutusu'na taşınacak.")
+        }
         if !plan.leftovers.isEmpty {
             let kinds = plan.leftovers.prefix(5).map { "\($0.kind)" }.joined(separator: ", ")
             lines.append("Artıklar: \(kinds)\(plan.leftovers.count > 5 ? "…" : "")")
         }
         lines.append("Toplam geri kazanım: \(ByteFormatter.string(plan.totalBytes)).")
+        if quarantine {
+            lines.append("Karantinadaki öğeler kalıcı silinene kadar diskte yer kaplar; Karantina sayfasından geri yüklenebilir.")
+        }
         if plan.app.bundleID == nil {
             lines.append("Not: Uygulamanın bundle ID'si okunamadı; yalnızca uygulama paketi ve isim eşleşmeli artıklar bulunabildi.")
         }
@@ -329,10 +350,14 @@ final class AppModel: ObservableObject {
         refreshSecurity()
         refreshAuditLog()
         refreshQuarantine()
+        systemHistory = SystemHistoryStore().load(since: Date().addingTimeInterval(-7 * 86_400))
+        lastSystemHistoryDate = systemHistory.last?.timestamp
         scan()
         // QA / otomasyon: MACSUITE_DUPLICATES_ROOT=<klasör> ile açılışta yinelenen taraması başlatılır.
         if let duplicatePath = ProcessInfo.processInfo.environment["MACSUITE_DUPLICATES_ROOT"], !duplicatePath.isEmpty {
-            duplicateRoot = URL(fileURLWithPath: duplicatePath, isDirectory: true)
+            let url = URL(fileURLWithPath: duplicatePath, isDirectory: true).standardizedFileURL
+            duplicateRoot = url
+            duplicateRoots = [url]
             startDuplicateScan()
         }
         // QA / otomasyon: MACSUITE_EXPORT_REPORT=<dosya.html|json|csv> açılışta raporu dışa aktarır.
@@ -356,7 +381,9 @@ final class AppModel: ObservableObject {
                 await MainActor.run { [weak self] in
                     self?.ingest(snapshot: snapshot, processes: procs, now: now, store: store)
                 }
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                let saved = UserDefaults.standard.integer(forKey: AppSettings.Keys.sampleInterval)
+                let interval = AppSettings.intervalOptions.contains(saved) ? saved : 2
+                try? await Task.sleep(nanoseconds: UInt64(max(1, interval)) * 1_000_000_000)
             }
         }
     }
@@ -396,12 +423,56 @@ final class AppModel: ObservableObject {
             persistedHistory.append(average)
             let cutoff = now.addingTimeInterval(-7 * 86_400)
             persistedHistory.removeAll { $0.timestamp < cutoff }
-            store.appendMinuteSample(average)
+            let historyStore = store
+            DispatchQueue.global(qos: .utility).async {
+                historyStore.appendMinuteSample(average)
+            }
             minuteCPU.removeAll()
             minuteDownload.removeAll()
             minuteUpload.removeAll()
             minuteMemorySum = 0
         }
+
+        // Sistem durumu anlık görüntüsü arşivi: ilk örnekte ve sonrasında 2 dakikada bir.
+        if lastSystemHistoryDate == nil || now.timeIntervalSince(lastSystemHistoryDate ?? .distantPast) >= 120 {
+            lastSystemHistoryDate = now
+            let record = makeSystemSnapshotRecord(snapshot: snapshot, processes: processes, now: now)
+            systemHistory.append(record)
+            if systemHistory.count > 600 {
+                systemHistory.removeFirst(systemHistory.count - 600)
+            }
+            let historyStore = SystemHistoryStore()
+            historyWriteQueue.async {
+                historyStore.append(record)
+            }
+        }
+    }
+
+    private func makeSystemSnapshotRecord(snapshot: SystemSnapshot, processes: [RunningProcess], now: Date) -> SystemSnapshotRecord {
+        let score = healthScore?.score ?? HealthCalculator.evaluate(
+            snapshot: snapshot,
+            reclaimableBytes: report.totalBytes,
+            smartStatus: hardwareReport?.disk.smartStatus,
+            batteryHealthPercent: hardwareReport?.battery?.healthPercent
+        ).score
+        let top = processes.max { $0.cpuPercent < $1.cpuPercent }
+        return SystemSnapshotRecord(
+            timestamp: now,
+            healthScore: score,
+            cpuPercent: snapshot.cpu.total,
+            memoryUsedBytes: snapshot.memory.usedBytes,
+            memoryTotalBytes: snapshot.memory.totalBytes,
+            diskFreeBytes: snapshot.disk.freeBytes,
+            diskTotalBytes: snapshot.disk.totalBytes,
+            swapUsedBytes: snapshot.memory.swapUsedBytes,
+            processCount: processes.count,
+            topProcessName: top?.name,
+            topProcessCPU: top?.cpuPercent,
+            hardwareModel: snapshot.info.hardwareModel,
+            macOSVersion: snapshot.info.macOSVersion,
+            smartStatus: hardwareReport?.disk.smartStatus,
+            batteryHealthPercent: hardwareReport?.battery?.healthPercent
+        )
     }
 
     func loadHardware() {
@@ -675,13 +746,48 @@ final class AppModel: ObservableObject {
         guard !isScanningStorage else { return }
         if storageResult != nil && !force { return }
         isScanningStorage = true
+        storageProgress = StorageScanProgress(phase: L("Hazırlanıyor", "Preparing"), completed: 0, total: 0)
+        storageTask?.cancel()
 
-        Task.detached(priority: .userInitiated) { [weak self] in
-            let result = StorageAnalyzer().scan()
-            await MainActor.run { [weak self] in
-                self?.storageResult = result
-                self?.isScanningStorage = false
+        let progressHandler: @Sendable (StorageScanProgress) -> Void = { [weak self] progress in
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.isScanningStorage else { return }
+                self.storageProgress = progress
             }
+        }
+        storageTask = Task.detached(priority: .userInitiated) { [weak self] in
+            let result = StorageAnalyzer().scan(
+                options: StorageScanOptions(),
+                progress: progressHandler,
+                isCancelled: { Task.isCancelled }
+            )
+            let wasCancelled = Task.isCancelled
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                if self.storageTask != nil || self.isScanningStorage {
+                    self.isScanningStorage = false
+                    self.storageProgress = nil
+                    self.storageTask = nil
+                    if let result {
+                        self.storageResult = result
+                    } else if wasCancelled {
+                        self.operationMessage = L("Depolama taraması iptal edildi.", "Storage scan cancelled.")
+                        self.showOperationMessage = true
+                    }
+                }
+            }
+        }
+    }
+
+    func cancelStorageScan() {
+        guard isScanningStorage else { return }
+        storageTask?.cancel()
+        if let current = storageProgress {
+            storageProgress = StorageScanProgress(
+                phase: L("İptal ediliyor…", "Cancelling…"),
+                completed: current.completed,
+                total: current.total
+            )
         }
     }
 
@@ -756,7 +862,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.4.2"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.5.0"
     }
 
     func refreshAuditLog() {
@@ -825,7 +931,7 @@ final class AppModel: ObservableObject {
 
     var duplicateSelectedFiles: [DuplicateFile] {
         guard let result = duplicateResult else { return [] }
-        return result.groups.flatMap(\.files).filter {
+        return result.allGroups.flatMap(\.files).filter {
             duplicateSelectedPaths.contains($0.path) && !$0.isHardLinkCopy
         }
     }
@@ -836,7 +942,7 @@ final class AppModel: ObservableObject {
 
     var duplicateGroupsFullySelectedCount: Int {
         guard let result = duplicateResult else { return 0 }
-        return result.groups.filter { group in
+        return result.allGroups.filter { group in
             let selectable = group.files.filter { !$0.isHardLinkCopy }
             return !selectable.isEmpty && selectable.allSatisfy { duplicateSelectedPaths.contains($0.path) }
         }.count
@@ -844,25 +950,89 @@ final class AppModel: ObservableObject {
 
     var duplicateConfirmationMessage: String {
         let files = duplicateSelectedFiles
+        let useQuarantine = AppSettings.shared.quarantineDuplicates
+        let destination = useQuarantine
+            ? L("MacSuite Karantinası", "MacSuite Quarantine")
+            : L("Çöp Kutusu", "Trash")
         var lines: [String] = []
-        lines.append("\(files.count) yinelenen dosya Çöp Kutusu'na taşınacak (üst sınır \(ByteFormatter.string(duplicateSelectedBytes))).")
+        lines.append(L(
+            "\(files.count) dosya \(destination)'na taşınacak (üst sınır \(ByteFormatter.string(duplicateSelectedBytes))).",
+            "\(files.count) file(s) will be moved to \(destination) (upper bound \(ByteFormatter.string(duplicateSelectedBytes)))."
+        ))
         if duplicateGroupsFullySelectedCount > 0 {
-            lines.append("DİKKAT: \(duplicateGroupsFullySelectedCount) grupta tüm kopyalar seçildi; o içerikten hiç kopya kalmayacak.")
+            lines.append(L(
+                "DİKKAT: \(duplicateGroupsFullySelectedCount) grupta tüm kopyalar seçildi; o içerikten hiç kopya kalmayacak.",
+                "WARNING: all copies are selected in \(duplicateGroupsFullySelectedCount) group(s); no copy of that content will remain."
+            ))
         }
-        lines.append("Öğeler Çöp Kutusu'na taşınır; alanın açılması için Çöp Kutusu boşaltılmalıdır. APFS klonlarında gerçek kazanım üst sınırdan düşük olabilir.")
+        if useQuarantine {
+            lines.append(L(
+                "Dosyalar geri yüklenebilir Karantina'ya taşınır; kalıcı silinene kadar diskte yer kaplarlar. APFS klonlarında gerçek kazanım üst sınırdan düşük olabilir.",
+                "Files move to recoverable Quarantine and still use disk space until permanently deleted. APFS clones may reduce actual reclaim below the upper bound."
+            ))
+        } else {
+            lines.append(L(
+                "Öğeler Çöp Kutusu'na taşınır; alanın açılması için Çöp Kutusu boşaltılmalıdır. APFS klonlarında gerçek kazanım üst sınırdan düşük olabilir.",
+                "Files move to the Trash; empty it to reclaim space. APFS clones may reduce actual reclaim below the upper bound."
+            ))
+        }
         return lines.joined(separator: "\n")
     }
 
+    // MARK: - Yinelenen tarama kökleri
+
+    func addDuplicateRoot(_ url: URL) {
+        let standardized = url.standardizedFileURL
+        if !duplicateRoots.contains(where: { $0.standardizedFileURL.path == standardized.path }) {
+            duplicateRoots.append(standardized)
+        }
+        if duplicateRoot == nil { duplicateRoot = standardized }
+    }
+
+    func removeDuplicateRoot(_ url: URL) {
+        let target = url.standardizedFileURL.path
+        duplicateRoots.removeAll { $0.standardizedFileURL.path == target }
+        if duplicateRoot?.standardizedFileURL.path == target {
+            duplicateRoot = duplicateRoots.first
+        }
+    }
+
+    func clearDuplicateRoots() {
+        duplicateRoots.removeAll()
+        duplicateRoot = nil
+    }
+
+    func toggleDuplicateRoot(_ url: URL) {
+        let target = url.standardizedFileURL.path
+        if duplicateRoots.contains(where: { $0.standardizedFileURL.path == target }) {
+            removeDuplicateRoot(url)
+        } else {
+            addDuplicateRoot(url)
+        }
+    }
+
+    func isDuplicateRootSelected(_ url: URL) -> Bool {
+        let target = url.standardizedFileURL.path
+        return duplicateRoots.contains { $0.standardizedFileURL.path == target }
+    }
+
     func startDuplicateScan(root: URL? = nil) {
-        if let root { duplicateRoot = root }
-        guard let target = duplicateRoot else {
-            operationMessage = "Önce taranacak bir klasör seç."
+        if let root {
+            let standardized = root.standardizedFileURL
+            duplicateRoot = standardized
+            duplicateRoots = [standardized]
+        } else if duplicateRoots.isEmpty, let fallback = duplicateRoot {
+            duplicateRoots = [fallback]
+        }
+        let targets = duplicateRoots
+        guard !targets.isEmpty else {
+            operationMessage = L("Önce taranacak en az bir klasör seç.", "Choose at least one folder to scan first.")
             showOperationMessage = true
             return
         }
         duplicateTask?.cancel()
         isScanningDuplicates = true
-        duplicateProgress = DuplicateScanProgress(phase: "Hazırlanıyor", processed: 0, total: 0)
+        duplicateProgress = DuplicateScanProgress(phase: L("Hazırlanıyor", "Preparing"), processed: 0, total: 0)
         duplicateSelectedPaths = []
 
         let options = DuplicateScanOptions(minimumFileSize: duplicateMinimumSize)
@@ -875,20 +1045,18 @@ final class AppModel: ObservableObject {
         }
         duplicateTask = Task.detached(priority: .userInitiated) { [weak self] in
             let result = finder.scan(
-                roots: [target],
+                roots: targets,
                 options: options,
                 progress: progressHandler,
                 isCancelled: { Task.isCancelled }
             )
             await MainActor.run { [weak self] in
                 guard let self else { return }
-                if self.duplicateRoot == target {
-                    self.isScanningDuplicates = false
-                    self.duplicateProgress = nil
-                    if !result.isCancelled {
-                        self.duplicateResult = result
-                        self.duplicateSelectedPaths = []
-                    }
+                self.isScanningDuplicates = false
+                self.duplicateProgress = nil
+                if !result.isCancelled {
+                    self.duplicateResult = result
+                    self.duplicateSelectedPaths = []
                 }
                 self.duplicateTask = nil
             }
@@ -899,7 +1067,7 @@ final class AppModel: ObservableObject {
         guard isScanningDuplicates else { return }
         duplicateTask?.cancel()
         if let progress = duplicateProgress {
-            duplicateProgress = DuplicateScanProgress(phase: "İptal ediliyor…", processed: progress.processed, total: progress.total)
+            duplicateProgress = DuplicateScanProgress(phase: L("İptal ediliyor…", "Cancelling…"), processed: progress.processed, total: progress.total)
         }
     }
 
@@ -919,7 +1087,7 @@ final class AppModel: ObservableObject {
     func selectRecommendedDuplicates() {
         guard let result = duplicateResult else { return }
         var selected = Set<String>()
-        for group in result.groups {
+        for group in result.allGroups {
             let copies = group.files.filter { !$0.isHardLinkCopy }
             for file in copies.dropFirst() {
                 selected.insert(file.path)
@@ -941,19 +1109,29 @@ final class AppModel: ObservableObject {
         let files = duplicateSelectedFiles
         guard !files.isEmpty else { return }
         showDuplicateConfirmation = false
+        let useQuarantine = AppSettings.shared.quarantineDuplicates
 
         Task.detached(priority: .userInitiated) { [weak self] in
-            let outcome = DuplicateTrasher().moveToTrash(files)
+            let outcome: DuplicateRemovalOutcome
+            if useQuarantine {
+                outcome = DuplicateTrasher().moveToQuarantine(files)
+            } else {
+                outcome = DuplicateTrasher().moveToTrash(files)
+            }
             AuditLog().append(AuditRecord(
-                operation: "duplicates.trash",
-                detail: "\(outcome.movedPaths.count) dosya Çöp Kutusu'na taşındı",
+                operation: useQuarantine ? "duplicates.quarantine" : "duplicates.trash",
+                detail: useQuarantine
+                    ? "\(outcome.movedPaths.count) dosya Karantina'ya taşındı"
+                    : "\(outcome.movedPaths.count) dosya Çöp Kutusu'na taşındı",
                 success: outcome.failures.isEmpty,
                 bytes: outcome.movedBytes
             ))
             await MainActor.run { [weak self] in
                 guard let self else { return }
                 self.lastDuplicateRemoval = outcome
+                self.lastDuplicateUsedQuarantine = useQuarantine
                 self.showDuplicateSummary = true
+                if useQuarantine { self.refreshQuarantine() }
                 if !outcome.failures.isEmpty {
                     self.operationMessage = outcome.failures
                         .map { "\(($0.path as NSString).lastPathComponent): \($0.message)" }
@@ -962,11 +1140,17 @@ final class AppModel: ObservableObject {
                 }
                 if let old = self.duplicateResult {
                     let moved = Set(outcome.movedPaths)
-                    let remainingGroups: [DuplicateGroup] = old.groups.compactMap { group in
+                    let remainingGroups: [DuplicateGroup] = old.allGroups.compactMap { group in
                         let remaining = group.files.filter { !moved.contains($0.path) }
                         let normalCount = remaining.filter { !$0.isHardLinkCopy }.count
                         guard normalCount >= 2 else { return nil }
-                        return DuplicateGroup(id: group.id, sha256: group.sha256, files: remaining)
+                        return DuplicateGroup(
+                            id: group.id,
+                            sha256: group.sha256,
+                            files: remaining,
+                            kind: group.kind,
+                            similarityBits: group.similarityBits
+                        )
                     }
                     self.duplicateResult = DuplicateScanResult(
                         generatedAt: Date(),
@@ -974,8 +1158,9 @@ final class AppModel: ObservableObject {
                         filesScanned: old.filesScanned,
                         candidateFiles: old.candidateFiles,
                         bytesHashed: old.bytesHashed,
-                        groups: remainingGroups,
-                        isCancelled: false
+                        groups: remainingGroups.filter { !$0.isSimilar },
+                        isCancelled: false,
+                        similarGroups: remainingGroups.filter(\.isSimilar)
                     )
                     self.duplicateSelectedPaths = self.duplicateSelectedPaths.subtracting(moved)
                 }
@@ -1012,11 +1197,17 @@ final class AppModel: ObservableObject {
     func performUninstall() {
         guard let plan = uninstallPlan else { return }
         showUninstallConfirmation = false
+        let useQuarantine = AppSettings.shared.quarantineUninstalls
 
         Task.detached(priority: .userInitiated) { [weak self] in
             let outcome: Result<UninstallResult, Error>
             do {
-                outcome = .success(try AppUninstaller().uninstall(plan: plan))
+                let uninstaller = AppUninstaller()
+                if useQuarantine {
+                    outcome = .success(try uninstaller.uninstallToQuarantine(plan: plan))
+                } else {
+                    outcome = .success(try uninstaller.uninstall(plan: plan))
+                }
             } catch {
                 outcome = .failure(error)
             }
@@ -1025,7 +1216,7 @@ final class AppModel: ObservableObject {
             case .success(let value):
                 AuditLog().append(AuditRecord(
                     operation: "app.uninstall",
-                    detail: "\(plan.app.name) (\(plan.app.bundleID ?? "-"))",
+                    detail: "\(plan.app.name) (\(plan.app.bundleID ?? "-"))\(useQuarantine ? " → Karantina" : "")",
                     success: value.succeeded,
                     bytes: value.movedBytes
                 ))
@@ -1045,6 +1236,7 @@ final class AppModel: ObservableObject {
                     self.showUninstallSummary = true
                     self.installedApps.removeAll { $0.id == plan.app.id }
                     self.uninstallPlan = nil
+                    if useQuarantine { self.refreshQuarantine() }
                 case .failure(let error):
                     self.operationMessage = error.localizedDescription
                     self.showOperationMessage = true

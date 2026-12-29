@@ -1,14 +1,87 @@
+import CoreGraphics
 import CryptoKit
 import Darwin
 import Foundation
+import ImageIO
 
 public struct DuplicateScanOptions: Sendable {
     public var minimumFileSize: Int64
     public var includeHidden: Bool
+    /// Görsel benzerlik (dHash) taraması; kesin kopya gruplarına girmeyen fotoğraflar için çalışır.
+    public var detectSimilarImages: Bool
+    /// İki dHash arasındaki en fazla farklı bit sayısı (64 bit üzerinden).
+    public var similarityThreshold: Int
+    /// Benzer fotoğraf taramasına girecek en küçük görsel boyutu (kesin kopya eşiğinden bağımsız).
+    public var similarImageMinimumSize: Int64
 
-    public init(minimumFileSize: Int64 = 1_048_576, includeHidden: Bool = false) {
+    public init(
+        minimumFileSize: Int64 = 1_048_576,
+        includeHidden: Bool = false,
+        detectSimilarImages: Bool = true,
+        similarityThreshold: Int = 10,
+        similarImageMinimumSize: Int64 = 64 * 1024
+    ) {
         self.minimumFileSize = minimumFileSize
         self.includeHidden = includeHidden
+        self.detectSimilarImages = detectSimilarImages
+        self.similarityThreshold = similarityThreshold
+        self.similarImageMinimumSize = similarImageMinimumSize
+    }
+}
+
+public enum PerceptualHash {
+    public static let imageExtensions: Set<String> = [
+        "jpg", "jpeg", "png", "heic", "heif", "tiff", "tif", "bmp", "gif", "webp"
+    ]
+
+    /// 64 bitlik fark hash'i (dHash): 9×8 gri küçük resimde yatay komşu parlaklık farkları.
+    public static func dHash(of url: URL) -> UInt64? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 64
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let width = 9
+        let height = 8
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        let colorSpace = CGColorSpaceCreateDeviceGray()
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let base = buffer.baseAddress,
+                  let context = CGContext(
+                    data: base,
+                    width: width,
+                    height: height,
+                    bitsPerComponent: 8,
+                    bytesPerRow: width,
+                    space: colorSpace,
+                    bitmapInfo: CGImageAlphaInfo.none.rawValue
+                  ) else { return false }
+            context.interpolationQuality = .low
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+        var hash: UInt64 = 0
+        var bit = 0
+        for row in 0..<height {
+            for column in 0..<(width - 1) {
+                let left = pixels[row * width + column]
+                let right = pixels[row * width + column + 1]
+                if left > right { hash |= (UInt64(1) << UInt64(bit)) }
+                bit += 1
+            }
+        }
+        return hash
+    }
+
+    public static func hammingDistance(_ lhs: UInt64, _ rhs: UInt64) -> Int {
+        (lhs ^ rhs).nonzeroBitCount
+    }
+
+    public static func hex(_ hash: UInt64) -> String {
+        String(format: "%016llx", hash)
     }
 }
 
@@ -33,17 +106,35 @@ public struct DuplicateFile: Identifiable, Sendable, Hashable {
     }
 }
 
+public enum DuplicateGroupKind: String, Sendable {
+    case exact
+    case similar
+}
+
 public struct DuplicateGroup: Identifiable, Sendable {
     public let id: String
     public let sha256: String
     /// Öneri sırası: en eski değiştirilme tarihi ilk sırada (korunacak aday), ardından diğer kopyalar.
     public let files: [DuplicateFile]
+    public let kind: DuplicateGroupKind
+    /// Benzer fotoğraf gruplarında temsilci hash'e en uzak dHash farkı (bit).
+    public let similarityBits: Int?
 
-    public init(id: String, sha256: String, files: [DuplicateFile]) {
+    public init(
+        id: String,
+        sha256: String,
+        files: [DuplicateFile],
+        kind: DuplicateGroupKind = .exact,
+        similarityBits: Int? = nil
+    ) {
         self.id = id
         self.sha256 = sha256
         self.files = files
+        self.kind = kind
+        self.similarityBits = similarityBits
     }
+
+    public var isSimilar: Bool { kind == .similar }
 
     public var bytesPerFile: Int64 { files.first?.bytes ?? 0 }
     public var displayName: String { files.first?.name ?? "Dosya" }
@@ -77,6 +168,7 @@ public struct DuplicateScanResult: Sendable {
     public let candidateFiles: Int
     public let bytesHashed: Int64
     public let groups: [DuplicateGroup]
+    public let similarGroups: [DuplicateGroup]
     public let isCancelled: Bool
 
     public init(
@@ -86,7 +178,8 @@ public struct DuplicateScanResult: Sendable {
         candidateFiles: Int,
         bytesHashed: Int64,
         groups: [DuplicateGroup],
-        isCancelled: Bool
+        isCancelled: Bool,
+        similarGroups: [DuplicateGroup] = []
     ) {
         self.generatedAt = generatedAt
         self.roots = roots
@@ -95,10 +188,14 @@ public struct DuplicateScanResult: Sendable {
         self.bytesHashed = bytesHashed
         self.groups = groups
         self.isCancelled = isCancelled
+        self.similarGroups = similarGroups
     }
 
     public var totalReclaimableBytes: Int64 { groups.reduce(0) { $0 + $1.reclaimableBytes } }
     public var duplicateFileCount: Int { groups.reduce(0) { $0 + $1.duplicateCount } }
+    public var totalSimilarReclaimableBytes: Int64 { similarGroups.reduce(0) { $0 + $1.reclaimableBytes } }
+    public var similarFileCount: Int { similarGroups.reduce(0) { $0 + $1.duplicateCount } }
+    public var allGroups: [DuplicateGroup] { groups + similarGroups }
 }
 
 /// Yinelenen dosya bulucu: boyut ön elemesi → ilk 64 KB SHA-256 → tam SHA-256.
@@ -131,6 +228,7 @@ public struct DuplicateFinder {
         var scannedFiles = 0
         var seenPaths = Set<String>()
         var bySize: [Int64: [Candidate]] = [:]
+        var imageCandidates: [Candidate] = []
 
         for root in roots {
             var isDirectory: ObjCBool = false
@@ -172,18 +270,26 @@ public struct DuplicateFinder {
                 scannedFiles += 1
 
                 let size = Int64(values.fileSize ?? 0)
-                guard size > 0, size >= options.minimumFileSize else { continue }
+                guard size > 0 else { continue }
                 let path = url.standardizedFileURL.path
                 guard seenPaths.insert(path).inserted else { continue }
 
                 let allocated = Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? values.fileSize ?? 0)
-                bySize[size, default: []].append(Candidate(
+                let candidate = Candidate(
                     url: url,
                     path: path,
                     size: size,
                     allocatedBytes: max(allocated, 0),
                     modifiedAt: values.contentModificationDate
-                ))
+                )
+                if size >= options.minimumFileSize {
+                    bySize[size, default: []].append(candidate)
+                }
+                if options.detectSimilarImages,
+                   PerceptualHash.imageExtensions.contains(url.pathExtension.lowercased()),
+                   size >= options.similarImageMinimumSize {
+                    imageCandidates.append(candidate)
+                }
             }
         }
 
@@ -278,6 +384,111 @@ public struct DuplicateFinder {
             return lhs.displayName.localizedCaseInsensitiveCompare(rhs.displayName) == .orderedAscending
         }
 
+        // 5) Benzer fotoğraflar: kesin kopya gruplarına girmeyen görsellerde dHash ile yakınlık.
+        var similarGroups: [DuplicateGroup] = []
+        if options.detectSimilarImages, imageCandidates.count >= 2 {
+            if cancelled() {
+                return Self.cancelledResult(roots: rootPaths, filesScanned: scannedFiles)
+            }
+            let exactPaths = Set(groups.flatMap { $0.files.map(\.path) })
+            let candidates = imageCandidates
+                .filter { !exactPaths.contains($0.path) }
+                .sorted { lhs, rhs in
+                    let leftDate = lhs.modifiedAt ?? .distantFuture
+                    let rightDate = rhs.modifiedAt ?? .distantFuture
+                    if leftDate != rightDate { return leftDate < rightDate }
+                    return lhs.path < rhs.path
+                }
+            struct Hashed {
+                let candidate: Candidate
+                let hash: UInt64
+            }
+            var hashed: [Hashed] = []
+            hashed.reserveCapacity(candidates.count)
+            for (offset, candidate) in candidates.enumerated() {
+                if cancelled() {
+                    return Self.cancelledResult(roots: rootPaths, filesScanned: scannedFiles)
+                }
+                if offset % 4 == 0 {
+                    progress?(DuplicateScanProgress(
+                        phase: "Benzer fotoğraflar karşılaştırılıyor",
+                        processed: offset,
+                        total: candidates.count
+                    ))
+                }
+                if let hash = PerceptualHash.dHash(of: candidate.url) {
+                    hashed.append(Hashed(candidate: candidate, hash: hash))
+                }
+            }
+
+            struct Cluster {
+                let representative: UInt64
+                var members: [Hashed]
+                var maxDistance: Int
+            }
+            var clusters: [Cluster] = []
+            for item in hashed {
+                if cancelled() {
+                    return Self.cancelledResult(roots: rootPaths, filesScanned: scannedFiles)
+                }
+                var bestIndex: Int?
+                var bestDistance = Int.max
+                for (index, cluster) in clusters.enumerated() {
+                    let distance = PerceptualHash.hammingDistance(item.hash, cluster.representative)
+                    if distance <= options.similarityThreshold, distance < bestDistance {
+                        bestDistance = distance
+                        bestIndex = index
+                        if distance == 0 { break }
+                    }
+                }
+                if let bestIndex {
+                    clusters[bestIndex].members.append(item)
+                    clusters[bestIndex].maxDistance = max(clusters[bestIndex].maxDistance, bestDistance)
+                } else {
+                    clusters.append(Cluster(representative: item.hash, members: [item], maxDistance: 0))
+                }
+            }
+
+            for cluster in clusters where cluster.members.count >= 2 {
+                var seenInodes = Set<String>()
+                var uniqueInodes = 0
+                var files: [DuplicateFile] = []
+                for member in cluster.members {
+                    var isHardLinkCopy = false
+                    if let inode = Self.inodeKey(for: member.candidate.path) {
+                        if seenInodes.contains(inode) {
+                            isHardLinkCopy = true
+                        } else {
+                            seenInodes.insert(inode)
+                            uniqueInodes += 1
+                        }
+                    } else {
+                        uniqueInodes += 1
+                    }
+                    files.append(DuplicateFile(
+                        path: member.candidate.path,
+                        bytes: member.candidate.size,
+                        allocatedBytes: member.candidate.allocatedBytes,
+                        modifiedAt: member.candidate.modifiedAt,
+                        isHardLinkCopy: isHardLinkCopy
+                    ))
+                }
+                guard uniqueInodes >= 2 else { continue }
+                let hex = PerceptualHash.hex(cluster.representative)
+                similarGroups.append(DuplicateGroup(
+                    id: "similar:\(hex)",
+                    sha256: hex,
+                    files: files,
+                    kind: .similar,
+                    similarityBits: cluster.maxDistance
+                ))
+            }
+            similarGroups.sort { lhs, rhs in
+                if lhs.reclaimableBytes != rhs.reclaimableBytes { return lhs.reclaimableBytes > rhs.reclaimableBytes }
+                return lhs.displayName.localizedCaseInsensitiveCompare(rhs.displayName) == .orderedAscending
+            }
+        }
+
         progress?(DuplicateScanProgress(phase: "Tamamlandı", processed: scannedFiles, total: scannedFiles))
         return DuplicateScanResult(
             generatedAt: Date(),
@@ -286,7 +497,8 @@ public struct DuplicateFinder {
             candidateFiles: candidateFiles,
             bytesHashed: bytesHashed,
             groups: groups,
-            isCancelled: false
+            isCancelled: false,
+            similarGroups: similarGroups
         )
     }
 
@@ -402,6 +614,47 @@ public final class DuplicateTrasher {
                 movedBytes += max(0, file.allocatedBytes)
             } catch {
                 failures.append(DuplicateRemovalFailure(path: file.path, message: error.localizedDescription))
+            }
+        }
+        return DuplicateRemovalOutcome(movedPaths: movedPaths, failures: failures, movedBytes: movedBytes)
+    }
+
+    /// Seçilen yinelenen dosyaları geri yüklenebilir MacSuite Karantinası'na taşır.
+    /// Çöp Kutusu'na taşımayla aynı güvenlik kuralları geçerlidir (yalnızca normal dosyalar, hard link reddi).
+    public func moveToQuarantine(
+        _ files: [DuplicateFile],
+        home: URL = FileManager.default.homeDirectoryForCurrentUser
+    ) -> DuplicateRemovalOutcome {
+        let store = QuarantineStore(home: home, fileManager: fileManager)
+        var movedPaths: [String] = []
+        var failures: [DuplicateRemovalFailure] = []
+        var movedBytes: Int64 = 0
+
+        for file in files {
+            if file.isHardLinkCopy {
+                failures.append(DuplicateRemovalFailure(path: file.path, message: "Sabit bağlantı kopyası — ek alan kazanılmaz."))
+                continue
+            }
+            var info = stat()
+            guard lstat(file.path, &info) == 0 else {
+                failures.append(DuplicateRemovalFailure(path: file.path, message: "Dosya bulunamadı."))
+                continue
+            }
+            let fileType = info.st_mode & 0o170000
+            guard fileType == 0o100000 else {
+                failures.append(DuplicateRemovalFailure(path: file.path, message: "Yalnızca normal dosyalar taşınır; sembolik bağlantı reddedildi."))
+                continue
+            }
+            let outcome = store.quarantine(
+                [QuarantineRequest(url: URL(fileURLWithPath: file.path), byteSize: max(0, file.allocatedBytes), category: "Yinelenen Dosya")],
+                source: "duplicates"
+            )
+            if outcome.moved.count == 1 {
+                movedPaths.append(file.path)
+                movedBytes += max(0, file.allocatedBytes)
+            } else {
+                let message = outcome.failures.first?.message ?? "Karantinaya taşınamadı."
+                failures.append(DuplicateRemovalFailure(path: file.path, message: message))
             }
         }
         return DuplicateRemovalOutcome(movedPaths: movedPaths, failures: failures, movedBytes: movedBytes)

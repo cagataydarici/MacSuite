@@ -27,6 +27,7 @@
   - `/usr/bin/du -sk <yol>`
   - `/usr/bin/fdesetup status`, `/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate`, `/usr/sbin/spctl --status`, `/usr/bin/csrutil status`
 - Kullanıcı girdisi hiçbir komuta argüman olarak aktarılmaz (arama/sorgu yalnızca bellek içi filtre).
+- Dış komutlar zaman aşımına sahiptir (`sfltool dumpbtm` 8 sn, `codesign -dv` 5 sn, `launchctl` 4–6 sn); süre dolarsa süreç SIGTERM/SIGKILL ile sonlandırılır ve çıktı yok sayılır. Amaç, yanıt vermeyen bir sistem servisinin arayüzü kilitlemesini önlemektir.
 
 ## 5. İzinler
 - Full Disk Access, Accessibility, Kamera/Mikrofon, Endpoint Security veya Network Extension **talep edilmez**.
@@ -73,6 +74,7 @@
 - Her dışa aktarma `audit.jsonl`'a `report.export` olarak (format, dosya adı, başarı, bayt) kaydedilir; rapor içeriği denetim kaydına yazılmaz.
 
 ## 12. Karantina Güvenliği (QuarantineStore)
+- **İsteğe bağlı genişletme:** Ayarlar’daki “Yinelenenleri Karantina’ya taşı” / “Kaldırılan uygulamaları Karantina’ya taşı” tercihleri açıkken `DuplicateTrasher.moveToQuarantine` ve `AppUninstaller.uninstallToQuarantine` aynı `QuarantineStore` kurallarını uygular (normal dosya/klasör, symlink reddi; Uninstaller ayrıca `/Applications` veya `~/Applications` + `~/Library` önek doğrulamasını ve sistem uygulaması korumasını tekrar çalıştırır). Varsayılan kapalıdır; Çöp Kutusu kullanılır.
 - **Arşiv yeri:** yalnızca `~/Library/Application Support/MacSuite/Quarantine/<uuid>/` altı; her öğe kendi UUID klasöründe, orijinal yolu/boyutu/kategorisi/kaynağı `.meta.json` dosyasında tutulur.
 - **Kabul kuralları:** yalnızca normal dosya (`S_IFREG`) ve klasör (`S_IFDIR`); `lstat` ile sembolik bağlantılar, aygıtlar, FIFO/socket'ler reddedilir. Karantinaya alma `Cleaner` içinde `SafetyPolicy.validate` geçtikten sonra çalışır.
 - **Atomiklik:** taşıma başarılı olup meta yazımı başarısız olursa öğe olabildiğince geri taşınır ve boş arşiv klasörü kaldırılır.
@@ -80,3 +82,9 @@
 - **Kalıcı silme:** tek öğe (`purge`) ve tümü (`purgeAll`) yalnızca UI'da onay alert'i sonrası çalışır; işlem `audit.jsonl`'a `quarantine.purge` / `quarantine.purgeAll` olarak yazılır. Geri yükleme de `quarantine.restore` olarak kaydedilir.
 - **Çöp Kutusu ayrımı:** `category == .trash` öğeleri `useQuarantine` seçeneğinden bağımsız olarak karantinaya alınmaz; kalıcı silme yine `allowPermanentTrash` / açık onay gerektirir.
 - **Sınır:** Karantinadaki öğeler kalıcı silinene kadar diskte yer kaplar; otomatik yaş bazlı temizleme yoktur (bilinçli olarak kullanıcıya bırakılmıştır).
+
+## 13. Ayarlar, Dil ve Menü Çubuğu Modu
+- Tüm tercihler yalnızca yerel `UserDefaults` (`settings.*`) altında saklanır; ağ veya telemetri yoktur.
+- **Yalnızca menü çubuğunda çalış:** `NSApp.setActivationPolicy(.accessory)` yalnızca Dock simgesini gizler; yetki yükseltmez, daemon kurmaz, erişilebilirlik/Full Disk Access istemez. Kapatıldığında `.regular` ile Dock simgesi geri gelir.
+- **Görünüm modu / tema / dil:** yalnızca arayüz görünürlüğünü ve metinleri değiştirir; güvenlik politikası, whitelist veya silme davranışı üzerinde etkisi yoktur. Karantina tercihleri yalnızca hedefi (Çöp Kutusu ↔ Karantina) değiştirir; onay ve denetim kaydı zorunluluğu her iki durumda da korunur.
+- Sistem geçmişi (`system-history.jsonl`) yalnızca sayısal metrikler ve donanım özeti içerir; dosya yolu, dosya adı veya kişisel içerik kaydetmez (en yoğun işlem adı ve CPU yüzdesi hariç — bu da yerel denetim amaçlıdır).

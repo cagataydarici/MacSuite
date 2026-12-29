@@ -2,9 +2,9 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.4.2 (Cosmic Glass arayüz + Karantina + Geliştirici Temizliği + Faz 1 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.5.0 (Liquid Glass arayüz + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina + Faz 1/2 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
-Arayüz dili: **CleanMyMac seviyesinde “Cosmic Glass”** — derin kozmik gradyan zemin ve aurora ışıltıları, cam paneller, parlayan gradyan ikon karoları, animasyonlu sağlık orbu, gradyan grafikler/butonlar. Açık/koyu tema dinamik token’larla desteklenir.
+Arayüz dili: **“Liquid Glass” (iOS 26 esintili)** — iOS renk dengesinde canlı palet, 6 katmanlı aurora zemini, renkli cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu ikon karoları, yaylı gradyan/cam butonlar, `matchedGeometryEffect` ile kayan kenar çubuğu seçimi, sayfa geçiş animasyonları. Açık/koyu/sistem teması Ayarlar’dan seçilir; “Hareketi Azalt” tüm animasyonları durdurur.
 
 ## Hızlı Başlangıç
 
@@ -12,31 +12,32 @@ Arayüz dili: **CleanMyMac seviyesinde “Cosmic Glass”** — derin kozmik gra
 ./scripts/make-app.sh      # Release derle + dist/MacSuite.app paketle (ad-hoc imza)
 open dist/MacSuite.app
 
-swift test                 # 41 birim testi
+swift test                 # 51 birim testi
 swift run temizmac scan    # Temizlik CLI'ı (temizmac)
 ```
 
-QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/MacSuiteApp` (`overview`, `processes`, `startup`, `storage`, `hardware`, `security`, `dashboard`, `cache`, `logs`, `developer`, `trash`, `quarantine`, `uninstaller`, `duplicates`, `reports`, `history`).
+QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/MacSuiteApp` (`overview`, `processes`, `startup`, `storage`, `hardware`, `security`, `dashboard`, `cache`, `logs`, `developer`, `trash`, `quarantine`, `uninstaller`, `duplicates`, `reports`, `history`, `settings`). Ek QA değişkenleri: `MACSUITE_HISTORY_TAB=system`, `MACSUITE_DUPLICATES_ROOT=<klasör>`, `MACSUITE_EXPORT_REPORT=<dosya>`.
 
-## Özellikler (v0.4.2)
+## Özellikler (v0.5.0)
 
 | Sayfa | Ne yapar | Durum |
 |---|---|---|
 | **Genel Bakış** | Canlı CPU (çekirdek barları), RAM/swap/baskı, disk + G/Ç hızı, ağ hızı, GPU adı; Charts ile 1dk/5dk/1sa/24sa/7g geçmiş; şeffaf sağlık skoru; en yoğun işlemler | ✅ |
 | **İşlemler** | 700+ süreç: CPU %, fiziksel bellek, thread, kullanıcı, durum, yol; arama/sıralama; SIGTERM/SIGKILL (onaylı); kritik/root/kendi süreç koruması | ✅ |
-| **Menü Çubuğu** | Menü çubuğunda canlı `CPU % · RAM %` (seçime göre Ağ/Disk/GPU); tıklanınca canlı panel: CPU/bellek/disk/ağ/GPU, sağlık skoru, gösterge seçimleri, 1/2/5 sn yenileme, "MacSuite'ı Aç"/"Çıkış"; ana pencere kapansa da çalışır | ✅ |
-| **Başlangıç** | Kullanıcı LaunchAgents (etkin + devre dışı), `/Library` ajanları/daemon'ları, Apple sistem öğeleri (opsiyonel), `sfltool dumpbtm` Giriş/Arka Plan öğeleri; yayıncı/imza analizi; kullanıcı ajanlarını güvenli ve geri alınabilir açma/kapama (onaylı, `DisabledLaunchAgents` yedeği + `launchctl`) | ✅ |
-| **Depolama** | Disk alanı; 19 kategori (Android SDK, Simülatör, Gradle/npm/pub/CocoaPods, Xcode DerivedData, iOS yedekleri, tarayıcı, İndirilenler/Belgeler/…, Çöp Kutusu, Homebrew); ≥500 MB büyük dosyalar | ✅ |
+| **Menü Çubuğu** | Liquid Glass panel: menü çubuğunda canlı `CPU % · RAM %` (seçime göre Ağ/Disk/GPU); cam istatistik kartı, gradyan metrik çipleri, sağlık rozeti, 1/2/5 sn yenileme, "MacSuite'ı Aç"/"Çıkış"; Ayarlar’dan **yalnızca menü çubuğunda çalış** (Dock simgesini gizle) | ✅ |
+| **Başlangıç** | Kullanıcı LaunchAgents (etkin + devre dışı), `/Library` ajanları/daemon'ları, Apple sistem öğeleri (opsiyonel), `sfltool dumpbtm` Giriş/Arka Plan öğeleri; yayıncı/imza analizi; kullanıcı ajanlarını güvenli ve geri alınabilir açma/kapama (onaylı, `DisabledLaunchAgents` yedeği + `launchctl`); **Başlangıç Yükü** halka göstergesi + gerekçeler (gerçek açılış süresi ölçülemez); BTM satırlarında **Sistem Ayarları** yönlendirmesi | ✅ |
+| **Depolama** | Disk alanı; 19 kategori (Android SDK, Simülatör, Gradle/npm/pub/CocoaPods, Xcode DerivedData, iOS yedekleri, tarayıcı, İndirilenler/Belgeler/…, Çöp Kutusu, Homebrew); ≥500 MB büyük dosyalar; **aşamalı ilerleme + İptal**; **Canvas Treemap (Alan Haritası)** — gradyan karolar, hover vurgusu, lejant | ✅ |
 | **Donanım** | Sistem/CPU/GPU (VRAM, Metal)/RAM/disk (SMART, SSD, veri yolu)/pil/ekranlar; sensörler dürüstçe "desteklenmiyor" | ✅ |
 | **Güvenlik** | FileVault, Firewall, Gatekeeper, SIP — salt okunur denetim + öneri | ✅ |
 | **Temizlik** (eski TemizMac) | Önbellek / Log / **Geliştirici** (Xcode DerivedData, npm, Gradle, Maven, pub, Cargo, Bun) / Çöp Kutusu taraması; güvenlik politikası (whitelist, symlink reddi), onaylı temizlik → **Karantina** (geri yüklenebilir), özet, geçmiş | ✅ |
 | **Karantina** | Geri yüklenebilir silme arşivi (`~/Library/Application Support/MacSuite/Quarantine/<uuid>/` + `.meta.json`); özet kartları, arşiv listesi (kategori ikonu, özgün yol, tarih/kaynak, boyut), tek tıkla **Geri Yükle**, onaylı **kalıcı sil** / **Tümünü Kalıcı Sil**, symlink reddi, audit log; CLI `clean --quarantine` | ✅ |
-| **Yinelenenler** | Seçilen klasörde boyut → ilk 64 KB → tam SHA-256 ile birebir aynı dosyalar; hard link farkındalığı (ek alan sayılmaz, silinemez), symlink/paket reddi, 100 KB/1 MB/10 MB eşiği, iptal + ilerleme, "Önerilen: sakla", kullanıcı seçimiyle onaylı Çöp Kutusu'na taşıma, audit log | ✅ |
-| **Uygulamalar** | Yüklü uygulamalar + gerçek boyutlar; bundle ID/isim ile artık planı; onaylı kaldırma → Çöp Kutusu; sistem/Apple koruması | ✅ |
+| **Yinelenenler** | **Çoklu klasör** (çipler + çoklu seçim + hızlı klasörler); birebir kopyalar (boyut → ilk 64 KB → tam SHA-256) + **benzer fotoğraflar (64 bit dHash, ≤ 10 bit)**; hard link farkındalığı, symlink/paket reddi, 100 KB/1 MB/10 MB eşiği, iptal + ilerleme, "Önerilen: sakla", onaylı Çöp Kutusu'na taşıma veya Ayarlar’dan **Karantina’ya taşıma**, audit log | ✅ |
+| **Uygulamalar** | Yüklü uygulamalar + gerçek boyutlar; bundle ID/isim ile artık planı; onaylı kaldırma → Çöp Kutusu (veya Ayarlar’dan **Karantina’ya taşıma**); sistem/Apple koruması | ✅ |
+| **Ayarlar** | Tema (Sistem/Açık/Koyu), görünüm modu (Basit/Gelişmiş), dil (Türkçe / English beta), canlı izleme aralığı (1/2/5 sn), yalnızca menü çubuğunda çalışma (Dock gizleme), Karantina tercihleri, hakkında/veri yolları; tümü yerel `UserDefaults` | ✅ |
 | **Raporlar** | Sistem, sağlık, metrikler, donanım, güvenlik, depolama, başlangıç, işlemler, temizlik geçmişi ve denetim kaydını tek raporda birleştirir; JSON / CSV / HTML dışa aktarma (`NSSavePanel`), bölüm önizlemesi (Hazır/Atlanır), `report.export` denetim kaydı | ✅ |
-| **Geçmiş** | Temizlik geçmişi (denetim kaydı) | ✅ |
+| **Geçmiş** | İki sekme: **Temizlik** (geçmiş kayıtları) ve **Sistem Geçmişi** (ilk örnek + 2 dakikalık aralıklarla sağlık/CPU/bellek/disk/donanım anlık görüntüleri, 7 gün; Charts grafikleri + donanım bağlam çipleri + son 40 kayıt) | ✅ |
 
-Planlananlar (Faz 2/3): Depolama Treemap/ilerleme-iptal, Duplicate Finder görsel benzerlik (perceptual hash) + çoklu klasör, Karantina'nın Duplicate Finder/Uninstaller entegrasyonu, MaintenanceEngine, Automation/Notifications, geçmiş arşivi (donanım/performans), TR/EN, SMC sensör adaptörü, Apple Silicon adaptörü, yalnızca menü çubuğunda çalışma modu. Ayrıntı: [ROADMAP.md](ROADMAP.md), [FEATURES.md](FEATURES.md).
+Planlananlar (Faz 2/3): İngilizce içerik çevirisinin tamamlanması, MaintenanceEngine, Automation/Notifications, Security Auditor genişletmeleri, SMC sensör adaptörü, Apple Silicon adaptörü, Raporlara karantina/sistem geçmişi bölümleri, Sunburst/klasör ağacı. Ayrıntı: [ROADMAP.md](ROADMAP.md), [FEATURES.md](FEATURES.md).
 
 ## Güvenlik İlkeleri (özet)
 
@@ -45,7 +46,8 @@ Planlananlar (Faz 2/3): Depolama Treemap/ilerleme-iptal, Duplicate Finder görse
 - Kritik süreçler (kernel_task, launchd, WindowServer, loginwindow, root süreçler, kendi süreci) sonlandırılamaz.
 - Sistem uygulamaları (`/System/`, `com.apple.*`) kaldırılamaz; varsayılan olarak gizlidir.
 - Başlangıç öğelerinde yalnızca kullanıcı LaunchAgent'ları açılıp kapatılabilir; devre dışı bırakma plist'i silmez, `DisabledLaunchAgents` klasörüne taşır. `/Library` ve Apple öğeleri salt okunurdur.
-- TCC/SIP/Gatekeeper aşılmaz; ayarlar değiştirilmez; root daemon yok; kabuk komutu kullanılmaz.
+- TCC/SIP/Gatekeeper aşılmaz; ayarlar değiştirilmez; root daemon yok; kabuk komutu kullanılmaz. Ayarlar’daki Karantina tercihleri yalnızca hedefi (Çöp Kutusu ↔ Karantina) değiştirir; onay ve denetim kaydı korunur.
+- “Yalnızca menü çubuğunda çalış” sadece Dock simgesini gizler (`NSApp.setActivationPolicy(.accessory)`); yetki yükseltmez.
 - Tüm işlemler `~/Library/Logs/MacSuite/history.jsonl` ve `audit.jsonl`'a yazılır.
 - Ayrıntı: [SECURITY.md](SECURITY.md)
 
@@ -53,15 +55,17 @@ Planlananlar (Faz 2/3): Depolama Treemap/ilerleme-iptal, Duplicate Finder görse
 
 ```text
 Sources/
-  MacSuiteCore/    SystemMonitor, HealthScore, ProcessManager, StartupManager, HardwareDiagnostics,
-                   StorageAnalyzer, DiskUsage, AppUninstaller, SecurityAuditor, DuplicateFinder,
-                   AuditLog, MetricsHistory, MenuBarSummary, ReportBuilder/ReportExporter, QuarantineStore
+  MacSuiteCore/    SystemMonitor, HealthScore, ProcessManager, StartupManager, StartupLoadAnalyzer,
+                   HardwareDiagnostics, StorageAnalyzer, TreemapLayout, DiskUsage, AppUninstaller,
+                   SecurityAuditor, DuplicateFinder + PerceptualHash, AuditLog, MetricsHistory,
+                   SystemHistoryStore, MenuBarSummary, ReportBuilder/ReportExporter, QuarantineStore
                    + temizlik (Scanner, SafetyPolicy, Cleaner, Models)
-  MacSuiteApp/     SwiftUI: MenuBarModel/MenuBarPanel (MenuBarExtra), OverviewView, ProcessesView,
-                   StartupView, StorageView, HardwareView, SecurityView, UninstallerView,
-                   DuplicatesView, ReportsView, QuarantineView, DashboardView (Temizlik), HistoryView
+  MacSuiteApp/     SwiftUI: AppSettings, MenuBarModel/MenuBarPanel (MenuBarExtra), OverviewView,
+                   ProcessesView, StartupView, StorageView (Treemap), HardwareView, SecurityView,
+                   UninstallerView, DuplicatesView, ReportsView, QuarantineView, SettingsView,
+                   DashboardView (Temizlik), HistoryView
   temizmac/        CLI (scan / clean / history)
-Tests/MacSuiteCoreTests/   41 test
+Tests/MacSuiteCoreTests/   51 test
 Support/           Info.plist, AppIcon.icns
 scripts/           make-app.sh, make-icon.swift
 ```

@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 public enum StartupItemKind: String, Codable, Sendable, CaseIterable {
@@ -236,7 +237,9 @@ public final class StartupManager {
             }
         }
 
-        if includeBTM, !isTestEnvironment, let output = Self.runProcessText("/usr/bin/sfltool", ["dumpbtm"]) {
+        // `sfltool dumpbtm` bazı sistemlerde (yüksek yük / servis gecikmesi) dakikalarca yanıt vermeyebilir;
+        // 8 sn zaman aşımıyla sınırlanır, yanıt gelmezse BTM bölümü atlanır ve diğer öğeler gösterilir.
+        if includeBTM, !isTestEnvironment, let output = Self.runProcessText("/usr/bin/sfltool", ["dumpbtm"], timeout: 8) {
             items.append(contentsOf: Self.parseBTMItems(output))
         }
 
@@ -534,7 +537,8 @@ public final class StartupManager {
             "/usr/bin/codesign",
             ["-dv", "--verbose=2", executablePath],
             mergeStandardError: true,
-            requireZeroExit: false
+            requireZeroExit: false,
+            timeout: 5
         ) {
             if text.contains("not signed at all") {
                 result = SignatureInfo(publisher: nil, unsigned: true, adHoc: false)
@@ -562,11 +566,11 @@ public final class StartupManager {
 
     private func runLaunchctl(_ arguments: [String]) -> Bool {
         if let launchctlRunner { return launchctlRunner(arguments) }
-        return Self.runProcessText("/bin/launchctl", arguments) != nil
+        return Self.runProcessText("/bin/launchctl", arguments, timeout: 6) != nil
     }
 
     private static func launchctlLoadedLabels() -> Set<String> {
-        guard let output = runProcessText("/bin/launchctl", ["list"]) else { return [] }
+        guard let output = runProcessText("/bin/launchctl", ["list"], timeout: 4) else { return [] }
         return parseLaunchctlList(output)
     }
 
@@ -574,7 +578,8 @@ public final class StartupManager {
         _ path: String,
         _ arguments: [String],
         mergeStandardError: Bool = false,
-        requireZeroExit: Bool = true
+        requireZeroExit: Bool = true,
+        timeout: TimeInterval? = nil
     ) -> String? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)
@@ -591,8 +596,33 @@ public final class StartupManager {
         } catch {
             return nil
         }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+
+        final class OutputBox: @unchecked Sendable {
+            var data = Data()
+        }
+        let box = OutputBox()
+        let readDone = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .utility).async {
+            box.data = pipe.fileHandleForReading.readDataToEndOfFile()
+            readDone.signal()
+        }
+
+        if let timeout {
+            let deadline = Date().addingTimeInterval(max(0.1, timeout))
+            while process.isRunning && Date() < deadline {
+                usleep(20_000)
+            }
+            if process.isRunning {
+                process.terminate()
+                usleep(150_000)
+                if process.isRunning {
+                    kill(process.processIdentifier, SIGKILL)
+                }
+            }
+        }
         process.waitUntilExit()
+        readDone.wait()
+        let data = box.data
         if requireZeroExit, process.terminationStatus != 0 { return nil }
         return String(data: data, encoding: .utf8)
     }

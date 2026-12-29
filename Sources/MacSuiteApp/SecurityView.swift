@@ -46,8 +46,8 @@ struct SecurityView: View {
 
     private var header: some View {
         PageHeader(
-            title: "Güvenlik",
-            subtitle: "Yerel güvenlik durumu · salt okunur denetim",
+            title: L("Güvenlik", "Security"),
+            subtitle: L("Yerel güvenlik durumu · salt okunur denetim", "Local security posture · read-only audit"),
             systemImage: "lock.shield.fill",
             colors: BrandPalette.cool
         ) {

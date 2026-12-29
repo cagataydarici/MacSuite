@@ -2,42 +2,24 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var settings: AppSettings
 
     var body: some View {
         NavigationSplitView {
             SidebarView()
         } detail: {
-            Group {
-                switch model.activeSection {
-                case .overview:
-                    OverviewView()
-                case .processes:
-                    ProcessesView()
-                case .startup:
-                    StartupView()
-                case .storage:
-                    StorageView()
-                case .hardware:
-                    HardwareView()
-                case .security:
-                    SecurityView()
-                case .uninstaller:
-                    UninstallerView()
-                case .duplicates:
-                    DuplicatesView()
-                case .history:
-                    HistoryView()
-                case .reports:
-                    ReportsView()
-                case .quarantine:
-                    QuarantineView()
-                default:
-                    DashboardView(section: model.activeSection)
-                }
+            ZStack {
+                detailView
+                    .id(model.activeSection)
+                    .transition(.opacity.combined(with: .scale(scale: 0.985, anchor: .top)))
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .animation(.easeInOut(duration: 0.28), value: model.activeSection)
+            .id(settings.language)
         }
         .task {
             model.start()
+            settings.applyActivationPolicy()
         }
         .alert("Temizlik onayı", isPresented: $model.showCleanConfirmation) {
             Button("Vazgeç", role: .cancel) {}
@@ -53,6 +35,7 @@ struct ContentView: View {
         .sheet(isPresented: $model.showCleanSummary) {
             CleanSummaryView()
                 .environmentObject(model)
+                .environmentObject(settings)
         }
         .alert("Bilgi", isPresented: $model.showOperationMessage) {
             Button("Tamam", role: .cancel) {}
@@ -76,6 +59,38 @@ struct ContentView: View {
             }
         } message: {
             Text(model.quarantinePurgeAllMessage)
+        }
+    }
+
+    @ViewBuilder
+    private var detailView: some View {
+        switch model.activeSection {
+        case .overview:
+            OverviewView()
+        case .processes:
+            ProcessesView()
+        case .startup:
+            StartupView()
+        case .storage:
+            StorageView()
+        case .hardware:
+            HardwareView()
+        case .security:
+            SecurityView()
+        case .uninstaller:
+            UninstallerView()
+        case .duplicates:
+            DuplicatesView()
+        case .history:
+            HistoryView()
+        case .reports:
+            ReportsView()
+        case .quarantine:
+            QuarantineView()
+        case .settings:
+            SettingsView()
+        default:
+            DashboardView(section: model.activeSection)
         }
     }
 }

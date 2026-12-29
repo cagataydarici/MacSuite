@@ -30,7 +30,7 @@ struct DashboardView: View {
 
     private var header: some View {
         PageHeader(
-            eyebrow: "MACSUITE · TEMİZLİK",
+            eyebrow: L("MACSUITE · TEMİZLİK", "MACSUITE · CLEANUP"),
             title: section.title,
             subtitle: sectionSubtitle,
             systemImage: section.systemImage,
@@ -60,15 +60,15 @@ struct DashboardView: View {
     private var sectionSubtitle: String {
         switch section {
         case .dashboard:
-            return "Mac'in için güvenli temizlik — tamamen kendi kontrolünde."
+            return L("Mac'in için güvenli temizlik — tamamen kendi kontrolünde.", "Safe cleaning for your Mac — fully under your control.")
         case .cache:
-            return "Uygulama önbellekleri. Silinirse yeniden oluşturulur veya indirilir."
+            return L("Uygulama önbellekleri. Silinirse yeniden oluşturulur veya indirilir.", "Application caches. Recreated or downloaded again when removed.")
         case .logs:
-            return "Uygulama ve sistem logları. Güvenle silinebilir."
+            return L("Uygulama ve sistem logları. Güvenle silinebilir.", "Application and system logs. Safe to remove.")
         case .developer:
-            return "Geliştirici araç zinciri önbellekleri. Silinirse yeniden oluşturulur veya indirilir."
+            return L("Geliştirici araç zinciri önbellekleri. Silinirse yeniden oluşturulur veya indirilir.", "Developer toolchain caches. Recreated or downloaded again when removed.")
         case .trash:
-            return "Çöp Kutusu içeriği. Boşaltmak kalıcıdır; dikkatle kullanılmalıdır."
+            return L("Çöp Kutusu içeriği. Boşaltmak kalıcıdır; dikkatle kullanılmalıdır.", "Trash contents. Emptying is permanent; use with care.")
         default:
             return ""
         }
