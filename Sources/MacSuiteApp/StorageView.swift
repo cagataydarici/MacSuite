@@ -1,8 +1,11 @@
+import AppKit
 import SwiftUI
 import MacSuiteCore
 
 struct StorageView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var selectedDetail: StorageCategoryDetail?
+    @State private var loadingCategoryID: String?
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -31,6 +34,25 @@ struct StorageView: View {
         }
         .background { AppBackdrop() }
         .task { model.scanStorage() }
+        .sheet(isPresented: Binding(
+            get: { selectedDetail != nil },
+            set: { if !$0 { selectedDetail = nil } }
+        )) {
+            if let detail = selectedDetail {
+                StorageCategoryDetailSheet(detail: detail)
+            }
+        }
+    }
+
+    private func loadDetail(for category: StorageCategoryResult) {
+        loadingCategoryID = category.id
+        Task {
+            let detail = await Task.detached(priority: .userInitiated) {
+                StorageAnalyzer().detail(for: category)
+            }.value
+            selectedDetail = detail
+            loadingCategoryID = nil
+        }
     }
 
     private var header: some View {
@@ -190,6 +212,29 @@ struct StorageView: View {
                                 .font(.caption2)
                                 .foregroundStyle(category.isAccessible ? Color.secondary : Palette.warning)
                         }
+
+                        Button {
+                            loadDetail(for: category)
+                        } label: {
+                            if loadingCategoryID == category.id {
+                                ProgressView().controlSize(.mini).frame(width: 58, height: 22)
+                            } else {
+                                HStack(spacing: 4) {
+                                    Text(L("İncele", "Inspect"))
+                                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 7.5, weight: .bold))
+                                }
+                                .foregroundStyle(Palette.accent)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                                .background(Palette.accent.opacity(0.10), in: Capsule())
+                                .overlay(Capsule().strokeBorder(Palette.accent.opacity(0.28), lineWidth: 0.7))
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(loadingCategoryID != nil)
+                        .help(L("Kategori içeriğini dosya ve klasörleriyle incele", "Inspect category contents as files and folders"))
                     }
 
                     GradientProgressBar(
@@ -264,5 +309,154 @@ struct StorageView: View {
         }
         .padding(16)
         .glassCard()
+    }
+}
+
+
+// MARK: - Kategori içerik detayı (dosya/klasör kırılımı)
+
+struct StorageCategoryDetailSheet: View {
+    let detail: StorageCategoryDetail
+    @Environment(\.dismiss) private var dismiss
+
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.dateFormat = "dd.MM.yyyy HH:mm"
+        return formatter
+    }()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                IconTile(systemName: "folder.fill", colors: storageCategoryColors(detail.categoryID), size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 7) {
+                        Text(detail.title)
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                        Badge(
+                            text: detail.accessible ? L("Erişilebilir", "Accessible") : L("Erişim yok", "No access"),
+                            systemImage: detail.accessible ? "checkmark.circle.fill" : "lock.fill",
+                            tint: detail.accessible ? BrandPalette.success : Palette.warning
+                        )
+                    }
+                    Text(detail.rootDisplayPath)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .textSelection(.enabled)
+                }
+                Spacer()
+                Button(L("Kapat", "Close")) { dismiss() }
+                    .buttonStyle(GlassButtonStyle())
+                    .keyboardShortcut(.cancelAction)
+            }
+
+            if let message = detail.message {
+                Label(message, systemImage: "info.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if !detail.accessible {
+                StateView(
+                    icon: "lock.shield",
+                    title: L("Bu klasör okunamadı", "This folder could not be read"),
+                    message: detail.message ?? L("macOS izinleri bu konuma erişimi kısıtlıyor. Sistem Ayarları'ndan ilgili izni verebilirsin.", "macOS permissions restrict access to this location. You can grant access in System Settings."),
+                    tint: BrandPalette.steel
+                )
+                .glassCard()
+            } else if detail.entries.isEmpty {
+                StateView(
+                    icon: "checkmark.seal",
+                    title: L("Öğe bulunamadı", "No items found"),
+                    message: L("Bu kategori klasöründe ölçülebilir dosya veya alt klasör yok.", "No measurable files or subfolders in this category folder."),
+                    tint: BrandPalette.success
+                )
+                .glassCard()
+            } else {
+                VStack(spacing: 0) {
+                    HStack(spacing: 10) {
+                        Text(L("ÖĞE", "ITEM"))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(L("BOYUT", "SIZE"))
+                            .frame(width: 86, alignment: .trailing)
+                        Color.clear.frame(width: 64)
+                    }
+                    .font(.system(size: 8.5, weight: .heavy, design: .rounded))
+                    .tracking(0.9)
+                    .foregroundStyle(.secondary.opacity(0.8))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+
+                    Divider()
+
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(detail.entries.enumerated()), id: \.element.id) { index, entry in
+                                entryRow(entry)
+                                if index < detail.entries.count - 1 {
+                                    Divider().padding(.leading, 52)
+                                }
+                            }
+                        }
+                    }
+                    .frame(maxHeight: 330)
+                }
+                .glassCard()
+            }
+
+            Text(L(
+                "Yalnızca ilk doğrudan alt öğeler listelenir; işlem salt okunurdur. Silme/temizleme için ilgili kategori sayfasını veya Depolama dışındaki temizlik akışını kullan.",
+                "Only direct children are listed; this view is read-only. For cleanup, use the related category page or cleanup flow."
+            ))
+            .font(.system(size: 9.5))
+            .foregroundStyle(.secondary)
+        }
+        .padding(22)
+        .frame(width: 620, height: 540)
+        .background { AppBackdrop() }
+    }
+
+    private func entryRow(_ entry: StorageDetailEntry) -> some View {
+        HStack(spacing: 10) {
+            IconTile(
+                systemName: entry.isDirectory ? "folder.fill" : "doc.fill",
+                colors: entry.isDirectory ? BrandPalette.sunset : BrandPalette.cool,
+                size: 28
+            )
+            VStack(alignment: .leading, spacing: 1) {
+                Text(entry.name)
+                    .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text(entry.modifiedAt.map { Self.dateFormatter.string(from: $0) } ?? entry.displayPath)
+                    .font(.system(size: 9.5))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            Spacer(minLength: 8)
+            Text(ByteFormatter.string(entry.bytes))
+                .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(width: 86, alignment: .trailing)
+            Button {
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: entry.path)])
+            } label: {
+                Image(systemName: "folder")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 24)
+                    .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .frame(width: 64)
+            .help(L("Finder'da göster", "Reveal in Finder"))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
     }
 }

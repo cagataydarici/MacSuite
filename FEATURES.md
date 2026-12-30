@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.7.0)
+# MacSuite — Özellik Matrisi (v0.8.0)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -38,6 +38,7 @@ Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlan
 | Klasör türü dağılımı / boyut sıralı liste | ✅ | Kategoriler + büyük dosyalar |
 | Eski dosya, erişim/değiştirme filtresi, gizli dosyalar | ⬜ | |
 | Yinelenen dosyalar (SHA-256, perceptual hash) | ⬜ | Faz 2 |
+| Kategori içi dosya/klasör inceleme | ✅ | `StorageAnalyzer.detail(for:)`: doğrudan alt öğeler, gerçek boyut, symlink atlama, erişim yok / öğe yok durumları; `StorageCategoryDetailSheet` ile Finder’da Göster |
 | Treemap / Sunburst / klasör ağacı | ✅ | `TreemapLayout.squarify` (saf geometri) + `StorageTreemapCard` Canvas gradyan karolar, etiketler, hover vurgusu ve lejant; Sunburst/klasör ağacı ⬜ |
 | Tarama ilerlemesi + iptal | ✅ | 4’lü kategori grupları + büyük dosya aşaması; aşama metni, ilerleme çubuğu ve İptal; iptalde mevcut sonuç korunur |
 | APFS volume bilgileri, harici diskler | 🟡 | Tek volume özeti; çoklu disk/APFS detayı yok |
@@ -72,7 +73,7 @@ Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlan
 ## 8. App Uninstaller — ✅/🟡
 | Özellik | Durum | Not |
 |---|---|---|
-| Kurulu uygulamalar, boyut, bundle ID, sürüm | ✅ | `/Applications`, `~/Applications`, `/System/Applications` |
+| Kurulu uygulamalar, boyut, bundle ID, sürüm | ✅ | `/Applications`, `~/Applications`, `/System/Applications`; **sıralama** (Boyut/İsim/Tarih), arama, sistem filtresi; **detay sayfası** (`UninstallDetailSheet`: simge, sürüm, boyut, tarih, artık kapsam listesi, kaldırılacak toplam, Çöp/Karantina açıklaması) |
 | Artık dosyalar (App Support, Prefs, Caches, Logs, Saved State, Containers, Group Containers, Launch Agents, Scripts, HTTPStorages, WebKit) | ✅ | Bundle ID + isim eşleşmesi |
 | Kaldırma ön izlemesi (onay metni), Çöp Kutusu'na taşıma, audit log | ✅ | Ayarlar › “Kaldırılan uygulamaları Karantina’ya taşı” açıksa `uninstallToQuarantine` (geri yüklenebilir) |
 | Sistem/Apple uygulama koruması | ✅ | "Sistem uygulamalarını göster" varsayılan kapalı |

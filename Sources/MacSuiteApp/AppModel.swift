@@ -78,6 +78,21 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
+enum AppSortOrder: String, CaseIterable, Identifiable {
+    case size
+    case name
+    case modified
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .size: return L("Boyut", "Size")
+        case .name: return L("İsim", "Name")
+        case .modified: return L("Tarih", "Date")
+        }
+    }
+}
+
 struct StartupToggleRequest: Identifiable, Equatable {
     let id: String
     let item: StartupItem
@@ -146,7 +161,11 @@ final class AppModel: ObservableObject {
     @Published var installedApps: [InstalledApp] = []
     @Published var isLoadingApps = false
     @Published var appSearchText = ""
+    @Published var appSort: AppSortOrder = .size
     @Published var showSystemApps = false
+    @Published var uninstallDetailApp: InstalledApp?
+    @Published var uninstallDetailPlan: AppUninstallPlan?
+    @Published var isLoadingUninstallDetail = false
     @Published var uninstallPlan: AppUninstallPlan?
     @Published var showUninstallConfirmation = false
     @Published var showUninstallSummary = false
@@ -309,12 +328,33 @@ final class AppModel: ObservableObject {
 
     var filteredApps: [InstalledApp] {
         let query = appSearchText.trimmingCharacters(in: .whitespaces).lowercased()
-        return installedApps.filter { app in
+        let filtered = installedApps.filter { app in
             if !showSystemApps && app.isSystem { return false }
             if query.isEmpty { return true }
             return app.name.lowercased().contains(query)
                 || (app.bundleID ?? "").lowercased().contains(query)
                 || app.path.lowercased().contains(query)
+        }
+        switch appSort {
+        case .size:
+            return filtered.sorted { lhs, rhs in
+                if lhs.isSystem != rhs.isSystem { return !lhs.isSystem }
+                if lhs.bytes != rhs.bytes { return lhs.bytes > rhs.bytes }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
+        case .name:
+            return filtered.sorted { lhs, rhs in
+                if lhs.isSystem != rhs.isSystem { return !lhs.isSystem }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
+        case .modified:
+            return filtered.sorted { lhs, rhs in
+                if lhs.isSystem != rhs.isSystem { return !lhs.isSystem }
+                let left = lhs.modifiedAt ?? .distantPast
+                let right = rhs.modifiedAt ?? .distantPast
+                if left != right { return left > right }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
         }
     }
 
@@ -955,7 +995,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.7.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.8.0"
     }
 
     func refreshAuditLog() {
@@ -1275,6 +1315,27 @@ final class AppModel: ObservableObject {
                 self?.isLoadingApps = false
             }
         }
+    }
+
+    func loadUninstallDetails(for app: InstalledApp) {
+        guard uninstallDetailApp?.id != app.id || uninstallDetailPlan == nil else { return }
+        uninstallDetailApp = app
+        uninstallDetailPlan = nil
+        isLoadingUninstallDetail = true
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let plan = AppUninstaller().plan(for: app)
+            await MainActor.run { [weak self] in
+                guard let self, self.uninstallDetailApp?.id == app.id else { return }
+                self.uninstallDetailPlan = plan
+                self.isLoadingUninstallDetail = false
+            }
+        }
+    }
+
+    func clearUninstallDetail() {
+        uninstallDetailApp = nil
+        uninstallDetailPlan = nil
+        isLoadingUninstallDetail = false
     }
 
     func requestUninstall(_ app: InstalledApp) {

@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## [0.8.0] — 2026-12-30 — "Faz 3: Depolama 2.0 + Uygulama Yöneticisi 2.0"
+### Eklendi
+- **Depolama kategori içi inceleme:** `StorageAnalyzer.detail(for:maxEntries:maxChildren:)` bir kategorinin doğrudan altındaki dosya/klasörleri gerçek boyutlarıyla (`du -sk` / allocated size) listeler; symlink’leri atlar, ilk 48 öğeyi inceler, erişim yoksa dürüstçe “Erişim yok” mesajı döner. Depolama sayfasındaki her kategori satırında **İncele** düğmesi ile `StorageCategoryDetailSheet` açılır: klasör/dosya satırları, boyut, değiştirilme tarihi, **Finder’da Göster** ve salt-okunur açıklama. Yükleniyor / erişim yok / öğe yok durumları `StateView` ile.
+- **Uygulama Yöneticisi 2.0:** uygulama listesi artık **sıralanabilir** (Boyut / İsim / Tarih — `AppSortOrder`, cam segment kontrol) ve arama + sistem filtresi korunur; yükleme/boş sonuç durumları `StateView` ile. Her satırda **İncele** düğmesi.
+- **Uygulama Detay sayfası (`UninstallDetailSheet`):** büyük uygulama simgesi, sürüm/bundle ID/yol, uygulama boyutu, değiştirilme tarihi, artık dosya sayısı + toplam; **kaldırılacak kapsam** listesi (tür, yol, boyut) arka planda `AppUninstaller.plan(for:)` ile hesaplanır; Çöp Kutusu / Karantina tercihine göre açıklama; sistem uygulamalarında koruma rozeti; “Kaldır…” onay akışını başlatır.
+- **2 yeni test** (`StorageDetailTests`: gerçek çocuklar + boyut sıralaması + symlink atlama; `maxEntries/maxChildren` sınırı + olmayan klasör erişilemez) → toplam **57 test**.
+- Uygulamalar sayfası cam sıralama kontrolü ve `StateView` ile ekran görüntüsünde doğrulandı; sürüm 0.8.0 (build 17).
+
 ## [0.7.0] — 2026-12-30 — "Akıllı Komuta Merkezi" (Faz 0–2)
 ### Eklendi
 - **Core — `RecommendationEngine`:** gerçek tarama verisinden (`ScanReport`, büyük dosyalar, yinelenen tarama sonucu, karantina) öncelikli temizlik önerileri üretir; her öneride başlık, açıklama, gerçek depolama etkisi, öğe sayısı, hedef ve ikon vardır. Bayat öğe notu (7 gün+) gerçek `modifiedAt` verisinden gelir; boş kategoriler için öneri üretilmez.

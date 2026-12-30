@@ -1,4 +1,12 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.7.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.8.0)
+
+## ✅ Tamamlananlar (v0.8.0 — Faz 3: Depolama 2.0 + Uygulama Yöneticisi 2.0)
+- [x] `StorageDetail.swift`: kategori doğrudan alt öğeleri (dosya/klasör), gerçek `du -sk`/tahsis boyutu, symlink atlama, `maxEntries/maxChildren`, dürüst erişim mesajı
+- [x] Depolama: her kategori satırında **İncele** → `StorageCategoryDetailSheet` (boyut, tarih, Finder’da Göster, StateView durumları, salt-okunur not)
+- [x] Uygulamalar: `AppSortOrder` (Boyut / İsim / Tarih) + `GlassSegmentedControl`; `StateView` yükleme/boş durumları; satırlarda **İncele**
+- [x] `UninstallDetailSheet`: simge, sürüm/bundle ID/yol, boyut, tarih, artık özeti, kaldırılacak kapsam listesi, Çöp/Karantina tercihine göre açıklama, sistem koruması, “Kaldır…” onayı
+- [x] `StorageDetailTests` (2 test) → **57/57 test**; Uygulamalar sayfası ekran görüntüsüyle doğrulandı; sürüm 0.8.0 (build 17); dokümanlar; git commit
+- [ ] **Sıradaki:** Faz 4 (Sistem İzleyici hub’ı, Başlangıç cilası, sınırlı Gizlilik merkezi) + Faz 5 (Ayarlar 2.0, durumlar, erişilebilirlik, final cila)
 
 ## ✅ Tamamlananlar (v0.7.0 — Akıllı Komuta Merkezi, Faz 0–2)
 - [x] **Faz 0:** `Components.swift` (ortak `StateView`, Akıllı Taraç kartları, öneri renkleri); tipografi sadeleştirildi (48 pt başlık ikonu, 27 pt SF Pro bold başlık, 21 pt semibold metrikler, 12–12.5 pt butonlar)
