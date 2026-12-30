@@ -19,6 +19,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     case duplicates
     case history
     case reports
+    case privacy
     case settings
 
     var id: String { rawValue }
@@ -26,7 +27,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     var title: String {
         switch self {
         case .overview: return L("Genel Bakış", "Overview")
-        case .processes: return L("İşlemler", "Processes")
+        case .processes: return L("Sistem İzleyici", "System Monitor")
         case .startup: return L("Başlangıç", "Startup")
         case .storage: return L("Depolama", "Storage")
         case .hardware: return L("Donanım", "Hardware")
@@ -41,6 +42,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .duplicates: return L("Yinelenenler", "Duplicates")
         case .history: return L("Geçmiş", "History")
         case .reports: return L("Raporlar", "Reports")
+        case .privacy: return L("Gizlilik", "Privacy")
         case .settings: return L("Ayarlar", "Settings")
         }
     }
@@ -48,7 +50,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     var systemImage: String {
         switch self {
         case .overview: return "gauge"
-        case .processes: return "cpu"
+        case .processes: return "waveform.path.ecg"
         case .startup: return "power"
         case .storage: return "internaldrive"
         case .hardware: return "desktopcomputer"
@@ -63,6 +65,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .duplicates: return "doc.on.doc"
         case .history: return "clock.arrow.circlepath"
         case .reports: return "square.and.arrow.up"
+        case .privacy: return "hand.raised"
         case .settings: return "gearshape"
         }
     }
@@ -185,6 +188,13 @@ final class AppModel: ObservableObject {
     @Published var lastDuplicateRemoval: DuplicateRemovalOutcome?
     @Published var lastDuplicateUsedQuarantine = false
 
+    // MARK: - Gizlilik (sınırlı tarayıcı önbelleği)
+
+    @Published var privacyEntries: [BrowserCacheEntry] = []
+    @Published var isScanningPrivacy = false
+    @Published var privacyEntryToQuarantine: BrowserCacheEntry?
+    @Published var showPrivacyConfirmation = false
+
     // MARK: - Sistem geçmişi arşivi
 
     @Published var systemHistory: [SystemSnapshotRecord] = []
@@ -198,6 +208,77 @@ final class AppModel: ObservableObject {
     @Published var quarantineEntryToPurge: QuarantineEntry?
     @Published var showQuarantinePurgeConfirmation = false
     @Published var showQuarantinePurgeAllConfirmation = false
+
+    // MARK: - Gizlilik eylemleri
+
+    var privacyReclaimableBytes: Int64 {
+        privacyEntries.filter(\.accessible).reduce(0) { $0 + $1.bytes }
+    }
+
+    var privacyConfirmationMessage: String {
+        guard let entry = privacyEntryToQuarantine else { return "" }
+        return L(
+            "\(entry.browserName) önbelleği (\(ByteFormatter.string(entry.bytes))) MacSuite Karantinası'na taşınacak. Önbellek yeniden oluşturulabilir; çerez, geçmiş, parola ve oturum verileri etkilenmez.",
+            "\(entry.browserName) cache (\(ByteFormatter.string(entry.bytes))) will move to MacSuite Quarantine. Cache is recreatable; cookies, history, passwords and sessions are unaffected."
+        )
+    }
+
+    func scanPrivacy() {
+        guard !isScanningPrivacy else { return }
+        isScanningPrivacy = true
+        Task.detached(priority: .utility) { [weak self] in
+            let entries = PrivacyScanner().scan()
+            await MainActor.run { [weak self] in
+                self?.privacyEntries = entries
+                self?.isScanningPrivacy = false
+            }
+        }
+    }
+
+    func requestPrivacyQuarantine(_ entry: BrowserCacheEntry) {
+        guard entry.accessible, entry.bytes > 0 else { return }
+        privacyEntryToQuarantine = entry
+        showPrivacyConfirmation = true
+    }
+
+    func performPrivacyQuarantine() {
+        guard let entry = privacyEntryToQuarantine else { return }
+        privacyEntryToQuarantine = nil
+        showPrivacyConfirmation = false
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let url = URL(fileURLWithPath: entry.path)
+            let policy = SafetyPolicy()
+            var message: String
+            var success = false
+            if let error = policy.validate(url) {
+                message = error.localizedDescription
+            } else {
+                let outcome = QuarantineStore().quarantine(
+                    [QuarantineRequest(url: url, byteSize: entry.bytes, category: "Gizlilik")],
+                    source: "privacy"
+                )
+                if outcome.moved.count == 1 {
+                    success = true
+                    message = L("\(entry.browserName) önbelleği Karantina'ya taşındı.", "\(entry.browserName) cache moved to Quarantine.")
+                } else {
+                    message = outcome.failures.first?.message ?? L("Taşınamadı.", "Could not move.")
+                }
+            }
+            AuditLog().append(AuditRecord(
+                operation: "privacy.quarantine",
+                detail: entry.browserName,
+                success: success,
+                bytes: success ? entry.bytes : nil
+            ))
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.refreshQuarantine()
+                self.scanPrivacy()
+                self.operationMessage = message
+                self.showOperationMessage = true
+            }
+        }
+    }
 
     // MARK: - Raporlar
 
@@ -234,7 +315,7 @@ final class AppModel: ObservableObject {
 
     var sectionItems: [ScanItem] {
         switch activeSection {
-        case .dashboard, .history, .reports, .overview, .processes, .startup, .storage, .hardware, .security, .uninstaller, .duplicates, .quarantine, .settings:
+        case .dashboard, .history, .reports, .overview, .processes, .startup, .storage, .hardware, .security, .uninstaller, .duplicates, .quarantine, .privacy, .settings:
             return report.items
         case .cache:
             return report.items(in: .cache)
@@ -995,7 +1076,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.8.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.9.0"
     }
 
     func refreshAuditLog() {

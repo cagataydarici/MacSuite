@@ -83,6 +83,12 @@
 - **Çöp Kutusu ayrımı:** `category == .trash` öğeleri `useQuarantine` seçeneğinden bağımsız olarak karantinaya alınmaz; kalıcı silme yine `allowPermanentTrash` / açık onay gerektirir.
 - **Sınır:** Karantinadaki öğeler kalıcı silinene kadar diskte yer kaplar; otomatik yaş bazlı temizleme yoktur (bilinçli olarak kullanıcıya bırakılmıştır).
 
+## 13a. Gizlilik Merkezi Sınırı (PrivacyScanner)
+- Yalnızca 6 bilinen tarayıcının `~/Library/Caches` altındaki önbellek klasörleri ölçülür ve isteğe bağlı olarak Karantina'ya taşınır.
+- **Çerez, gezinme/indirme geçmişi, parolalar, oturum token'ları, Keychain ve profil verileri okunmaz, listelenmez, kopyalanmaz veya silinmez.** Bu kategoriler güvenlik ilkesi gereği desteklenmez.
+- Taşıma öncesi `SafetyPolicy.validate` çalışır; işlem onay alert'i ister ve `audit.jsonl`'a `privacy.quarantine` olarak yazılır.
+- Erişilemeyen klasörlerde (ör. TCC korumalı Safari önbelleği) hiçbir işlem yapılmaz; arayüz “erişim yok” gösterir.
+
 ## 13. Ayarlar, Dil ve Menü Çubuğu Modu
 - Tüm tercihler yalnızca yerel `UserDefaults` (`settings.*`) altında saklanır; ağ veya telemetri yoktur.
 - **Yalnızca menü çubuğunda çalış:** `NSApp.setActivationPolicy(.accessory)` yalnızca Dock simgesini gizler; yetki yükseltmez, daemon kurmaz, erişilebilirlik/Full Disk Access istemez. Kapatıldığında `.regular` ile Dock simgesi geri gelir.

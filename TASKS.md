@@ -1,4 +1,13 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.8.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.9.0)
+
+## ✅ Tamamlananlar (v0.9.0 — Faz 4: Sistem İzleyici + Başlangıç cilası + sınırlı Gizlilik)
+- [x] Sistem İzleyici hub: kenar çubuğu “Sistem İzleyici”, başlıkta Süreçler / Bellek cam segmenti
+- [x] Bellek sekmesi: Kullanılan / Baskı / Swap kartları, 2 dakikalık canlı bellek grafiği, Wired/Sıkıştırılmış/Önbellek/Boş çipleri, en çok bellek kullanan 6 işlem, sahte RAM temizliği yapılmadığına dair dürüst not
+- [x] Başlangıç: `.app` paketlerinde gerçek uygulama simgesi (`NSWorkspace.icon(forFile:)`)
+- [x] Gizlilik merkezi (`PrivacyScanner` + `PrivacyView`): yalnızca 6 bilinen tarayıcının `~/Library/Caches` önbellekleri; çerez/geçmiş/parola/token'a erişim yok; Karantinaya Taşı onay + `SafetyPolicy` + `QuarantineStore` + audit; TCC/Safari notu
+- [x] Kenar çubuğu GİZLİLİK grubu; 17 satır + footer 740 pt'ye sığdı
+- [x] `PrivacyScannerTests` → **58/58 test**; ekran görüntüleriyle doğrulandı; sürüm 0.9.0 (build 18); dokümanlar; git commit
+- [ ] **Son faz:** Faz 5 — Ayarlar 2.0 (başlangıçta aç, hariç klasörler, onay tercihleri, tanılama/izin durumu), ortak durum ekranları, erişilebilirlik, final cila
 
 ## ✅ Tamamlananlar (v0.8.0 — Faz 3: Depolama 2.0 + Uygulama Yöneticisi 2.0)
 - [x] `StorageDetail.swift`: kategori doğrudan alt öğeleri (dosya/klasör), gerçek `du -sk`/tahsis boyutu, symlink atlama, `maxEntries/maxChildren`, dürüst erişim mesajı

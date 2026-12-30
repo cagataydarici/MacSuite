@@ -52,6 +52,16 @@ struct ContentView: View {
         } message: {
             Text(model.quarantinePurgeMessage)
         }
+        .alert("Gizlilik önbelleği taşınsın mı?", isPresented: $model.showPrivacyConfirmation) {
+            Button("Vazgeç", role: .cancel) {
+                model.privacyEntryToQuarantine = nil
+            }
+            Button("Karantinaya Taşı") {
+                model.performPrivacyQuarantine()
+            }
+        } message: {
+            Text(model.privacyConfirmationMessage)
+        }
         .alert("Karantinayı boşaltma onayı", isPresented: $model.showQuarantinePurgeAllConfirmation) {
             Button("Vazgeç", role: .cancel) {}
             Button("Tümünü Kalıcı Sil", role: .destructive) {
@@ -87,6 +97,8 @@ struct ContentView: View {
             ReportsView()
         case .quarantine:
             QuarantineView()
+        case .privacy:
+            PrivacyView()
         case .settings:
             SettingsView()
         default:

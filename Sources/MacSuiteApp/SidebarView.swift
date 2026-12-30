@@ -20,6 +20,7 @@ extension SidebarSection {
         case .duplicates: return [BrandPalette.bronze, BrandPalette.champagne]
         case .history: return BrandPalette.cool
         case .reports: return BrandPalette.cool
+        case .privacy: return BrandPalette.lagoon
         case .settings: return BrandPalette.obsidian
         }
     }
@@ -41,14 +42,15 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             brandHeader
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 5) {
                     sidebarSection("Sistem", items: [.overview, .processes, .startup, .storage, .hardware, .security])
                     sidebarSection("Temizlik", items: [.dashboard, .cache, .logs, .developer, .trash, .quarantine, .uninstaller, .duplicates])
                     sidebarSection("Kayıtlar", items: [.history, .reports])
+                    sidebarSection("Gizlilik", items: [.privacy])
                 }
                 .padding(.horizontal, 10)
-                .padding(.top, 4)
-                .padding(.bottom, 6)
+                .padding(.top, 3)
+                .padding(.bottom, 5)
             }
             footer
         }
@@ -170,6 +172,7 @@ struct SidebarView: View {
         switch title {
         case "Sistem": localizedTitle = L("SİSTEM", "SYSTEM")
         case "Temizlik": localizedTitle = L("TEMİZLİK", "CLEANUP")
+        case "Gizlilik": localizedTitle = L("GİZLİLİK", "PRIVACY")
         default: localizedTitle = L("KAYITLAR", "RECORDS")
         }
         return Group {
@@ -241,6 +244,8 @@ struct SidebarView: View {
             return count > 0 ? "\(count)" : nil
         case .history:
             return model.history.isEmpty ? nil : "\(model.history.count)"
+        case .privacy:
+            return model.privacyReclaimableBytes > 0 ? ByteFormatter.string(model.privacyReclaimableBytes) : nil
         }
     }
 
@@ -413,7 +418,7 @@ struct SidebarRow: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 3)
+            .padding(.vertical, 2.5)
             .background {
                 if isSelected {
                     ZStack {

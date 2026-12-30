@@ -219,7 +219,13 @@ struct StartupRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            IconTile(systemName: icon, colors: [tint, tint.opacity(0.55)], size: 32)
+            if let appIcon {
+                Image(nsImage: appIcon)
+                    .resizable()
+                    .frame(width: 32, height: 32)
+            } else {
+                IconTile(systemName: icon, colors: [tint, tint.opacity(0.55)], size: 32)
+            }
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
@@ -313,6 +319,21 @@ struct StartupRow: View {
         if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
             NSWorkspace.shared.open(url)
         }
+    }
+
+    private var appIcon: NSImage? {
+        let path = item.program ?? item.path ?? ""
+        guard !path.isEmpty else { return nil }
+        if let range = path.range(of: ".app/") {
+            let appPath = String(path[..<range.lowerBound]) + ".app"
+            if FileManager.default.fileExists(atPath: appPath) {
+                return NSWorkspace.shared.icon(forFile: appPath)
+            }
+        }
+        if path.hasSuffix(".app"), FileManager.default.fileExists(atPath: path) {
+            return NSWorkspace.shared.icon(forFile: path)
+        }
+        return nil
     }
 
     private var locationText: String {

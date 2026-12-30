@@ -22,6 +22,7 @@ Sources/
     StartupAnalysis.swift   StartupLoadAnalyzer: etkin ajan/BTM, RunAtLoad/KeepAlive, imza uyarılarından 0–100 yük puanı + gerekçeler
     SystemHistory.swift     SystemSnapshotRecord + SystemHistoryStore (~/Library/Application Support/MacSuite/system-history.jsonl)
     RecommendationEngine.swift RecommendationEngine: gerçek ScanReport/büyük dosya/yinelenen/karantina verisinden öncelikli CleanupRecommendation listesi
+    PrivacyScanner.swift     PrivacyScanner: yalnızca 6 bilinen tarayıcının ~/Library/Caches önbellekleri; çerez/geçmiş/parola erişimi yok
     SmartScanCoordinator.swift SmartScanStage/Progress/Outcome + SmartScanCoordinator: 7 aşamalı, iptal edilebilir gerçek tarama (SystemScanner + StorageAnalyzer)
     SystemMonitor.swift     CPU (host_processor_info), RAM (host_statistics64), swap, baskı,
                             disk G/Ç (IOBlockStorageDriver), ağ (getifaddrs), GPU (Metal), SystemInfo
@@ -56,6 +57,7 @@ Sources/
     UninstallerView.swift   Uygulama listesi + kaldırma onayı + özet sheet'i
     DuplicatesView.swift     Yinelenenler: klasör seçici, ilerleme/iptal, grup kartları, seçim, onay, özet
     ReportsView.swift        Raporlar: bölüm önizlemesi (Hazır/Atlanır) + JSON/CSV/HTML dışa aktarma (NSSavePanel)
+    PrivacyView.swift        Gizlilik: korunan sınır açıklaması, tarayıcı önbellek listesi, onaylı Karantinaya Taşı
     QuarantineView.swift     Karantina: özet kartları, arşiv listesi, Geri Yükle / kalıcı sil (onaylı), tümünü boşalt
     AppSettings.swift       … + ThemeProfile (Noir & Champagne / Pure Graphite)
     Components.swift        StateView (ortak durum bileşeni), SmartScanProgressCard, SmartScanResultStrip, recommendationColors
@@ -104,6 +106,8 @@ Tests/MacSuiteCoreTests/    MacSuiteCoreTests (8) + SuiteCoreTests (9) + Startup
 - **Uygulama kaldırma (Karantina):** `AppUninstaller.uninstallToQuarantine(plan:)` `uninstall` ile aynı doğrulamayı (`validatedAppURL`, `/Applications` veya `~/Applications`, sistem koruması, `~/Library` önek + symlink kontrolü) paylaşır; her öğeyi `QuarantineStore.quarantine` ile `category: "Uygulama"`, `source: "uninstaller"` olarak arşivler. Ayarlar’daki `quarantineUninstalls` tercihi belirler; audit kaydı detail’ine “→ Karantina” eklenir.
 - **Başlangıç yükü:** `StartupLoadAnalyzer.analyze` yalnızca `StartupScanResult` üzerinden hesaplar: etkin ajan >12 (−25) / >6 (−12), etkin BTM >8 (−15) / >3 (−6), RunAtLoad >8 (−10) / >3 (−4), KeepAlive >3 (−8) / >0 (−3), eksik program, imzasız, yayıncı bilinmeyen kesintileri; puan 0–100, seviye ≥80 düşük / ≥55 orta / altı yüksek. Sonuç kartında gerçek açılış süresinin ölçülemediği açıkça yazılır. BTM satırlarındaki düğme `x-apple.systempreferences:com.apple.LoginItems-Settings.extension` adresini açar. `StartupManager.runProcessText` isteğe bağlı zaman aşımıyla çalışır (`sfltool dumpbtm` 8 sn, `codesign` 5 sn, `launchctl list` 4 sn / değiştirme 6 sn); süre dolarsa süreç önce SIGTERM, gerekirse SIGKILL ile sonlandırılır, çıktı yok sayılır (BTM bölümü boş kalır, diğer öğeler yine listelenir).
 - **Sistem geçmişi:** `AppModel.ingest` ilk örnekte ve sonrasında 120 sn aralıkla `SystemSnapshotRecord` üretir (sağlık, CPU, bellek, disk, swap, işlem sayısı, en yoğun işlem, donanım/macOS/SMART/pil); bellekte son 600 kaydı tutar, diske `historyWriteQueue` üzerinden `SystemHistoryStore.append` ile yazar. `start()` son 7 günü yükler. `HistoryView` “Sistem Geçmişi” sekmesi Charts (CPU, bellek GB) + donanım çipleri + en yeni 40 kayıt gösterir.
+- **Gizlilik:** `PrivacyScanner.scan` 6 sabit tarayıcı önbellek yolunu (`~/Library/Caches/Google/Chrome`, `Microsoft Edge`, `BraveSoftware`, `Arc`, `Firefox`, `com.apple.Safari`) ölçer; `contentsOfDirectory` başarısızsa erişim yok döner. Karantinaya taşıma `SafetyPolicy.validate` (Caches whitelist) + `QuarantineStore.quarantine(category: "Gizlilik", source: "privacy")` ile onay sonrası çalışır, audit `privacy.quarantine`. Çerez/geçmiş/parola/token dosyalarına hiçbir kod yolu erişmez.
+- **Sistem İzleyici:** `ProcessesView` içinde `MonitorTab` (Süreçler / Bellek); `MemoryMonitorPanel` `model.snapshot` + `liveHistory` + `processes` verisini kullanır; sahte RAM temizliği yoktur.
 - **Güvenlik:** komutlar sabit yollarla (`/usr/bin/fdesetup`, `/usr/libexec/ApplicationFirewall/socketfilterfw`, `/usr/sbin/spctl`, `/usr/bin/csrutil`) `Process` argüman dizisiyle çalıştırılır; kabuk kullanılmaz.
 
 ## 3. Kalıcı Veriler

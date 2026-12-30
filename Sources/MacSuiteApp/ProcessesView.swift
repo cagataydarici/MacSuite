@@ -1,15 +1,30 @@
+import Charts
 import SwiftUI
 import MacSuiteCore
 
+private enum MonitorTab: String, Hashable {
+    case processes
+    case memory
+}
+
 struct ProcessesView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var tab: MonitorTab = .processes
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                controls
-                listCard
+                if tab == .processes {
+                    controls
+                    listCard
+                } else {
+                    MemoryMonitorPanel {
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                            tab = .processes
+                        }
+                    }
+                }
             }
             .padding(24)
         }
@@ -30,11 +45,20 @@ struct ProcessesView: View {
 
     private var header: some View {
         PageHeader(
-            title: L("İşlemler", "Processes"),
-            subtitle: L("\(model.processes.count) çalışan işlem · canlı güncellenir", "\(model.processes.count) running processes · live updates"),
-            systemImage: "cpu",
+            title: L("Sistem İzleyici", "System Monitor"),
+            subtitle: L("Canlı süreçler ve bellek — tüm veriler gerçek sistem API'lerinden gelir", "Live processes and memory — all data comes from real system APIs"),
+            systemImage: "waveform.path.ecg",
             colors: BrandPalette.cool
-        )
+        ) {
+            GlassSegmentedControl(
+                options: [
+                    (L("Süreçler", "Processes"), MonitorTab.processes),
+                    (L("Bellek", "Memory"), MonitorTab.memory)
+                ],
+                selection: $tab,
+                tint: BrandPalette.sunset
+            )
+        }
     }
 
     private var controls: some View {
@@ -181,5 +205,212 @@ struct ProcessRow: View {
         .padding(.vertical, 8)
         .background(isHovering ? Color.primary.opacity(0.035) : Color.clear)
         .onHover { isHovering = $0 }
+    }
+}
+
+
+// MARK: - Bellek sekmesi
+
+struct MemoryMonitorPanel: View {
+    @EnvironmentObject private var model: AppModel
+    let onShowProcesses: () -> Void
+
+    var body: some View {
+        if let snapshot = model.snapshot {
+            let memory = snapshot.memory
+            let fraction = memory.totalBytes > 0 ? Double(memory.usedBytes) / Double(memory.totalBytes) : 0
+            let points = Array(model.liveHistory.suffix(120))
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    StatCard(
+                        title: L("Kullanılan Bellek", "Memory Used"),
+                        value: "\(ByteFormatter.string(memory.usedBytes)) / \(ByteFormatter.string(memory.totalBytes))",
+                        subtitle: L("%\(Int((fraction * 100).rounded())) dolu", "\(Int((fraction * 100).rounded()))% used"),
+                        systemImage: "memorychip",
+                        tint: memoryPressureTint(memory.pressure)
+                    )
+                    StatCard(
+                        title: L("Bellek Baskısı", "Memory Pressure"),
+                        value: memory.pressure.rawValue,
+                        subtitle: L("Çekirdek baskı seviyesi", "Kernel pressure level"),
+                        systemImage: "gauge.with.dots.needle.67percent",
+                        tint: memoryPressureTint(memory.pressure)
+                    )
+                    StatCard(
+                        title: "Swap",
+                        value: ByteFormatter.string(memory.swapUsedBytes),
+                        subtitle: L("Toplam \(ByteFormatter.string(memory.swapTotalBytes))", "Total \(ByteFormatter.string(memory.swapTotalBytes))"),
+                        systemImage: "internaldrive",
+                        tint: BrandPalette.steel
+                    )
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 10) {
+                        IconTile(systemName: "chart.xyaxis.line", colors: BrandPalette.violetBlue, size: 32)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(L("Bellek Kullanımı", "Memory Usage"))
+                                .font(.system(size: 15, weight: .bold, design: .rounded))
+                            Text(L("Son 2 dakika · saniyelik örnekler", "Last 2 minutes · per-second samples"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Badge(text: memory.pressure.rawValue, systemImage: "gauge", tint: memoryPressureTint(memory.pressure))
+                        Text(String(format: "%.1f GB", Double(memory.usedBytes) / 1_073_741_824))
+                            .font(.system(size: 22, weight: .bold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(memoryPressureTint(memory.pressure))
+                    }
+
+                    GradientProgressBar(value: fraction, tint: memoryPressureTint(memory.pressure), height: 8)
+
+                    if points.count >= 2 {
+                        Chart(points) { point in
+                            AreaMark(
+                                x: .value("Zaman", point.timestamp),
+                                y: .value("Bellek", Double(point.memoryUsedBytes) / 1_073_741_824)
+                            )
+                            .interpolationMethod(.catmullRom)
+                            .foregroundStyle(
+                                LinearGradient(
+                                    colors: [BrandPalette.violet.opacity(0.32), BrandPalette.violet.opacity(0.02)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            LineMark(
+                                x: .value("Zaman", point.timestamp),
+                                y: .value("Bellek", Double(point.memoryUsedBytes) / 1_073_741_824)
+                            )
+                            .interpolationMethod(.catmullRom)
+                            .foregroundStyle(LinearGradient(colors: [BrandPalette.pink, BrandPalette.violet], startPoint: .leading, endPoint: .trailing))
+                            .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                        }
+                        .chartYScale(domain: 0...max(Double(memory.totalBytes) / 1_073_741_824, 1))
+                        .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) }
+                        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) }
+                        .chartPlotStyle { plotArea in
+                            plotArea
+                                .background(Color.black.opacity(0.10))
+                                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        }
+                        .frame(height: 170)
+                    } else {
+                        StateView(
+                            icon: "waveform.path.ecg",
+                            title: L("Grafik için örnek bekleniyor…", "Waiting for samples…"),
+                            message: L("Birkaç saniyelik canlı ölçümden sonra bellek eğrisi çizilir.", "The memory curve appears after a few seconds of live samples."),
+                            tint: BrandPalette.violet,
+                            compact: true
+                        )
+                    }
+
+                    HStack(spacing: 6) {
+                        memoryTile(L("Wired", "Wired"), ByteFormatter.string(memory.wiredBytes))
+                        memoryTile(L("Sıkıştırılmış", "Compressed"), ByteFormatter.string(memory.compressedBytes))
+                        memoryTile(L("Önbellek", "Cached"), ByteFormatter.string(memory.cachedBytes))
+                        memoryTile(L("Boş", "Free"), ByteFormatter.string(memory.freeBytes))
+                    }
+                }
+                .padding(16)
+                .glassCard(tint: BrandPalette.violet)
+
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 9) {
+                            IconTile(systemName: "list.number", colors: BrandPalette.obsidian, size: 28)
+                            Text(L("En Çok Bellek Kullanan İşlemler", "Top Memory Processes"))
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                            Spacer()
+                        }
+                        let top = Array(model.processes.sorted { $0.memoryBytes > $1.memoryBytes }.prefix(6))
+                        if top.isEmpty {
+                            Text(L("İşlem verisi bekleniyor…", "Waiting for process data…"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(Array(top.enumerated()), id: \.element.id) { index, process in
+                                HStack(spacing: 9) {
+                                    Text("\(index + 1)")
+                                        .font(.system(size: 9.5, weight: .heavy, design: .rounded).monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                        .frame(width: 18)
+                                    Text(process.name)
+                                        .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                                        .lineLimit(1)
+                                    Spacer()
+                                    GradientProgressBar(
+                                        value: memory.totalBytes > 0 ? Double(process.memoryBytes) / Double(memory.totalBytes) : 0,
+                                        tint: BrandPalette.violet,
+                                        height: 4
+                                    )
+                                    .frame(width: 70)
+                                    Text(ByteFormatter.string(process.memoryBytes))
+                                        .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                        .frame(width: 66, alignment: .trailing)
+                                }
+                                .padding(.vertical, 2)
+                            }
+                        }
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .glassCard()
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 9) {
+                            IconTile(systemName: "info.circle.fill", colors: BrandPalette.obsidian, size: 28)
+                            Text(L("Bellek Yönetimi", "Memory Management"))
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                            Spacer()
+                        }
+                        Text(L(
+                            "macOS bellek yönetimi baskı altında otomatik olarak önbellekleri serbest bırakır. MacSuite sahte RAM temizliği yapmaz; yalnızca gerçek swap, sıkıştırma ve baskı verilerini gösterir.",
+                            "macOS memory management frees caches automatically under pressure. MacSuite does not perform fake RAM cleaning; it only shows real swap, compression and pressure data."
+                        ))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button {
+                            onShowProcesses()
+                        } label: {
+                            Label(L("Süreçleri Yönet", "Manage Processes"), systemImage: "list.bullet")
+                        }
+                        .buttonStyle(GlassButtonStyle())
+                        .help(L("Süreçler sekmesine dön", "Return to Processes tab"))
+                    }
+                    .padding(14)
+                    .frame(width: 270, alignment: .leading)
+                    .glassCard(tint: BrandPalette.steel)
+                }
+            }
+        } else {
+            StateView(
+                icon: "memorychip",
+                title: L("Bellek verileri toplanıyor…", "Collecting memory data…"),
+                message: L("İlk sistem örneği bekleniyor.", "Waiting for the first system sample."),
+                tint: BrandPalette.violet
+            )
+            .glassCard()
+        }
+    }
+
+    private func memoryTile(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label.uppercased())
+                .font(.system(size: 8, weight: .heavy, design: .rounded))
+                .tracking(0.8)
+                .foregroundStyle(.secondary.opacity(0.8))
+            Text(value)
+                .font(.system(size: 11.5, weight: .semibold, design: .rounded).monospacedDigit())
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
     }
 }

@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.8.0)
+# MacSuite — Özellik Matrisi (v0.9.0)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -76,7 +76,7 @@ Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlan
 | Kurulu uygulamalar, boyut, bundle ID, sürüm | ✅ | `/Applications`, `~/Applications`, `/System/Applications`; **sıralama** (Boyut/İsim/Tarih), arama, sistem filtresi; **detay sayfası** (`UninstallDetailSheet`: simge, sürüm, boyut, tarih, artık kapsam listesi, kaldırılacak toplam, Çöp/Karantina açıklaması) |
 | Artık dosyalar (App Support, Prefs, Caches, Logs, Saved State, Containers, Group Containers, Launch Agents, Scripts, HTTPStorages, WebKit) | ✅ | Bundle ID + isim eşleşmesi |
 | Kaldırma ön izlemesi (onay metni), Çöp Kutusu'na taşıma, audit log | ✅ | Ayarlar › “Kaldırılan uygulamaları Karantina’ya taşı” açıksa `uninstallToQuarantine` (geri yüklenebilir) |
-| Sistem/Apple uygulama koruması | ✅ | "Sistem uygulamalarını göster" varsayılan kapalı |
+| Sistem/Apple uygulama koruması | ✅ | "Sistem uygulamalarını göster" varsayılan kapalı; Başlangıç satırlarında gerçek uygulama simgesi (`NSWorkspace.icon(forFile:)`) |
 | Toplu kaldırma, kaldırma geçmişi ekranı, Launch Daemons/Login Items | ⬜ | |
 | Son kullanım tarihi | ⬜ | Güvenilir API yok |
 
@@ -98,6 +98,14 @@ Bellek kullanımı, baskı, sıkıştırma, swap, süreç bazlı kullanım ✅ (
 
 ## 11. Network Monitor — 🟡
 Sistem geneli indirme/yükleme hızı, toplam trafik, arayüzler ✅. Uygulama bazlı trafik, aktif bağlantılar/uzak IP/port, DNS, geçmiş ⬜ (kısmen yetki gerektirir).
+
+## 11b. Sistem İzleyici & Gizlilik (v0.9.0)
+| Özellik | Durum | Not |
+|---|---|---|
+| Sistem İzleyici hub’ı (Süreçler / Bellek) | ✅ | Cam segment; bellek grafiği (Charts), baskı/swap, Wired/Sıkıştırılmış/Önbellek/Boş, en çok bellek kullanan 6 işlem; sahte RAM temizliği yok |
+| Başlangıç uygulama simgeleri | ✅ | `.app` paketindeki program için gerçek uygulama ikonu; değilse renkli karo |
+| Gizlilik merkezi (sınırlı) | ✅ | Yalnızca 6 bilinen tarayıcının `~/Library/Caches` önbellekleri; çerez/geçmiş/parola/oturum token’ı okunmaz/silinmez; Karantinaya Taşı onaylı + audit; TCC/Safari erişim yoksa dürüst mesaj |
+| Çerez / geçmiş / parola temizliği | ⬜ | Güvenlik ilkesi gereği desteklenmez |
 
 ## 12. Hardware Diagnostics — ✅/🟡
 CPU model/çekirdek/kullanım ✅ · GPU model/VRAM/Metal ✅ (kullanım yok) · RAM toplam ✅ (tip/frekans API kısıtı) · Disk model/aygıt/kapasite/SMART/SSD/veri yolu ✅ · Pil (varsa) ✅ · Ekranlar ✅ · Sıcaklık/fan ⬜ (SMC).

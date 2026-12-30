@@ -1,5 +1,14 @@
 # Değişiklik Günlüğü
 
+## [0.9.0] — 2026-12-30 — "Faz 4: Sistem İzleyici + Başlangıç cilası + sınırlı Gizlilik"
+### Eklendi
+- **Sistem İzleyici hub'ı:** Kenar çubuğunda “İşlemler” → **Sistem İzleyici** (`waveform.path.ecg`). Sayfa başlığındaki cam segment kontrol ile **Süreçler / Bellek** sekmeleri. Bellek sekmesi: Kullanılan/Baskı/Swap kartları, son 2 dakikanın canlı bellek grafiği (Charts, GB), Wired/Sıkıştırılmış/Önbellek/Boş çipleri, en çok bellek kullanan 6 işlem ve “sahte RAM temizliği yapılmaz” dürüst notu.
+- **Başlangıç cilası:** `StartupRow` artık çalıştırılabilir dosya `.app` paketi içindeyse uygulamanın gerçek simgesini (`NSWorkspace.icon(forFile:)`) gösteriyor; yoksa asil renkli ikon karosuna düşüyor.
+- **Sınırlı Gizlilik merkezi (`PrivacyView` + `PrivacyScanner`):** Yalnızca bilinen tarayıcıların (`Chrome, Edge, Brave, Arc, Firefox, Safari`) `~/Library/Caches` altındaki önbellek klasörlerini ölçer; **çerez, geçmiş, parola, oturum token'ı ve profil verilerine erişmez**. Özet kartları (taranabilir önbellek, erişilebilir tarayıcı, dokunulmaz veri), “Korunan sınır” açıklaması, tarayıcı satırları (erişilebilir / yüklü değil / erişim yok / boş), isteğe bağlı **Karantinaya Taşı** (onaylı; `SafetyPolicy` doğrulaması + `QuarantineStore`, audit `privacy.quarantine`) ve dürüst TCC/Safari notu.
+- Kenar çubuğuna **GİZLİLİK** grubu eklendi; 17 satır 740 pt'ye sığacak şekilde satır yüksekliği/boşluklar sıkıştırıldı.
+- **1 yeni test** (`PrivacyScannerTests`: yalnızca bilinen önbellek ölçümü, eksik tarayıcı dürüst durumu) → toplam **58 test**.
+- Gizlilik ve Sistem İzleyici ekran görüntüleriyle doğrulandı (Chrome 745 MB, 2/6 erişilebilir; Kenar çubuğu 17 satır + footer sığdı); sürüm 0.9.0 (build 18).
+
 ## [0.8.0] — 2026-12-30 — "Faz 3: Depolama 2.0 + Uygulama Yöneticisi 2.0"
 ### Eklendi
 - **Depolama kategori içi inceleme:** `StorageAnalyzer.detail(for:maxEntries:maxChildren:)` bir kategorinin doğrudan altındaki dosya/klasörleri gerçek boyutlarıyla (`du -sk` / allocated size) listeler; symlink’leri atlar, ilk 48 öğeyi inceler, erişim yoksa dürüstçe “Erişim yok” mesajı döner. Depolama sayfasındaki her kategori satırında **İncele** düğmesi ile `StorageCategoryDetailSheet` açılır: klasör/dosya satırları, boyut, değiştirilme tarihi, **Finder’da Göster** ve salt-okunur açıklama. Yükleniyor / erişim yok / öğe yok durumları `StateView` ile.

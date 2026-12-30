@@ -51,7 +51,8 @@
 - [ ] **Dağıtım:** Developer ID imzalama, notarization, DMG, güncelleme kanalı
 
 ## Sürüm Hedefleri
-- **v0.8.1** — Faz 4: Sistem İzleyici hub’ı + Başlangıç cilası + sınırlı Gizlilik merkezi
+- **v0.9.1** — Faz 5: Ayarlar 2.0 (başlangıçta aç, hariç klasörler, onay tercihleri, tanılama/izin durumu), ortak durum ekranları, erişilebilirlik, final cila
+- **v0.9.0** — Faz 4: Sistem İzleyici hub’ı + Başlangıç cilası + sınırlı Gizlilik merkezi (tamamlandı)
 - **v0.8.0** — Faz 3: Depolama 2.0 (kategori içi inceleme) + Uygulama Yöneticisi 2.0 (sıralama, detay sayfası, kapsam listesi) (tamamlandı)
 - **v0.7.0** — Akıllı Komuta Merkezi (Faz 0–2): RecommendationEngine, SmartScanCoordinator, Akıllı Öneriler + Son Aktiviteler, aşamalı Akıllı Taraç UI (tamamlandı)
 - **v0.6.0** — “Command Center” arayüz derinleştirmesi (Genel Bakış, Temizlik hero, kenar çubuğu canlı metrikleri, Sparkline/GlassSegmentedControl) (tamamlandı)

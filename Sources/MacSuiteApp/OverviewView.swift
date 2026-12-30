@@ -432,6 +432,8 @@ struct OverviewView: View {
                 title = L("Akıllı Taraç tamamlandı", "Smart Scan completed"); icon = "sparkles"
             case "report.export":
                 title = L("Rapor dışa aktarıldı", "Report exported"); icon = "square.and.arrow.up"
+            case "privacy.quarantine":
+                title = L("Gizlilik önbelleği taşındı", "Privacy cache moved"); icon = "hand.raised.fill"
             case "quarantine.restore":
                 title = L("Karantinadan geri yüklendi", "Restored from Quarantine"); icon = "arrow.uturn.backward"
             case "quarantine.purge", "quarantine.purgeAll":

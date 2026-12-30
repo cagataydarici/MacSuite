@@ -2,7 +2,7 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.8.0 (Faz 3: Depolama 2.0 + Uygulama Yöneticisi 2.0 + Akıllı Komuta Merkezi + Liquid Glass “Noir & Champagne” / “Pure Graphite” + Karantina)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.9.0 (Faz 4: Sistem İzleyici + Başlangıç cilası + sınırlı Gizlilik + Faz 1–3 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
 Arayüz dili: **“Liquid Glass — Noir & Champagne” (iOS 26 esintili, asil)** — gece/grafit zemin + füme cam + şampanya altını vurgu; düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Dört sakin ışıltılı aurora, cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu metalik ikon karoları, yaylı gradyan/cam butonlar, `matchedGeometryEffect` ile kayan şampanya-altını seçim pill’i, sayfa geçiş animasyonları. Açık tema sıcak inci tonlarında; tema Ayarlar’dan seçilir; “Hareketi Azalt” tüm animasyonları durdurur.
 
@@ -12,7 +12,7 @@ Arayüz dili: **“Liquid Glass — Noir & Champagne” (iOS 26 esintili, asil)*
 ./scripts/make-app.sh      # Release derle + dist/MacSuite.app paketle (ad-hoc imza)
 open dist/MacSuite.app
 
-swift test                 # 57 birim testi
+swift test                 # 58 birim testi
 swift run temizmac scan    # Temizlik CLI'ı (temizmac)
 ```
 
@@ -26,7 +26,7 @@ Renk profili Ayarlar › Görünüm › **Renk Profili**’nden seçilir: **Noir
 |---|---|---|
 | **Genel Bakış** | **Akıllı komuta merkezi:** Hızlı Aksiyonlar (Akıllı Taraç birincil / Yinelenenler / Karantina / Sistem Geçmişi); 72 tikli `HealthOrb` + ceza rozetli etkenler + sparkline/ilerleme çipli 2×2 canlı istatistik; **Akıllı Öneriler** (gerçek veriden etki rozetli, tıklanınca ilgili sayfaya gider) + **Son Aktiviteler** (geçmiş + denetim); cam segmentli, ortalama/tepe rozetli grafikler + canlı Ağ/Disk G/Ç/İşlem/Çalışma şeridi; etiketli çekirdek barlı CPU, 3’lü cam metrik çipli bellek/disk, sparkline’lı ağ, dürüst GPU ve güvenlik çipli sistem kartları; hover’lı ilk 6 işlem | ✅ |
 | **Akıllı Taraç** | 7 gerçek aşama (Hazırlanıyor → Önbellek → Log → Geliştirici → Çöp → Büyük dosyalar ≥500 MB → Sonuçlar), canlı öğe/bayt/yüzde, aşama adımları, **İptal**, yapay gecikme yok, süre; tamamlanınca özet şeridi; `RecommendationEngine` önerileri aynı veriden üretir; QA `MACSUITE_SMART_SCAN=1` | ✅ |
-| **İşlemler** | 700+ süreç: CPU %, fiziksel bellek, thread, kullanıcı, durum, yol; arama/sıralama; SIGTERM/SIGKILL (onaylı); kritik/root/kendi süreç koruması | ✅ |
+| **Sistem İzleyici** | **Süreçler / Bellek** sekmeleri: 700+ süreç (CPU, bellek, thread, kullanıcı, yol; arama/sıralama; onaylı SIGTERM/SIGKILL; kritik/root koruması) + bellek paneli (baskı, swap, 2 dk canlı grafik, Wired/Sıkıştırılmış/Önbellek/Boş, en çok bellek kullanan 6 işlem, sahte RAM temizliği yok) | ✅ |
 | **Menü Çubuğu** | Liquid Glass panel: menü çubuğunda canlı `CPU % · RAM %` (seçime göre Ağ/Disk/GPU); cam istatistik kartı, gradyan metrik çipleri, sağlık rozeti, 1/2/5 sn yenileme, "MacSuite'ı Aç"/"Çıkış"; Ayarlar’dan **yalnızca menü çubuğunda çalış** (Dock simgesini gizle) | ✅ |
 | **Başlangıç** | Kullanıcı LaunchAgents (etkin + devre dışı), `/Library` ajanları/daemon'ları, Apple sistem öğeleri (opsiyonel), `sfltool dumpbtm` Giriş/Arka Plan öğeleri; yayıncı/imza analizi; kullanıcı ajanlarını güvenli ve geri alınabilir açma/kapama (onaylı, `DisabledLaunchAgents` yedeği + `launchctl`); **Başlangıç Yükü** halka göstergesi + gerekçeler (gerçek açılış süresi ölçülemez); BTM satırlarında **Sistem Ayarları** yönlendirmesi | ✅ |
 | **Depolama** | Disk alanı; 19 kategori; ≥500 MB büyük dosyalar; **aşamalı ilerleme + İptal**; **Canvas Treemap (Alan Haritası)**; her kategoride **İncele** → doğrudan alt dosya/klasörler, gerçek boyutlar, Finder’da Göster, dürüst erişim durumu | ✅ |
@@ -38,6 +38,7 @@ Renk profili Ayarlar › Görünüm › **Renk Profili**’nden seçilir: **Noir
 | **Uygulamalar** | Yüklü uygulamalar + gerçek boyutlar; **Boyut/İsim/Tarih sıralaması**, arama, sistem filtresi; **İncele** → detay sayfası (simge, sürüm, bundle ID, yol, boyut, tarih, kaldırılacak kapsam listesi); onaylı kaldırma → Çöp Kutusu (veya Ayarlar’dan **Karantina’ya taşıma**); sistem/Apple koruması | ✅ |
 | **Ayarlar** | Tema (Sistem/Açık/Koyu), **Renk Profili** (Noir & Champagne / Pure Graphite), görünüm modu (Basit/Gelişmiş), dil (Türkçe / English beta), canlı izleme aralığı (1/2/5 sn), yalnızca menü çubuğunda çalışma (Dock gizleme), Karantina tercihleri, hakkında/veri yolları; tümü yerel `UserDefaults` | ✅ |
 | **Raporlar** | Sistem, sağlık, metrikler, donanım, güvenlik, depolama, başlangıç, işlemler, temizlik geçmişi ve denetim kaydını tek raporda birleştirir; JSON / CSV / HTML dışa aktarma (`NSSavePanel`), bölüm önizlemesi (Hazır/Atlanır), `report.export` denetim kaydı | ✅ |
+| **Gizlilik** | **Sınırlı ve dürüst:** yalnızca 6 bilinen tarayıcının `~/Library/Caches` önbellekleri ölçülür; çerez/geçmiş/parola/token’a erişilmez; erişilebilir önbellek onayla Karantina’ya taşınır (`privacy.quarantine`), erişilemeyenler dürüstçe “erişim yok” | ✅ |
 | **Geçmiş** | İki sekme: **Temizlik** (geçmiş kayıtları) ve **Sistem Geçmişi** (ilk örnek + 2 dakikalık aralıklarla sağlık/CPU/bellek/disk/donanım anlık görüntüleri, 7 gün; Charts grafikleri + donanım bağlam çipleri + son 40 kayıt) | ✅ |
 
 Planlananlar (Faz 2/3): İngilizce içerik çevirisinin tamamlanması, MaintenanceEngine, Automation/Notifications, Security Auditor genişletmeleri, SMC sensör adaptörü, Apple Silicon adaptörü, Raporlara karantina/sistem geçmişi bölümleri, Sunburst/klasör ağacı. Ayrıntı: [ROADMAP.md](ROADMAP.md), [FEATURES.md](FEATURES.md).
