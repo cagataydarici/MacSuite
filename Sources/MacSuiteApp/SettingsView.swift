@@ -89,6 +89,25 @@ struct SettingsView: View {
             }
             divider
             settingRow(
+                icon: "paintpalette.fill",
+                colors: BrandPalette.cool,
+                title: L("Vurgu Rengi", "Accent Color"),
+                caption: L(
+                    "Profilin kendi vurgusunu kullan veya tüm temalarda sabit bir aksan rengi seç (noktalar, seçimler, ana aksanlar).",
+                    "Use the profile's own accent or pin a fixed accent across themes (dots, selections, primary accents)."
+                )
+            ) {
+                Picker(L("Vurgu Rengi", "Accent Color"), selection: $settings.customAccent) {
+                    ForEach(AccentChoice.allCases) { choice in
+                        Text(choice.title).tag(choice)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .frame(width: 190)
+            }
+            divider
+            settingRow(
                 icon: "swatchpalette.fill",
                 colors: [BrandPalette.steel, BrandPalette.graphite],
                 title: L("Renk Profili", "Color Profile"),

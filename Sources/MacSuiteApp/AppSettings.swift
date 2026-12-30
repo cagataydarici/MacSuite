@@ -62,6 +62,33 @@ enum ThemeProfile: String, CaseIterable, Identifiable {
     }
 }
 
+/// Profil vurgusunu kullan veya sabit bir aksan rengi seç.
+enum AccentChoice: String, CaseIterable, Identifiable {
+    case theme, champagne, sapphire, rose, emerald
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .theme: return L("Profil Vurgusu", "Theme Accent")
+        case .champagne: return L("Şampanya", "Champagne")
+        case .sapphire: return L("Safir", "Sapphire")
+        case .rose: return L("Gül", "Rose")
+        case .emerald: return L("Zümrüt", "Emerald")
+        }
+    }
+    func nsColor(dark: Bool) -> NSColor? {
+        let c: (CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)
+        switch self {
+        case .theme: return nil
+        case .champagne: c = (0.86, 0.73, 0.49, 0.56, 0.42, 0.20)
+        case .sapphire: c = (0.58, 0.80, 1.00, 0.10, 0.36, 0.66)
+        case .rose: c = (0.90, 0.66, 0.68, 0.64, 0.26, 0.32)
+        case .emerald: c = (0.50, 0.86, 0.68, 0.08, 0.44, 0.30)
+        }
+        return dark ? NSColor(calibratedRed: c.0, green: c.1, blue: c.2, alpha: 1)
+                    : NSColor(calibratedRed: c.3, green: c.4, blue: c.5, alpha: 1)
+    }
+}
+
 enum AppAppearance: String, CaseIterable, Identifiable {
     case system = "system"
     case light = "light"
@@ -97,6 +124,7 @@ final class AppSettings: ObservableObject {
         static let viewMode = "settings.viewMode"
         static let appearance = "settings.appearance"
         static let themeProfile = "settings.themeProfile"
+        static let customAccent = "settings.customAccent"
         static let sampleInterval = "settings.sampleInterval"
         static let quarantineDuplicates = "settings.quarantineDuplicates"
         static let quarantineUninstalls = "settings.quarantineUninstalls"
@@ -116,6 +144,9 @@ final class AppSettings: ObservableObject {
     }
     @Published var themeProfile: ThemeProfile {
         didSet { defaults.set(themeProfile.rawValue, forKey: Keys.themeProfile) }
+    }
+    @Published var customAccent: AccentChoice {
+        didSet { defaults.set(customAccent.rawValue, forKey: Keys.customAccent) }
     }
     @Published var sampleInterval: Int {
         didSet {
@@ -155,6 +186,7 @@ final class AppSettings: ObservableObject {
         let viewMode = AppViewMode(rawValue: defaults.string(forKey: Keys.viewMode) ?? "") ?? .advanced
         let appearance = AppAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
         let savedProfile = ThemeProfile(rawValue: defaults.string(forKey: Keys.themeProfile) ?? "") ?? .noirChampagne
+        let savedAccent = AccentChoice(rawValue: defaults.string(forKey: Keys.customAccent) ?? "") ?? .theme
         // QA: MACSUITE_THEME_PROFILE=graphite|noir uygulama açılışında profili zorlar (kalıcı yazmaz).
         let envProfile = ProcessInfo.processInfo.environment["MACSUITE_THEME_PROFILE"].flatMap(ThemeProfile.init(rawValue:))
         let savedInterval = defaults.integer(forKey: Keys.sampleInterval)
@@ -163,6 +195,7 @@ final class AppSettings: ObservableObject {
         self.viewMode = viewMode
         self.appearance = appearance
         self.themeProfile = envProfile ?? savedProfile
+        self.customAccent = savedAccent
         self.sampleInterval = interval
         self.quarantineDuplicates = defaults.bool(forKey: Keys.quarantineDuplicates)
         self.quarantineUninstalls = defaults.bool(forKey: Keys.quarantineUninstalls)

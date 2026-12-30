@@ -281,6 +281,7 @@ enum Palette {
     // Vurgu — şampanya altını; semantik renkler düşük doygunluklu
     static let accent = Color(nsColor: NSColor(name: nil) { appearance in
         let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        if let custom = AppSettings.shared.customAccent.nsColor(dark: dark) { return custom }
         switch AppSettings.shared.themeProfile {
         case .noirChampagne, .pureGraphite:
             return dark ? rgb(0.86, 0.73, 0.49) : rgb(0.56, 0.42, 0.20)

@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## [0.14.1] — 2026-12-30 — "Vurgu rengi seçici"
+### Eklendi
+- **Vurgu Rengi** (Ayarlar › Görünüm): Profil Vurgusu (varsayılan) / Şampanya / Safir / Gül / Zümrüt. `AccentChoice` + `settings.customAccent`; seçim anında `Palette.accent` (noktalar, seçimler, vurgu çizgileri, odak/aksiyon vurguları) değişir; `ContentView` kimliği vurgu rengini içerir, `UserDefaults`'ta kalıcı. Profilin gradyanları ve yüzeyleri korunur.
+- 60/60 test; sürüm 0.14.1 (build 29).
+
 ## [0.14.0] — 2026-12-30 — "Akıllı Taraç Sonuç Ekranı"
 ### Eklendi
 - **Akıllı Taraç Sonuçları (`SmartScanResultsView`):** tarama bitince otomatik açılan 760×640 cam sonuç ekranı; "Sonuçları İncele" düğmesiyle sonradan da açılabilir.

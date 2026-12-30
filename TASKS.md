@@ -1,4 +1,10 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.14.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.14.1)
+
+## ✅ Tamamlananlar (v0.14.1 — Vurgu rengi seçici)
+- [x] AccentChoice (Profil Vurgusu / Şampanya / Safir / Gül / Zümrüt), `customAccent` kalıcı ayar
+- [x] `Palette.accent` özel vurgu rengini profile göre çözer; canlı yenileme; Ayarlar › Görünüm'de menü seçici
+- [x] 60/60 test; sürüm 0.14.1 (build 29); paket + dokümanlar + commit
+
 
 ## ✅ Tamamlananlar (v0.14.0 — Akıllı Taraç Sonuç Ekranı)
 - [x] SmartScanResultsView: özet kartları, genişletilebilir kategori kartları (seç/kaldır + dosya detayları), büyük dosyalar salt okunur listesi, seçim özeti, Seçilenleri İncele ve Temizle
