@@ -1,4 +1,11 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.11.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.11.1)
+
+## ✅ Tamamlananlar (v0.11.1 — Dağıtım hattı + QA smoke)
+- [x] make-app.sh: opsiyonel Developer ID imzası (hardened runtime, timestamp, boş entitlements, doğrulama); varsayılan ad-hoc
+- [x] notarize.sh: ön koşul doğrulama + DMG + notarytool submit/stapler/spctl hattı (sertifika olmadan açık hata)
+- [x] qa-smoke.sh: birim testleri + CLI taraması + 5 sekmede canlılık duman testi
+- [x] 60/60 test; DMG 0.11.1; dokümanlar; git commit
+- [ ] **Bilinçli açık:** tam İngilizce içerik çevirisi; Apple Developer sertifikası olmadığı için gerçek Developer ID imza + notarization çalıştırılmadı
 
 ## ✅ Tamamlananlar (v0.11.0 — Faz 6: Bakım Denetimleri + DMG)
 - [x] `MaintenanceEngine` (salt okunur): Spotlight (`mdutil -s /`), yerel APFS anlık görüntüleri (`tmutil`), DNS/disk için yetki gerektiren dürüst “otomatik değil” kartları + komut ipucu; parser’lar public, runner enjekte edilebilir

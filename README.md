@@ -2,7 +2,7 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.11.0 (Faz 6: Bakım Denetimleri + DMG + Faz 1–5 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.11.1 (Faz 6 + Dağıtım hattı + QA smoke + Faz 1–5 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
 Arayüz dili: **“Liquid Glass — Noir & Champagne” (iOS 26 esintili, asil)** — gece/grafit zemin + füme cam + şampanya altını vurgu; düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Dört sakin ışıltılı aurora, cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu metalik ikon karoları, yaylı gradyan/cam butonlar, `matchedGeometryEffect` ile kayan şampanya-altını seçim pill’i, sayfa geçiş animasyonları. Açık tema sıcak inci tonlarında; tema Ayarlar’dan seçilir; “Hareketi Azalt” tüm animasyonları durdurur.
 
@@ -14,6 +14,9 @@ open dist/MacSuite.app
 
 swift test                 # 60 birim testi
 ./scripts/make-dmg.sh      # dist/MacSuite-<sürüm>.dmg üret (ad-hoc imzalı)
+./scripts/qa-smoke.sh      # testler + CLI + 5 sekmede açılış duman testi
+# Developer ID ile: MACSUITE_SIGN_IDENTITY="Developer ID Application: …" ./scripts/make-dmg.sh
+# Notarization:     MACSUITE_SIGN_IDENTITY=… MACSUITE_NOTARY_PROFILE=… ./scripts/notarize.sh
 swift run temizmac scan    # Temizlik CLI'ı (temizmac)
 ```
 

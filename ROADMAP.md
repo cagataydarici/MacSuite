@@ -52,6 +52,7 @@
 
 ## Sürüm Hedefleri
 - **v0.10.0** — Faz 5: Ayarlar 2.0 (başlangıçta aç, hariç klasörler, özet tercihi, tanılama/izin durumu) (tamamlandı)
+- **v0.11.1** — Dağıtım hattı (Developer ID/notarization scriptleri) + QA smoke (tamamlandı)
 - **v0.11.0** — Faz 6: Bakım Denetimleri + DMG (tamamlandı)
 - **v1.0.0 (gelecek)** — Tam İngilizce içerik çevirisi + Developer ID imzalama/notarization + XCUITest
 - **v0.9.0** — Faz 4: Sistem İzleyici hub’ı + Başlangıç cilası + sınırlı Gizlilik merkezi (tamamlandı)

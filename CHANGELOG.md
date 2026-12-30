@@ -1,5 +1,12 @@
 # Değişiklik Günlüğü
 
+## [0.11.1] — 2026-12-30 — "Dağıtım hattı + QA duman testi"
+### Eklendi
+- `scripts/make-app.sh`: `MACSUITE_SIGN_IDENTITY` ile **Developer ID** imzası desteği (hardened runtime + timestamp + `Support/MacSuite.entitlements` boş entitlement seti + `codesign --verify --deep --strict`); varsayılan hâlâ yerel ad-hoc imza.
+- `scripts/notarize.sh`: ön koşulları (Developer ID + `notarytool` keychain profili) doğrular, DMG üretir, `xcrun notarytool submit --wait` → `stapler staple/validate` → `spctl` değerlendirmesi yapar. Sertifika/kimlik bilgisi olmadan çalışmaz ve açık hata verir.
+- `scripts/qa-smoke.sh`: `swift test` + `temizmac scan --category developer` salt-okunur CLI kontrolü + debug uygulamasını 5 kritik sekmede (overview, settings, privacy, processes, storage) başlatıp süreç canlılığını doğrular; logları `$TMPDIR/macsuite-qa` altına yazar.
+- Sürüm 0.11.1 (build 21); 60/60 test; DMG yeniden üretildi.
+
 ## [0.11.0] — 2026-12-30 — "Faz 6: Bakım Denetimleri + DMG paketi"
 ### Eklendi
 - **Core `MaintenanceEngine`:** salt okunur bakım raporu — Spotlight durumu (`mdutil -s /`), yerel APFS anlık görüntüleri (`tmutil listlocalsnapshots /`), DNS önbelleği ve disk doğrulaması için dürüst “yönetici/araç gerekir” kartları + komut/araç ipucu. Kabuk kullanılmaz, yetki yükseltilmez, hiçbir şey silinmez; parser’lar test edilebilir, komut çalıştırıcı enjekte edilebilir.

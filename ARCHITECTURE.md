@@ -69,7 +69,7 @@ Sources/
     HistoryView.swift, CleanSummaryView.swift, Theme.swift (stiller, biçimlendiriciler)
   temizmac/main.swift       CLI: scan / clean / history + filtreler + JSON
 Support/Info.plist, AppIcon.icns
-scripts/make-app.sh, make-icon.swift
+scripts/make-app.sh (ad-hoc / MACSUITE_SIGN_IDENTITY), make-dmg.sh, notarize.sh (notarytool+stapler), qa-smoke.sh, make-icon.swift; Support/MacSuite.entitlements
 Tests/MacSuiteCoreTests/    MacSuiteCoreTests (8) + SuiteCoreTests (9) + StartupManagerTests (5) + MenuBarSummaryTests (3)
                             + DuplicateFinderTests (5) + ReportTests (3) + DeveloperCleanupTests (2) + QuarantineTests (6)
                             + V05CoreTests (10) = 51
