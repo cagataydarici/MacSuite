@@ -1,4 +1,18 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.11.1)
+# MacSuite — Görev Durumu (30.12.2026, v0.12.0)
+
+## ✅ Tamamlananlar (v0.12.0 — Performans optimizasyonu)
+- [x] Tema `ThemeToneSpecs` önbelleği: BrandPalette erişimlerinde tekrar tekrar Color üretimi kaldırıldı
+- [x] AppBackdrop: ağır offset/scale/opacity konum animasyonları → statik ışıltılar + tek katman opaklık nefesi (reduce-motion uyumlu)
+- [x] 30 fps TimelineView canlı nokta → hafif `LivePulseDot`
+- [x] ProcessManager pathBuffer tekrar kullanımı; SystemMonitor GPU adı lazy önbellek; HealthOrb Canvas async; Treemap hover yerleşimi tekrarı kaldırıldı
+- [x] İngilizce 1. dilim: Temizlik + Temizlik Özeti çift dilli (kalan dilimler açık)
+- [x] 60/60 test; QA smoke 5/5; sürüm 0.12.0 (build 23)
+
+
+## 🔄 Devam Eden (v0.11.2 — İngilizce kapsam)
+- [x] 1. dilim: Temizlik (Dashboard) + Temizlik Özeti metinleri çift dilli
+- [ ] 2. dilim: Sistem İzleyici/Bakım + Gizlilik + Karantina + Yinelenenler + Uygulamalar
+- [ ] 3. dilim: Başlangıç + Depolama + Donanım + Güvenlik + Raporlar + Geçmiş + çekirdek model etiketleri
 
 ## ✅ Tamamlananlar (v0.11.1 — Dağıtım hattı + QA smoke)
 - [x] make-app.sh: opsiyonel Developer ID imzası (hardened runtime, timestamp, boş entitlements, doğrulama); varsayılan ad-hoc

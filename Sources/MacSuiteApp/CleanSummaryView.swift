@@ -18,7 +18,7 @@ struct CleanSummaryView: View {
                     .font(.system(size: 28))
                     .foregroundStyle(failed.isEmpty ? Palette.success : Palette.warning)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Temizlik Tamamlandı")
+                    Text(L("Temizlik Tamamlandı", "Cleanup Complete"))
                         .font(.title2.weight(.bold))
                     Text(summaryText)
                         .font(.subheadline)
@@ -28,7 +28,7 @@ struct CleanSummaryView: View {
             }
 
             if results.isEmpty {
-                Text("Hiçbir işlem yapılmadı.")
+                Text(L("Hiçbir işlem yapılmadı.", "Nothing was processed."))
                     .foregroundStyle(.secondary)
             } else {
                 ScrollView {
@@ -98,7 +98,7 @@ struct CleanSummaryView: View {
                     .foregroundStyle(Palette.accent)
                 }
                 Spacer()
-                Button("Kapat") { dismiss() }
+                Button(L("Kapat", "Close")) { dismiss() }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(GradientButtonStyle())
             }
@@ -113,18 +113,18 @@ struct CleanSummaryView: View {
         let removedBytes = removed.reduce(Int64(0)) { $0 + $1.byteSize }
         var parts: [String] = []
         if !quarantined.isEmpty {
-            parts.append("\(quarantined.count) öğe Karantina'ya taşındı (\(ByteFormatter.string(quarantinedBytes)))")
+            parts.append(L("\(quarantined.count) öğe Karantina'ya taşındı (\(ByteFormatter.string(quarantinedBytes)))", "\(quarantined.count) item(s) moved to Quarantine (\(ByteFormatter.string(quarantinedBytes)))"))
         }
         if !trashed.isEmpty {
-            parts.append("\(trashed.count) öğe Çöp Kutusu'na taşındı (\(ByteFormatter.string(trashedBytes)))")
+            parts.append(L("\(trashed.count) öğe Çöp Kutusu'na taşındı (\(ByteFormatter.string(trashedBytes)))", "\(trashed.count) item(s) moved to Trash (\(ByteFormatter.string(trashedBytes)))"))
         }
         if !removed.isEmpty {
-            parts.append("\(removed.count) öğe kalıcı silindi (\(ByteFormatter.string(removedBytes)))")
+            parts.append(L("\(removed.count) öğe kalıcı silindi (\(ByteFormatter.string(removedBytes)))", "\(removed.count) item(s) permanently deleted (\(ByteFormatter.string(removedBytes)))"))
         }
         if !failed.isEmpty {
-            parts.append("\(failed.count) öğe başarısız")
+            parts.append(L("\(failed.count) öğe başarısız", "\(failed.count) item(s) failed"))
         }
-        return parts.isEmpty ? "İşlem yapılmadı." : parts.joined(separator: " · ")
+        return parts.isEmpty ? L("İşlem yapılmadı.", "Nothing processed.") : parts.joined(separator: " · ")
     }
 
     private func icon(for status: CleanStatus) -> String {

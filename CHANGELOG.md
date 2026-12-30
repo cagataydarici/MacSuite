@@ -1,5 +1,23 @@
 # Değişiklik Günlüğü
 
+## [0.12.0] — 2026-12-30 — "Performans & akıcılık optimizasyonu + İngilizce 1. dilim"
+### Performans
+- **Tema bellek/CPU optimizasyonu:** `ThemeProfile.toneSpec` her `BrandPalette` erişiminde ~30 yeni `Color` üretiyordu; `ThemeToneSpecs` ile profil başına bir kez oluşturulan önbelleğe alındı. `BrandPalette` erişimleri artık yalnızca switch + önbellek döndürür (SwiftUI gövde değerlendirmelerinde büyük azalma).
+- **AppBackdrop:** 4 büyük gradyan katmanının sürekli offset/scale/opacity animasyonları kaldırıldı; statik ışıltılar + yalnızca tek katmanda 12 sn'lik hafif opaklık “nefes”i (reduce-motion uyumlu). Tam ekran yeniden çizim yükü azaldı.
+- **Canlı nokta:** Genel Bakış'taki 30 fps `TimelineView` yerine tek katmanlı, `withAnimation` tabanlı `LivePulseDot` (reduce-motion uyumlu). Sürekli gövde yeniden değerlendirmesi kaldırıldı.
+- **ProcessManager:** 700+ süreçte her PID için 16 KB `pathBuffer` yeniden ayrılıyordu; tampon döngü dışına alındı (tekrar kullanım).
+- **SystemMonitor:** `MTLCreateSystemDefaultDevice()` her örnekte çağrılıyordu; GPU adı `lazy` önbelleğe alındı.
+- **HealthOrb:** tik halkası Canvas'ı `rendersAsynchronously: true` ile çizilir.
+- **StorageTreemap:** hover sırasında `squarify` yerleşimi her fare hareketinde yeniden hesaplanıyordu; bir kez hesaplanan `tiles` kullanılır.
+### İngilizce kapsam (1. dilim)
+- Temizlik (Dashboard) ve Temizlik Özeti (`CleanSummaryView`) metinleri `L()` ile çift dilli.
+- Sürüm 0.12.0 (build 23); 60/60 test; QA smoke 5/5.
+
+## [0.11.2] — 2026-12-30 — "İngilizce kapsam genişletme (1. dilim)"
+### Değişti
+- Temizlik (Dashboard) sayfası ve Temizlik Özeti (`CleanSummaryView`) metinleri `L()` ile çift dilli hale getirildi: istatistik kartları, disk kullanımı, öğe listesi başlıkları, boş/taranıyor durumları, alt aksiyon çubuğu, özet başlığı/satırları ve kapat düğmesi.
+- Sürüm 0.11.2 (build 22); 60/60 test. Tam İngilizce kapsam için diğer sayfalar sonraki dilimlerde.
+
 ## [0.11.1] — 2026-12-30 — "Dağıtım hattı + QA duman testi"
 ### Eklendi
 - `scripts/make-app.sh`: `MACSUITE_SIGN_IDENTITY` ile **Developer ID** imzası desteği (hardened runtime + timestamp + `Support/MacSuite.entitlements` boş entitlement seti + `codesign --verify --deep --strict`); varsayılan hâlâ yerel ad-hoc imza.

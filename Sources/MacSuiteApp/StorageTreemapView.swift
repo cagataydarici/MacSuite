@@ -116,7 +116,6 @@ struct StorageTreemapCard: View {
             .onContinuousHover { phase in
                 switch phase {
                 case .active(let location):
-                    let tiles = TreemapLayout.squarify(items: items, in: rect)
                     hoveredID = tiles.first(where: { $0.rect.contains(location) })?.id
                 case .ended:
                     hoveredID = nil

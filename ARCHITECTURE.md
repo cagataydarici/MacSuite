@@ -136,6 +136,14 @@ Tests/MacSuiteCoreTests/    MacSuiteCoreTests (8) + SuiteCoreTests (9) + Startup
 
 Window: 1120×740 varsayılan, min 940×600 (içerik), koyu/açık tema Ayarlar’dan Sistem/Açık/Koyu seçilebilir. QA için `MACSUITE_SECTION=storage` gibi ortam değişkeni açılış sekmesini seçer; `MACSUITE_DUPLICATES_ROOT=<klasör>` açılışta yinelenen taramasını başlatır; `MACSUITE_EXPORT_REPORT=<dosya>` açılışta raporu dışa aktarır (uzantıya göre JSON/CSV/HTML); `MACSUITE_HISTORY_TAB=system` Geçmiş sayfasını Sistem Geçmişi sekmesinde açar.
 
+## 4a. Performans İlkeleri (v0.12.0)
+- `ThemeToneSpecs`: profil başına tek `ThemeToneSpec`; `BrandPalette` erişimleri yeni `Color` üretmez.
+- `AppBackdrop`: blur/Canvas yok; büyük gradyan katmanları statik, yalnızca şampanya katmanında tek opaklık animasyonu (12 sn, reduce-motion uyumlu).
+- Canlı göstergeler GPU-dostu: 30 fps `TimelineView` yok; `LivePulseDot` tek `withAnimation`; `HealthOrb` Canvas `rendersAsynchronously`.
+- `ProcessManager`: PATH_MAX tamponu döngü dışında tekrar kullanılır; kullanıcı adları `uid` önbelleğinde; `SystemMonitor` GPU adı `lazy` önbellekte.
+- `StorageTreemap`: squarify yerleşimi hover sırasında değil, boyut değişiminde hesaplanır (hover yalnızca `contains` testi).
+- Ağır işler (tarama, depolama, akıllı tarama, yedek zamanlayıcı) dağınık `Task.detached` / kuyruklarda; ana iş parçacığı yalnızca `@Published` güncellemesi yapar.
+
 ## 4b. UI Tasarım Sistemi (v0.5.1 — “Liquid Glass · Noir & Champagne”)
 
 - **Dil:** iOS 26 Liquid Glass estetiğinin macOS SwiftUI karşılığı; **asil, düşük doygunluklu** renk paleti: gece/grafit zemin, füme cam, şampanya altını vurgu ve mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Rengârenk değil; semantik renkler (adaçayı başarı, şampanya uyarı, füme lal tehlike, füme mavi bilgi) yalnızca durumlar için.

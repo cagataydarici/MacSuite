@@ -305,23 +305,23 @@ struct DashboardView: View {
     private var stats: some View {
         HStack(spacing: 14) {
             StatCard(
-                title: section == .dashboard ? "Toplam Taranabilir" : "Bu Kategoride",
+                title: section == .dashboard ? L("Toplam Taranabilir", "Total Reclaimable") : L("Bu Kategoride", "In This Category"),
                 value: ByteFormatter.string(model.sectionTotalBytes),
-                subtitle: "\(items.count) öğe",
+                subtitle: L("\(items.count) öğe", "\(items.count) item(s)"),
                 systemImage: "sparkles",
                 tint: BrandPalette.teal
             )
             StatCard(
-                title: "Seçili",
+                title: L("Seçili", "Selected"),
                 value: ByteFormatter.string(model.selectedBytes),
-                subtitle: "\(model.selectedItems.count) öğe seçildi",
+                subtitle: L("\(model.selectedItems.count) öğe seçildi", "\(model.selectedItems.count) item(s) selected"),
                 systemImage: "checkmark.circle.fill",
                 tint: BrandPalette.blue
             )
             StatCard(
-                title: "Boş Disk Alanı",
+                title: L("Boş Disk Alanı", "Free Disk Space"),
                 value: ByteFormatter.string(model.diskFreeBytes),
-                subtitle: "Toplam \(ByteFormatter.string(model.diskTotalBytes))",
+                subtitle: L("Toplam \(ByteFormatter.string(model.diskTotalBytes))", "Total \(ByteFormatter.string(model.diskTotalBytes))"),
                 systemImage: "internaldrive.fill",
                 tint: model.diskUsedFraction > 0.9 ? Palette.danger : Palette.success
             )
@@ -334,11 +334,11 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 IconTile(systemName: "internaldrive.fill", colors: BrandPalette.sunset, size: 30)
-                Text("Disk Kullanımı")
+                Text(L("Disk Kullanımı", "Disk Usage"))
                     .font(.headline)
                 Spacer()
                 Badge(
-                    text: "%\(Int((model.diskUsedFraction * 100).rounded())) dolu",
+                    text: L("%\(Int((model.diskUsedFraction * 100).rounded())) dolu", "\(Int((model.diskUsedFraction * 100).rounded()))% used"),
                     systemImage: "chart.pie.fill",
                     tint: model.diskUsedFraction > 0.9 ? BrandPalette.coral : BrandPalette.amber
                 )
@@ -351,16 +351,16 @@ struct DashboardView: View {
             )
 
             HStack {
-                Text("Kullanılan: \(ByteFormatter.string(model.diskUsedBytes))")
+                Text(L("Kullanılan: \(ByteFormatter.string(model.diskUsedBytes))", "Used: \(ByteFormatter.string(model.diskUsedBytes))"))
                 Spacer()
-                Text("Boş: \(ByteFormatter.string(model.diskFreeBytes))")
+                Text(L("Boş: \(ByteFormatter.string(model.diskFreeBytes))", "Free: \(ByteFormatter.string(model.diskFreeBytes))"))
             }
             .font(.caption)
             .foregroundStyle(.secondary)
 
             if model.diskUsedFraction > 0.9 {
                 Label(
-                    "Diskin neredeyse dolu. Önbellekleri temizleyip Çöp Kutusu'nu boşaltmak iyi bir başlangıç.",
+                    L("Diskin neredeyse dolu. Önbellekleri temizleyip Çöp Kutusu'nu boşaltmak iyi bir başlangıç.", "Your disk is almost full. Cleaning caches and emptying the Trash is a good start."),
                     systemImage: "exclamationmark.triangle.fill"
                 )
                 .font(.caption)
@@ -377,11 +377,11 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 9) {
                 IconTile(systemName: "list.bullet", colors: BrandPalette.cool, size: 28)
-                Text("Öğeler")
+                Text(L("Öğeler", "Items"))
                     .font(.headline)
                 Spacer()
                 if !items.isEmpty {
-                    Button(model.allVisibleSelected ? "Seçimi Temizle" : "Tümünü Seç") {
+                    Button(model.allVisibleSelected ? L("Seçimi Temizle", "Clear Selection") : L("Tümünü Seç", "Select All")) {
                         if model.allVisibleSelected {
                             model.clearSelection()
                         } else {
@@ -431,16 +431,16 @@ struct DashboardView: View {
     }
 
     private var emptyTitle: String {
-        if model.isScanning { return "Taranıyor…" }
-        if !model.hasScanned { return "Henüz taranmadı." }
-        return "Bu kategoride temizlenecek öğe yok."
+        if model.isScanning { return L("Taranıyor…", "Scanning…") }
+        if !model.hasScanned { return L("Henüz taranmadı.", "Not scanned yet.") }
+        return L("Bu kategoride temizlenecek öğe yok.", "Nothing to clean in this category.")
     }
 
     private var emptyMessage: String {
         if model.isScanning {
-            return "Önbellekler, loglar, geliştirici önbellekleri ve Çöp Kutusu hesaplanıyor."
+            return L("Önbellekler, loglar, geliştirici önbellekleri ve Çöp Kutusu hesaplanıyor.", "Measuring caches, logs, developer caches and Trash.")
         }
-        return "Yeniden taramak için sağ üstteki Yeniden Tara düğmesini kullan."
+        return L("Yeniden taramak için sağ üstteki Yeniden Tara düğmesini kullan.", "Use the Rescan button in the top right to scan again.")
     }
 
     // MARK: - Alt çubuk
@@ -449,14 +449,14 @@ struct DashboardView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 if model.selectedItems.isEmpty {
-                    Text("Temizlemek için öğe seçin.")
+                    Text(L("Temizlemek için öğe seçin.", "Select items to clean."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("\(model.selectedItems.count) öğe seçildi · \(ByteFormatter.string(model.selectedBytes))")
+                    Text(L("\(model.selectedItems.count) öğe seçildi · \(ByteFormatter.string(model.selectedBytes))", "\(model.selectedItems.count) item(s) selected · \(ByteFormatter.string(model.selectedBytes))"))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                     if model.selectedContainsTrash {
-                        Text("Çöp Kutusu öğeleri KALICI olarak silinecek.")
+                        Text(L("Çöp Kutusu öğeleri KALICI olarak silinecek.", "Trash items will be deleted PERMANENTLY."))
                             .font(.caption)
                             .foregroundStyle(Palette.danger)
                     } else {
@@ -472,7 +472,7 @@ struct DashboardView: View {
             if model.isCleaning {
                 ProgressView()
                     .controlSize(.small)
-                Text("Temizleniyor…")
+                Text(L("Temizleniyor…", "Cleaning…"))
                     .foregroundStyle(.secondary)
             }
 

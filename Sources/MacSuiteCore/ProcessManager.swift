@@ -78,14 +78,15 @@ public final class ProcessManager {
 
         var results: [RunningProcess] = []
         var newTimes: [Int32: (user: UInt64, system: UInt64)] = [:]
+        // PATH_MAX tamponu döngü dışında bir kez ayrılır (700+ süreçte tekrar tekrar 16 KB ayırmayı önler).
+        let pathBufferSize = 4 * Int(MAXPATHLEN)
+        var pathBuffer = [CChar](repeating: 0, count: pathBufferSize)
 
         for pid in pids where pid > 0 {
             var bsd = proc_bsdinfo()
             let bsdSize = Int32(MemoryLayout<proc_bsdinfo>.size)
             guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bsd, bsdSize) == bsdSize else { continue }
 
-            let pathBufferSize = 4 * Int(MAXPATHLEN)
-            var pathBuffer = [CChar](repeating: 0, count: pathBufferSize)
             let pathLength = proc_pidpath(pid, &pathBuffer, UInt32(pathBufferSize))
             let path = pathLength > 0 ? String(cString: pathBuffer) : ""
 

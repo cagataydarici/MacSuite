@@ -144,6 +144,8 @@ public final class SystemMonitor {
     private var previousDiskTime: Date?
     private var previousNetworkCounters: (rx: Int64, tx: Int64)?
     private var previousNetworkTime: Date?
+    /// Metal cihaz adı her örnekte yeniden sorgulanmaz (MTLCreateSystemDefaultDevice pahalıdır).
+    private lazy var cachedGPUName: String? = MTLCreateSystemDefaultDevice()?.name
 
     public init() {}
 
@@ -384,6 +386,6 @@ public final class SystemMonitor {
     // MARK: GPU
 
     private func sampleGPU() -> GPUSample {
-        GPUSample(name: MTLCreateSystemDefaultDevice()?.name, usagePercent: nil)
+        GPUSample(name: cachedGPUName, usagePercent: nil)
     }
 }

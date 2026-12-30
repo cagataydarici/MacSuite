@@ -35,77 +35,75 @@ struct ThemeToneSpec {
     let obsidian: [Color]
 }
 
+/// Profil başına bir kez oluşturulan renk spesifikasyonları (her `BrandPalette` erişiminde
+/// yeni `Color` nesneleri üretmemek için önbelleklenir — performans optimizasyonu).
+enum ThemeToneSpecs {
+    static let noirChampagne: ThemeToneSpec = {
+        let silver = Color(red: 0.82, green: 0.83, blue: 0.86)
+        let steel = Color(red: 0.50, green: 0.56, blue: 0.64)
+        let slate = Color(red: 0.34, green: 0.38, blue: 0.46)
+        let sapphire = Color(red: 0.40, green: 0.52, blue: 0.68)
+        let plum = Color(red: 0.53, green: 0.45, blue: 0.60)
+        let rose = Color(red: 0.68, green: 0.53, blue: 0.57)
+        let sage = Color(red: 0.53, green: 0.68, blue: 0.62)
+        let jade = Color(red: 0.40, green: 0.60, blue: 0.53)
+        let champagne = Color(red: 0.84, green: 0.71, blue: 0.47)
+        let bronze = Color(red: 0.60, green: 0.47, blue: 0.32)
+        let garnet = Color(red: 0.68, green: 0.43, blue: 0.42)
+        let graphite = Color(red: 0.20, green: 0.22, blue: 0.26)
+        let teal = Color(red: 0.46, green: 0.60, blue: 0.64)
+        return ThemeToneSpec(
+            silver: silver, steel: steel, slate: slate, sapphire: sapphire,
+            plum: plum, rose: rose, sage: sage, jade: jade,
+            champagne: champagne, bronze: bronze, garnet: garnet, graphite: graphite,
+            cyan: Color(red: 0.55, green: 0.65, blue: 0.75),
+            teal: teal,
+            indigo: Color(red: 0.44, green: 0.47, blue: 0.62),
+            neutralSuccess: Color(red: 0.50, green: 0.69, blue: 0.57),
+            brand: [champagne, bronze], cool: [steel, slate], aqua: [sage, steel],
+            violetBlue: [plum, sapphire], royal: [slate, plum], sunset: [champagne, bronze],
+            pinkViolet: [rose, plum], green: [sage, jade], iris: [plum, rose],
+            lagoon: [teal, slate], quartz: [silver, steel],
+            obsidian: [Color(red: 0.30, green: 0.33, blue: 0.39), Color(red: 0.16, green: 0.18, blue: 0.22)]
+        )
+    }()
+
+    static let pureGraphite: ThemeToneSpec = {
+        let silver = Color(red: 0.84, green: 0.85, blue: 0.86)
+        let steel = Color(red: 0.56, green: 0.58, blue: 0.61)
+        let slate = Color(red: 0.37, green: 0.39, blue: 0.42)
+        let sand = Color(red: 0.48, green: 0.47, blue: 0.45)
+        let charcoal = Color(red: 0.20, green: 0.21, blue: 0.23)
+        let graphite = Color(red: 0.29, green: 0.30, blue: 0.32)
+        let champagne = Color(red: 0.84, green: 0.73, blue: 0.52)
+        let bronze = Color(red: 0.58, green: 0.48, blue: 0.34)
+        return ThemeToneSpec(
+            silver: silver, steel: steel, slate: slate, sapphire: graphite,
+            plum: slate, rose: sand, sage: Color(red: 0.58, green: 0.60, blue: 0.59),
+            jade: Color(red: 0.44, green: 0.46, blue: 0.45), champagne: champagne, bronze: bronze,
+            garnet: Color(red: 0.66, green: 0.58, blue: 0.54), graphite: charcoal,
+            cyan: Color(red: 0.74, green: 0.76, blue: 0.78),
+            teal: Color(red: 0.50, green: 0.52, blue: 0.54),
+            indigo: Color(red: 0.42, green: 0.44, blue: 0.47),
+            neutralSuccess: Color(red: 0.58, green: 0.62, blue: 0.60),
+            brand: [champagne, bronze],
+            cool: [Color(red: 0.64, green: 0.66, blue: 0.69), slate],
+            aqua: [Color(red: 0.72, green: 0.74, blue: 0.76), steel],
+            violetBlue: [slate, charcoal], royal: [steel, charcoal],
+            sunset: [champagne, bronze],
+            pinkViolet: [Color(red: 0.68, green: 0.68, blue: 0.67), slate],
+            green: [Color(red: 0.62, green: 0.65, blue: 0.63), steel],
+            iris: [slate, charcoal], lagoon: [steel, charcoal],
+            quartz: [silver, steel], obsidian: [graphite, charcoal]
+        )
+    }()
+}
+
 extension ThemeProfile {
-    /// Renk profiline göre somut ton seti. Tüm `BrandPalette` değerleri buradan okunur.
     var toneSpec: ThemeToneSpec {
         switch self {
-        case .noirChampagne:
-            let silver = Color(red: 0.82, green: 0.83, blue: 0.86)
-            let steel = Color(red: 0.50, green: 0.56, blue: 0.64)
-            let slate = Color(red: 0.34, green: 0.38, blue: 0.46)
-            let sapphire = Color(red: 0.40, green: 0.52, blue: 0.68)
-            let plum = Color(red: 0.53, green: 0.45, blue: 0.60)
-            let rose = Color(red: 0.68, green: 0.53, blue: 0.57)
-            let sage = Color(red: 0.53, green: 0.68, blue: 0.62)
-            let jade = Color(red: 0.40, green: 0.60, blue: 0.53)
-            let champagne = Color(red: 0.84, green: 0.71, blue: 0.47)
-            let bronze = Color(red: 0.60, green: 0.47, blue: 0.32)
-            let garnet = Color(red: 0.68, green: 0.43, blue: 0.42)
-            let graphite = Color(red: 0.20, green: 0.22, blue: 0.26)
-            let teal = Color(red: 0.46, green: 0.60, blue: 0.64)
-            return ThemeToneSpec(
-                silver: silver, steel: steel, slate: slate, sapphire: sapphire,
-                plum: plum, rose: rose, sage: sage, jade: jade,
-                champagne: champagne, bronze: bronze, garnet: garnet, graphite: graphite,
-                cyan: Color(red: 0.55, green: 0.65, blue: 0.75),
-                teal: teal,
-                indigo: Color(red: 0.44, green: 0.47, blue: 0.62),
-                neutralSuccess: Color(red: 0.50, green: 0.69, blue: 0.57),
-                brand: [champagne, bronze],
-                cool: [steel, slate],
-                aqua: [sage, steel],
-                violetBlue: [plum, sapphire],
-                royal: [slate, plum],
-                sunset: [champagne, bronze],
-                pinkViolet: [rose, plum],
-                green: [sage, jade],
-                iris: [plum, rose],
-                lagoon: [teal, slate],
-                quartz: [silver, steel],
-                obsidian: [Color(red: 0.30, green: 0.33, blue: 0.39), Color(red: 0.16, green: 0.18, blue: 0.22)]
-            )
-        case .pureGraphite:
-            // Yalnızca grafit / çelik / gümüş + tek şampanya vurgusu; yan tonlar nötr.
-            let silver = Color(red: 0.84, green: 0.85, blue: 0.86)
-            let steel = Color(red: 0.56, green: 0.58, blue: 0.61)
-            let slate = Color(red: 0.37, green: 0.39, blue: 0.42)
-            let sand = Color(red: 0.48, green: 0.47, blue: 0.45)
-            let charcoal = Color(red: 0.20, green: 0.21, blue: 0.23)
-            let graphite = Color(red: 0.29, green: 0.30, blue: 0.32)
-            let champagne = Color(red: 0.84, green: 0.73, blue: 0.52)
-            let bronze = Color(red: 0.58, green: 0.48, blue: 0.34)
-            return ThemeToneSpec(
-                silver: silver, steel: steel, slate: slate, sapphire: graphite,
-                plum: slate, rose: sand, sage: Color(red: 0.58, green: 0.60, blue: 0.59),
-                jade: Color(red: 0.44, green: 0.46, blue: 0.45), champagne: champagne, bronze: bronze,
-                garnet: Color(red: 0.66, green: 0.58, blue: 0.54), graphite: charcoal,
-                cyan: Color(red: 0.74, green: 0.76, blue: 0.78),
-                teal: Color(red: 0.50, green: 0.52, blue: 0.54),
-                indigo: Color(red: 0.42, green: 0.44, blue: 0.47),
-                neutralSuccess: Color(red: 0.58, green: 0.62, blue: 0.60),
-                brand: [champagne, bronze],
-                cool: [Color(red: 0.64, green: 0.66, blue: 0.69), slate],
-                aqua: [Color(red: 0.72, green: 0.74, blue: 0.76), steel],
-                violetBlue: [slate, charcoal],
-                royal: [steel, charcoal],
-                sunset: [champagne, bronze],
-                pinkViolet: [Color(red: 0.68, green: 0.68, blue: 0.67), slate],
-                green: [Color(red: 0.62, green: 0.65, blue: 0.63), steel],
-                iris: [slate, charcoal],
-                lagoon: [steel, charcoal],
-                quartz: [silver, steel],
-                obsidian: [graphite, charcoal]
-            )
+        case .noirChampagne: return ThemeToneSpecs.noirChampagne
+        case .pureGraphite: return ThemeToneSpecs.pureGraphite
         }
     }
 }
@@ -113,7 +111,12 @@ extension ThemeProfile {
 /// Renk dili: gece/grafit zemin, füme cam, şampanya-altını vurgu ve düşük doygunluklu
 /// mücevher tonları. `AppSettings.themeProfile` ile “Pure Graphite” (tek vurgu, nötr yan renkler) seçilebilir.
 enum BrandPalette {
-    private static var tones: ThemeToneSpec { AppSettings.shared.themeProfile.toneSpec }
+    private static var tones: ThemeToneSpec {
+        switch AppSettings.shared.themeProfile {
+        case .noirChampagne: return ThemeToneSpecs.noirChampagne
+        case .pureGraphite: return ThemeToneSpecs.pureGraphite
+        }
+    }
 
     static var silver: Color { tones.silver }
     static var steel: Color { tones.steel }
@@ -249,58 +252,33 @@ extension SafetyLevel {
 struct AppBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drift = false
+    @State private var breathe = false
 
     var body: some View {
         let boost: Double = colorScheme == .dark ? 1.0 : 0.42
-
         ZStack {
             LinearGradient(
                 colors: [Palette.canvasTop, Palette.canvasBottom],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
+            // Statik füme çelik ışıltısı — sol üst
+            blob(colors: [BrandPalette.cyan.opacity(0.17 * boost), BrandPalette.blue.opacity(0.07 * boost), .clear], center: .topLeading, radius: 760)
+            // Füme erik — sağ alt
+            blob(colors: [BrandPalette.plum.opacity(0.12 * boost), BrandPalette.indigo.opacity(0.06 * boost), .clear], center: UnitPoint(x: 0.93, y: 0.95), radius: 680)
+            // Gece safiri — sol alt
+            blob(colors: [BrandPalette.sapphire.opacity(0.12 * boost), .clear], center: UnitPoint(x: 0.08, y: 0.98), radius: 620)
+            // Şampanya — sağ üst: tek hafif "nefes" animasyonu (yalnızca opaklık, tam ekran yeniden çizim yok)
+            blob(colors: [BrandPalette.champagne.opacity(0.14 * boost), BrandPalette.bronze.opacity(0.06 * boost), .clear], center: UnitPoint(x: 0.93, y: 0.10), radius: 720)
+                .opacity(breathe ? 0.68 : 1.0)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 12).repeatForever(autoreverses: true), value: breathe)
 
-            // Füme çelik ışıltısı — sol üst (soğuk, sakin)
-            blob(
-                colors: [BrandPalette.cyan.opacity(0.17 * boost), BrandPalette.blue.opacity(0.07 * boost), .clear],
-                center: .topLeading,
-                radius: 760,
-                opacity: drift ? 0.95 : 0.70,
-                offset: drift ? CGSize(width: 30, height: 20) : .zero
-            )
-            // Şampanya altını — sağ üst (asil sıcak vurgu)
-            blob(
-                colors: [BrandPalette.champagne.opacity(0.14 * boost), BrandPalette.bronze.opacity(0.06 * boost), .clear],
-                center: UnitPoint(x: 0.93, y: 0.10),
-                radius: 720,
-                opacity: drift ? 0.72 : 1.0,
-                offset: drift ? CGSize(width: -26, height: 24) : .zero
-            )
-            // Füme erik — sağ alt (derinlik)
-            blob(
-                colors: [BrandPalette.plum.opacity(0.12 * boost), BrandPalette.indigo.opacity(0.06 * boost), .clear],
-                center: UnitPoint(x: 0.93, y: 0.95),
-                radius: 680,
-                opacity: drift ? 1.0 : 0.68,
-                offset: drift ? CGSize(width: -22, height: -18) : .zero
-            )
-            // Gece safiri — sol alt (gölge dengesi)
-            blob(
-                colors: [BrandPalette.sapphire.opacity(0.12 * boost), .clear],
-                center: UnitPoint(x: 0.08, y: 0.98),
-                radius: 620,
-                opacity: drift ? 0.84 : 0.64,
-                offset: drift ? CGSize(width: 20, height: -14) : .zero
-            )
-
-            // Üstten gelen ince cam parıltısı
+            // Üstten ince cam parıltısı
             LinearGradient(
                 colors: [Color.white.opacity(colorScheme == .dark ? 0.06 : 0.24), .clear],
                 startPoint: .top,
                 endPoint: UnitPoint(x: 0.5, y: 0.42)
             )
-
             // Alt vinyet
             LinearGradient(
                 colors: [.clear, Color.black.opacity(colorScheme == .dark ? 0.34 : 0.045)],
@@ -312,32 +290,14 @@ struct AppBackdrop: View {
         .allowsHitTesting(false)
         .onAppear {
             guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 15).repeatForever(autoreverses: true)) {
-                drift = true
-            }
+            breathe = true
         }
     }
 
-    private func blob(
-        colors: [Color],
-        center: UnitPoint,
-        radius: CGFloat,
-        opacity: Double,
-        offset: CGSize
-    ) -> some View {
+    private func blob(colors: [Color], center: UnitPoint, radius: CGFloat) -> some View {
         Rectangle()
-            .fill(
-                RadialGradient(
-                    colors: colors,
-                    center: center,
-                    startRadius: 10,
-                    endRadius: radius
-                )
-            )
-            .opacity(opacity)
-            .offset(offset)
-            .scaleEffect(drift ? 1.06 : 1.0)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 15).repeatForever(autoreverses: true), value: drift)
+            .fill(RadialGradient(colors: colors, center: center, startRadius: 10, endRadius: radius))
+            .allowsHitTesting(false)
     }
 }
 

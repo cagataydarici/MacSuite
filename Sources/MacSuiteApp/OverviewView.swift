@@ -59,18 +59,7 @@ struct OverviewView: View {
 
     private var liveBadge: some View {
         HStack(spacing: 7) {
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
-                let phase = (sin(context.date.timeIntervalSinceReferenceDate * 2.2) + 1) / 2
-                ZStack {
-                    Circle()
-                        .fill(Palette.accent.opacity(0.32 * (1 - phase)))
-                        .frame(width: 6 + 9 * phase, height: 6 + 9 * phase)
-                    Circle()
-                        .fill(Palette.accent)
-                        .frame(width: 5.5, height: 5.5)
-                }
-            }
-            .frame(width: 14, height: 14)
+            LivePulseDot()
             Text(L("CANLI", "LIVE"))
                 .font(.system(size: 9.5, weight: .heavy, design: .rounded))
                 .tracking(1.3)
@@ -1080,7 +1069,7 @@ struct HealthOrb: View {
                 .frame(width: orbSize + 28, height: orbSize + 28)
 
             // Dış tik halkası (72 tik) — skor oranı kadar aktif
-            Canvas { context, size in
+            Canvas(opaque: false, colorMode: .nonLinear, rendersAsynchronously: true) { context, size in
                 let center = CGPoint(x: size.width / 2, y: size.height / 2)
                 let activeTicks = Int((Double(score) / 100.0 * 72).rounded())
                 for index in 0..<72 {
@@ -1469,5 +1458,31 @@ struct TopProcessRow: View {
         )
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.15), value: hovering)
+    }
+}
+
+
+/// 30 fps TimelineView yerine tek katmanlı, hafif nabız noktası (reduce-motion uyumlu).
+struct LivePulseDot: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Palette.accent.opacity(pulse ? 0.16 : 0.36))
+                .frame(width: 13, height: 13)
+                .scaleEffect(pulse ? 1.25 : 0.82)
+            Circle()
+                .fill(Palette.accent)
+                .frame(width: 5.5, height: 5.5)
+        }
+        .frame(width: 14, height: 14)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) {
+                pulse = true
+            }
+        }
     }
 }
