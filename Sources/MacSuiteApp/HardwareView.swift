@@ -19,7 +19,7 @@ struct HardwareView: View {
                         InfoCard(
                             title: "Sistem",
                             icon: "desktopcomputer",
-                            tint: .indigo,
+                            tint: BrandPalette.indigo,
                             rows: [
                                 ("Model", report.system.hardwareModel),
                                 ("macOS", "\(report.system.macOSVersion) (\(report.system.buildNumber))"),
@@ -32,7 +32,7 @@ struct HardwareView: View {
                         InfoCard(
                             title: "CPU",
                             icon: "cpu",
-                            tint: .teal,
+                            tint: BrandPalette.teal,
                             rows: [
                                 ("Model", report.system.cpuModel),
                                 ("Çekirdek", "\(report.system.physicalCores) fiziksel · \(report.system.logicalCores) mantıksal"),
@@ -43,7 +43,7 @@ struct HardwareView: View {
                         InfoCard(
                             title: "Bellek",
                             icon: "memorychip",
-                            tint: .blue,
+                            tint: BrandPalette.blue,
                             rows: [
                                 ("Toplam", ByteFormatter.string(report.system.totalMemoryBytes)),
                                 ("Kullanılan", model.snapshot.map { ByteFormatter.string($0.memory.usedBytes) } ?? "—"),
@@ -55,7 +55,7 @@ struct HardwareView: View {
                         InfoCard(
                             title: "GPU",
                             icon: "display",
-                            tint: .pink,
+                            tint: BrandPalette.pink,
                             rows: [
                                 ("Model", report.gpuName ?? "Algılanmadı"),
                                 ("VRAM", report.gpuVRAM ?? "—"),
@@ -67,7 +67,7 @@ struct HardwareView: View {
                         InfoCard(
                             title: "Disk",
                             icon: "internaldrive",
-                            tint: .orange,
+                            tint: BrandPalette.amber,
                             rows: [
                                 ("Aygıt", report.disk.deviceIdentifier ?? "—"),
                                 ("Model", report.disk.model ?? "—"),
@@ -82,7 +82,7 @@ struct HardwareView: View {
                         InfoCard(
                             title: "Pil & Ekranlar",
                             icon: "battery.75percent",
-                            tint: .green,
+                            tint: BrandPalette.success,
                             rows: batteryRows(report) + displayRows(report)
                         )
                     }
@@ -155,7 +155,7 @@ struct HardwareView: View {
                     Badge(
                         text: sensor.isAvailable ? sensor.value : "Desteklenmiyor",
                         systemImage: sensor.isAvailable ? "checkmark.circle.fill" : "xmark.circle.fill",
-                        tint: sensor.isAvailable ? .green : .secondary
+                        tint: sensor.isAvailable ? BrandPalette.success : .secondary
                     )
                 }
                 .padding(.vertical, 7)

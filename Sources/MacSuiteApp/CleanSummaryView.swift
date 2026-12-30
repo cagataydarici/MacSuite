@@ -16,7 +16,7 @@ struct CleanSummaryView: View {
             HStack(spacing: 12) {
                 Image(systemName: failed.isEmpty ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                     .font(.system(size: 28))
-                    .foregroundStyle(failed.isEmpty ? .green : .orange)
+                    .foregroundStyle(failed.isEmpty ? Palette.success : Palette.warning)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Temizlik Tamamlandı")
                         .font(.title2.weight(.bold))
@@ -139,11 +139,11 @@ struct CleanSummaryView: View {
 
     private func tint(for status: CleanStatus) -> Color {
         switch status {
-        case .movedToTrash: return .green
+        case .movedToTrash: return Palette.success
         case .quarantined: return BrandPalette.teal
-        case .removedPermanently: return .red
+        case .removedPermanently: return Palette.danger
         case .skipped: return .secondary
-        case .failed: return .red
+        case .failed: return Palette.danger
         }
     }
 }

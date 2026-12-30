@@ -12,7 +12,7 @@ struct SettingsView: View {
                     title: L("Ayarlar", "Settings"),
                     subtitle: L("Görünüm, izleme, menü çubuğu ve güvenlik tercihleri — hepsi bu cihazda saklanır.", "Appearance, monitoring, menu bar and safety preferences — all stored on this Mac."),
                     systemImage: "gearshape.fill",
-                    colors: [BrandPalette.mint, BrandPalette.blue]
+                    colors: BrandPalette.sunset
                 )
 
                 appearanceCard

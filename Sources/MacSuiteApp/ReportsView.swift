@@ -44,14 +44,14 @@ struct ReportsView: View {
                 .padding(.bottom, 8)
 
             sectionRow(
-                icon: "desktopcomputer", tint: .indigo,
+                icon: "desktopcomputer", tint: BrandPalette.indigo,
                 title: "Sistem",
                 detail: "\(model.snapshot?.info.hardwareModel ?? "—") · macOS \(model.snapshot?.info.macOSVersion ?? "—") · \(model.snapshot?.info.architecture ?? "—")",
                 ready: true
             )
             Divider()
             sectionRow(
-                icon: "cpu", tint: .teal,
+                icon: "cpu", tint: BrandPalette.teal,
                 title: "Anlık Metrikler",
                 detail: model.snapshot.map { snapshot in
                     "CPU \(String(format: "%.0f%%", snapshot.cpu.total)) · Bellek \(ByteFormatter.string(snapshot.memory.usedBytes)) / \(ByteFormatter.string(snapshot.memory.totalBytes)) · Disk boş \(ByteFormatter.string(snapshot.disk.freeBytes))"
@@ -60,14 +60,14 @@ struct ReportsView: View {
             )
             Divider()
             sectionRow(
-                icon: "heart.text.square", tint: .green,
+                icon: "heart.text.square", tint: BrandPalette.success,
                 title: "Sistem Sağlığı",
                 detail: model.healthScore.map { "\($0.score) / 100 · \($0.grade) · \($0.factors.count) etken" } ?? "Hesaplanıyor",
                 ready: model.healthScore != nil
             )
             Divider()
             sectionRow(
-                icon: "display", tint: .pink,
+                icon: "display", tint: BrandPalette.pink,
                 title: "Donanım",
                 detail: model.hardwareReport.map { report in
                     "GPU \(report.gpuName ?? "—") · Disk SMART \(report.disk.smartStatus ?? "—") · \(report.displays.count) ekran · \(report.sensors.count) sensör durumu"
@@ -76,7 +76,7 @@ struct ReportsView: View {
             )
             Divider()
             sectionRow(
-                icon: "lock.shield", tint: .blue,
+                icon: "lock.shield", tint: BrandPalette.blue,
                 title: "Güvenlik",
                 detail: model.securityChecks.isEmpty
                     ? "Denetim bekleniyor…"
@@ -85,7 +85,7 @@ struct ReportsView: View {
             )
             Divider()
             sectionRow(
-                icon: "internaldrive", tint: .orange,
+                icon: "internaldrive", tint: BrandPalette.amber,
                 title: "Depolama",
                 detail: model.storageResult.map { result in
                     "\(ByteFormatter.string(result.volumeFreeBytes)) boş · \(result.categories.count) kategori · \(result.largeFiles.count) büyük dosya"
@@ -94,7 +94,7 @@ struct ReportsView: View {
             )
             Divider()
             sectionRow(
-                icon: "power", tint: .purple,
+                icon: "power", tint: BrandPalette.violet,
                 title: "Başlangıç Öğeleri",
                 detail: model.startupResult.map { result in
                     "\(result.items.count) öğe · \(result.enabledUserAgentCount) etkin kullanıcı ajanı · \(result.warningCount) uyarı"
@@ -103,21 +103,21 @@ struct ReportsView: View {
             )
             Divider()
             sectionRow(
-                icon: "list.number", tint: .teal,
+                icon: "list.number", tint: BrandPalette.teal,
                 title: "En Yoğun İşlemler",
                 detail: "\(min(15, model.processes.count)) işlem (CPU'ya göre ilk 15)",
                 ready: !model.processes.isEmpty
             )
             Divider()
             sectionRow(
-                icon: "clock.arrow.circlepath", tint: .green,
+                icon: "clock.arrow.circlepath", tint: BrandPalette.success,
                 title: "Temizlik Geçmişi",
                 detail: "\(model.history.count) kayıt",
                 ready: true
             )
             Divider()
             sectionRow(
-                icon: "list.bullet.rectangle", tint: .indigo,
+                icon: "list.bullet.rectangle", tint: BrandPalette.indigo,
                 title: "Denetim Kaydı",
                 detail: "\(model.auditLogRecords.count) kayıt (kaldırma, sonlandırma, başlangıç, rapor vb.)",
                 ready: true
@@ -142,7 +142,7 @@ struct ReportsView: View {
             Badge(
                 text: ready ? "Hazır" : "Atlanır",
                 systemImage: ready ? "checkmark.circle.fill" : "minus.circle.fill",
-                tint: ready ? .green : .secondary
+                tint: ready ? BrandPalette.success : .secondary
             )
         }
         .padding(.vertical, 8)

@@ -110,21 +110,21 @@ struct StartupView: View {
                 value: "\(result.enabledUserAgentCount) / \(result.userAgentItems.count)",
                 subtitle: "etkin / toplam",
                 systemImage: "person.fill",
-                tint: .teal
+                tint: BrandPalette.teal
             )
             StatCard(
                 title: "Yönetilebilir",
                 value: "\(result.userManagedCount)",
                 subtitle: "MacSuite ile açılıp kapatılabilir",
                 systemImage: "slider.horizontal.3",
-                tint: .blue
+                tint: BrandPalette.blue
             )
             StatCard(
                 title: "Uyarı",
                 value: "\(result.warningCount)",
                 subtitle: "imzasız / eksik / yayıncı bilinmiyor",
                 systemImage: "exclamationmark.triangle.fill",
-                tint: result.warningCount > 0 ? .orange : .green
+                tint: result.warningCount > 0 ? BrandPalette.amber : BrandPalette.success
             )
         }
     }
@@ -234,12 +234,12 @@ struct StartupRow: View {
                         .padding(.vertical, 2)
                         .background(Color.primary.opacity(0.06), in: Capsule())
                     if item.isEnabled {
-                        Badge(text: item.isLoaded == true ? "Etkin · Yüklü" : "Etkin", systemImage: "checkmark.circle.fill", tint: .green)
+                        Badge(text: item.isLoaded == true ? "Etkin · Yüklü" : "Etkin", systemImage: "checkmark.circle.fill", tint: Palette.success)
                     } else {
                         Badge(text: "Devre dışı", systemImage: "pause.circle.fill", tint: .secondary)
                     }
                     if item.risk.isWarning {
-                        Badge(text: item.risk.title, systemImage: "exclamationmark.triangle.fill", tint: .orange)
+                        Badge(text: item.risk.title, systemImage: "exclamationmark.triangle.fill", tint: Palette.warning)
                     }
                 }
 
@@ -335,10 +335,10 @@ struct StartupRow: View {
 
     private var tint: Color {
         switch item.kind {
-        case .userAgent: return .teal
-        case .backgroundItem: return .purple
-        case .globalAgent: return .orange
-        case .globalDaemon: return .indigo
+        case .userAgent: return BrandPalette.teal
+        case .backgroundItem: return BrandPalette.violet
+        case .globalAgent: return BrandPalette.amber
+        case .globalDaemon: return BrandPalette.indigo
         case .systemAgent, .systemDaemon: return .secondary
         }
     }

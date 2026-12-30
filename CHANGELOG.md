@@ -1,5 +1,14 @@
 # Değişiklik Günlüğü
 
+## [0.5.1] — 2026-12-30 — "Noir & Champagne" (asil renk paleti)
+### Değişti
+- Rengârenk palet geride bırakıldı: **gece/grafit zemin + füme cam + şampanya altını vurgu** ve düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Yeni `BrandPalette` tonları (`silver`, `steel`, `slate`, `sapphire`, `plum`, `rose`, `sage`, `jade`, `champagne`, `bronze`, `garnet`, `graphite`) ve metalik gradyanlar (`quartz`, `obsidian`, `sunset = şampanya→bronz`, `cool = çelik→arduvaz`…).
+- **Arka plan:** 6 renkli aurora yerine 4 sakin ışıltı — füme çelik (sol üst), şampanya (sağ üst), füme erik (sağ alt), gece safiri (sol alt); düşük opaklık, üstte ince cam parıltısı, altta vinyet. Açık tema sıcak inci/ivory tonlarına çevrildi.
+- **Vurgu:** seçili kenar çubuğu satırı artık bölüm rengine göre değil, tek bir **şampanya altını** cam pill ile vurgulanıyor; ⌘ logosu şampanya→bronz; ikon karolarının glow yoğunluğu ve cam kartların renk tonu azaltıldı (daha az doygun, daha asil).
+- **Kenar çubuğu ikonları** iki aileye indirildi: çoğunlukla grafit/çelik ve şampanya/bronz; yalnızca Güvenlik (adaçayı), Karantina (füme teal), Çöp Kutusu (lal/gül) düşük doygun aksanlar. Donanım, Raporlar, Temizlik, Başlangıç, Güvenlik, Özet ekranlarındaki sistem renkleri bu palete taşındı.
+- **Semantik renkler:** başarı adaçayı, uyarı şampanya, tehlike füme lal, bilgi füme mavi. Menü çubuğu paneli de aynı gece/şampanya zeminine geçirildi; ana buton şampanya gradyanı.
+- Sürüm 0.5.1 (build 13); 51/51 test; Genel Bakış, Ayarlar, Donanım ekran görüntüleriyle doğrulandı.
+
 ## [0.5.0] — 2026-12-30 — "Liquid Glass + Tüm Faz 2 Görevleri"
 ### Tasarım — iOS 26 esintili “Liquid Glass”
 - `Theme.swift` yeniden yazıldı: iOS sistem renkleri dengesinde canlı palet (mint, camgöbeği, mavi, indigo, menekşe, pembe, amber, mercan), 6 katmanlı kozmik aurora zemini (yavaş opaklık + ölçek/konum sürüklenmesi; “Hareketi Azalt”ta tamamen statik), üstten cam parıltısı ve alt vinyet.

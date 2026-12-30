@@ -49,7 +49,7 @@ Apple Silicon ve diğer macOS sürümleri bu sürümde test edilmemiştir.
 | GPU / grafik | Metal, SwiftUI, Charts | ✅ | macOS 13+ |
 | Menü çubuğu göstergeleri | SwiftUI `MenuBarExtra` (`.window` stili; NSStatusItem tabanlı) + `openWindow(id:)` | ✅ | Dinamik etiket; 1/2/5 sn hafif örnekleme; seçimler `UserDefaults`'ta |
 | Rapor dışa aktarma | `JSONEncoder` (ISO8601), `NSSavePanel`, `Data.write(options: .atomic)` | ✅ | JSON/CSV/HTML; HTML kaçışı + CSV formül enjeksiyonu önlemi |
-| Tasarım sistemi | SwiftUI `RadialGradient`/`AngularGradient` (aurora zemini, sağlık orbu, halkalar), `ultraThinMaterial` cam paneller, `NSColor(name:dynamicProvider:)` token'lar, `matchedGeometryEffect`, `Canvas` (Treemap), `Charts` | ✅ | Liquid Glass; animasyonlar `accessibilityReduceMotion` açıkken statik |
+| Tasarım sistemi | SwiftUI `RadialGradient`/`AngularGradient` (sakin aurora zemini, sağlık orbu, halkalar), `ultraThinMaterial` cam paneller, `NSColor(name:dynamicProvider:)` token'lar, `matchedGeometryEffect`, `Canvas` (Treemap), `Charts` | ✅ | Liquid Glass “Noir & Champagne” (asil, düşük doygunluklu palet); animasyonlar `accessibilityReduceMotion` açıkken statik |
 | Benzer fotoğraf hash'i (dHash) | CoreGraphics `CGContext` + ImageIO `CGImageSourceCreateThumbnailAtIndex` (9×8 gri, 64 bit) | ✅ | Görsel uzantıları (jpg/jpeg/png/heic/heif/tiff/bmp/gif/webp), ≥ 64 KB; Hamming ≤ 10 bit |
 | Treemap yerleşimi | Saf Swift/`CoreGraphics` (`TreemapLayout.squarify`) | ✅ | UI’dan bağımsız; oranlı, boşluksuz |
 | Yalnızca menü çubuğunda çalışma | `NSApplication.setActivationPolicy(.accessory/.regular)` | ✅ | Dock simgesini gizler; yetki yükseltmez, daemon yok |

@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.5.0)
+# MacSuite — Özellik Matrisi (v0.5.1)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -132,8 +132,8 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 ## 18. UI/UX — ✅/🟡
 | Özellik | Durum | Not |
 |---|---|---|
-| “Liquid Glass” tasarım (iOS 26 esintili) | ✅ | iOS renk dengesi, 6 katmanlı aurora zemini (reduce-motion uyumlu), renkli cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu ikon karoları, cam kapsül rozetler, yaylı gradyan/cam butonlar, hover’da yükselen kartlar, gradyan grafikler |
-| Sidebar & sayfa başlıkları | ✅ | Cam zemin + aurora, `matchedGeometryEffect` ile kayan seçim pill’i (bölüm rengine tonlu), gradyan ⌘ logosu, alt bilgide Ayarlar dişlisi; 16 bölüm 740 pt’ye sığar; `PageHeader` 56 pt ikon + ışıklı etiket + ağır yuvarlatılmış başlık; sayfa geçiş animasyonu |
+| “Liquid Glass — Noir & Champagne” tasarım (iOS 26 esintili) | ✅ | Gece/grafit zemin + füme cam + şampanya altını vurgu; düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz); 4 sakin ışıltılı aurora (reduce-motion uyumlu), cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu ikon karoları, cam kapsül rozetler, yaylı gradyan/cam butonlar, hover’da yükselen kartlar |
+| Sidebar & sayfa başlıkları | ✅ | Cam zemin + sakin ışıltılar, `matchedGeometryEffect` ile kayan **şampanya altını** seçim pill’i, grafit/çelik + şampanya ikonlar, şampanya→bronz ⌘ logosu, alt bilgide Ayarlar dişlisi; 16 bölüm 740 pt’ye sığar; `PageHeader` 56 pt ikon + ışıklı etiket + ağır yuvarlatılmış başlık; sayfa geçiş animasyonu |
 | Koyu / açık tema | ✅ | Dinamik token’lar + Ayarlar’dan Sistem/Açık/Koyu tema seçimi (`.preferredColorScheme`) |
 | Native SwiftUI, Charts, akıcı geçişler | ✅ | Yay animasyonları, geçişler, `matchedGeometryEffect`, Canvas Treemap |
 | Türkçe | ✅ | |

@@ -2,9 +2,9 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.5.0 (Liquid Glass arayüz + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina + Faz 1/2 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.5.1 (Liquid Glass “Noir & Champagne” arayüz + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina + Faz 1/2 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
-Arayüz dili: **“Liquid Glass” (iOS 26 esintili)** — iOS renk dengesinde canlı palet, 6 katmanlı aurora zemini, renkli cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu ikon karoları, yaylı gradyan/cam butonlar, `matchedGeometryEffect` ile kayan kenar çubuğu seçimi, sayfa geçiş animasyonları. Açık/koyu/sistem teması Ayarlar’dan seçilir; “Hareketi Azalt” tüm animasyonları durdurur.
+Arayüz dili: **“Liquid Glass — Noir & Champagne” (iOS 26 esintili, asil)** — gece/grafit zemin + füme cam + şampanya altını vurgu; düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Dört sakin ışıltılı aurora, cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu metalik ikon karoları, yaylı gradyan/cam butonlar, `matchedGeometryEffect` ile kayan şampanya-altını seçim pill’i, sayfa geçiş animasyonları. Açık tema sıcak inci tonlarında; tema Ayarlar’dan seçilir; “Hareketi Azalt” tüm animasyonları durdurur.
 
 ## Hızlı Başlangıç
 

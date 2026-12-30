@@ -80,7 +80,7 @@ struct SecurityRow: View {
                 if let recommendation = check.recommendation {
                     Text(recommendation)
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Palette.warning)
                 }
             }
             Spacer()
@@ -98,8 +98,8 @@ struct SecurityRow: View {
 
     private var tint: Color {
         switch check.status {
-        case .ok: return .green
-        case .warning: return .orange
+        case .ok: return Palette.success
+        case .warning: return Palette.warning
         case .unknown: return .secondary
         }
     }

@@ -83,21 +83,21 @@ struct DashboardView: View {
                 value: ByteFormatter.string(model.sectionTotalBytes),
                 subtitle: "\(items.count) öğe",
                 systemImage: "sparkles",
-                tint: .teal
+                tint: BrandPalette.teal
             )
             StatCard(
                 title: "Seçili",
                 value: ByteFormatter.string(model.selectedBytes),
                 subtitle: "\(model.selectedItems.count) öğe seçildi",
                 systemImage: "checkmark.circle.fill",
-                tint: .blue
+                tint: BrandPalette.blue
             )
             StatCard(
                 title: "Boş Disk Alanı",
                 value: ByteFormatter.string(model.diskFreeBytes),
                 subtitle: "Toplam \(ByteFormatter.string(model.diskTotalBytes))",
                 systemImage: "internaldrive.fill",
-                tint: model.diskUsedFraction > 0.9 ? .red : .green
+                tint: model.diskUsedFraction > 0.9 ? Palette.danger : Palette.success
             )
         }
     }
@@ -138,7 +138,7 @@ struct DashboardView: View {
                     systemImage: "exclamationmark.triangle.fill"
                 )
                 .font(.caption)
-                .foregroundStyle(.red)
+                .foregroundStyle(Palette.danger)
             }
         }
         .padding(16)
@@ -192,7 +192,7 @@ struct DashboardView: View {
         VStack(spacing: 10) {
             Image(systemName: model.isScanning ? "magnifyingglass" : "checkmark.seal.fill")
                 .font(.system(size: 34))
-                .foregroundStyle(model.isScanning ? Color.secondary : Color.green)
+                .foregroundStyle(model.isScanning ? Color.secondary : Palette.success)
             Text(emptyTitle)
                 .font(.headline)
             Text(emptyMessage)
@@ -232,7 +232,7 @@ struct DashboardView: View {
                     if model.selectedContainsTrash {
                         Text("Çöp Kutusu öğeleri KALICI olarak silinecek.")
                             .font(.caption)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Palette.danger)
                     } else {
                         Text("Karantina'ya taşınır; daha sonra geri yüklenebilir.")
                             .font(.caption)

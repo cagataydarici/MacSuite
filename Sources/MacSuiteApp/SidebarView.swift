@@ -4,23 +4,23 @@ import MacSuiteCore
 extension SidebarSection {
     var tileGradient: [Color] {
         switch self {
-        case .overview: return BrandPalette.aqua
+        case .overview: return BrandPalette.sunset
         case .processes: return BrandPalette.cool
-        case .startup: return BrandPalette.royal
+        case .startup: return BrandPalette.obsidian
         case .storage: return BrandPalette.sunset
-        case .hardware: return BrandPalette.pinkViolet
+        case .hardware: return BrandPalette.cool
         case .security: return BrandPalette.green
-        case .dashboard: return BrandPalette.brand
+        case .dashboard: return BrandPalette.sunset
         case .cache: return BrandPalette.sunset
         case .logs: return BrandPalette.cool
-        case .developer: return BrandPalette.violetBlue
-        case .trash: return [BrandPalette.coral, BrandPalette.pink]
-        case .quarantine: return [BrandPalette.teal, BrandPalette.violet]
-        case .uninstaller: return BrandPalette.violetBlue
-        case .duplicates: return [BrandPalette.pink, BrandPalette.violet]
-        case .history: return BrandPalette.aqua
-        case .reports: return BrandPalette.violetBlue
-        case .settings: return [BrandPalette.mint, BrandPalette.blue]
+        case .developer: return BrandPalette.obsidian
+        case .trash: return [BrandPalette.garnet, BrandPalette.rose]
+        case .quarantine: return BrandPalette.lagoon
+        case .uninstaller: return BrandPalette.obsidian
+        case .duplicates: return [BrandPalette.bronze, BrandPalette.champagne]
+        case .history: return BrandPalette.cool
+        case .reports: return BrandPalette.cool
+        case .settings: return BrandPalette.obsidian
         }
     }
 
@@ -65,7 +65,7 @@ struct SidebarView: View {
                     endPoint: .bottomTrailing
                 )
                 LinearGradient(
-                    colors: [BrandPalette.violet.opacity(0.10), .clear, BrandPalette.blue.opacity(0.10)],
+                    colors: [BrandPalette.champagne.opacity(0.075), .clear, BrandPalette.steel.opacity(0.07)],
                     startPoint: .topTrailing,
                     endPoint: .bottomLeading
                 )
@@ -123,8 +123,8 @@ struct SidebarView: View {
                         lineWidth: 0.9
                     )
             )
-            .shadow(color: BrandPalette.teal.opacity(0.55), radius: 11, x: 0, y: 5)
-            .shadow(color: BrandPalette.blue.opacity(0.35), radius: 18, x: 0, y: 8)
+            .shadow(color: BrandPalette.champagne.opacity(0.38), radius: 10, x: 0, y: 4)
+            .shadow(color: BrandPalette.bronze.opacity(0.22), radius: 16, x: 0, y: 7)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("MacSuite")
@@ -326,8 +326,8 @@ struct SidebarRow: View {
                             )
                     )
                     .shadow(
-                        color: (section.tileGradient.last ?? .blue).opacity(isSelected ? 0.62 : 0.28),
-                        radius: isSelected ? 7 : 3,
+                        color: (section.tileGradient.last ?? .black).opacity(isSelected ? 0.40 : 0.20),
+                        radius: isSelected ? 6 : 3,
                         x: 0,
                         y: 2
                     )
@@ -372,8 +372,8 @@ struct SidebarRow: View {
                             .fill(
                                 LinearGradient(
                                     colors: [
-                                        (section.tileGradient.last ?? BrandPalette.blue).opacity(0.30),
-                                        .clear
+                                        BrandPalette.champagne.opacity(0.22),
+                                        BrandPalette.champagne.opacity(0.03)
                                     ],
                                     startPoint: .leading,
                                     endPoint: .trailing
@@ -399,7 +399,7 @@ struct SidebarRow: View {
                                 lineWidth: 0.9
                             )
                     )
-                    .shadow(color: (section.tileGradient.last ?? .black).opacity(0.28), radius: 9, x: 0, y: 4)
+                    .shadow(color: Color.black.opacity(0.30), radius: 9, x: 0, y: 4)
                     .matchedGeometryEffect(id: "sidebar-selection", in: namespace)
                 } else if isHovering {
                     RoundedRectangle(cornerRadius: 11, style: .continuous)

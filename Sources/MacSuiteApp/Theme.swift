@@ -2,32 +2,50 @@ import AppKit
 import SwiftUI
 import MacSuiteCore
 
-// MARK: - Palet — “Liquid Glass” (iOS 26 esintili premium cam sistemi)
+// MARK: - Palet — “Noir & Champagne” (asil, düşük doygunluklu Liquid Glass)
 
+/// Renk dili: gece/grafit zemin, füme cam, şampanya-altını vurgu ve düşük doygunluklu
+/// mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Rengârenk değil; sakin, asil.
 enum BrandPalette {
-    static let mint = Color(red: 0.35, green: 0.94, blue: 0.76)
-    static let teal = Color(red: 0.22, green: 0.82, blue: 0.88)
-    static let cyan = Color(red: 0.34, green: 0.80, blue: 1.00)
-    static let blue = Color(red: 0.24, green: 0.52, blue: 1.00)
-    static let indigo = Color(red: 0.44, green: 0.44, blue: 0.99)
-    static let violet = Color(red: 0.67, green: 0.44, blue: 1.00)
-    static let pink = Color(red: 1.00, green: 0.42, blue: 0.72)
-    static let amber = Color(red: 1.00, green: 0.74, blue: 0.28)
-    static let coral = Color(red: 1.00, green: 0.46, blue: 0.40)
-    static let success = Color(red: 0.30, green: 0.88, blue: 0.56)
+    // Yeni asil tonlar
+    static let silver = Color(red: 0.82, green: 0.83, blue: 0.86)
+    static let steel = Color(red: 0.50, green: 0.56, blue: 0.64)
+    static let slate = Color(red: 0.34, green: 0.38, blue: 0.46)
+    static let sapphire = Color(red: 0.40, green: 0.52, blue: 0.68)
+    static let plum = Color(red: 0.53, green: 0.45, blue: 0.60)
+    static let rose = Color(red: 0.68, green: 0.53, blue: 0.57)
+    static let sage = Color(red: 0.53, green: 0.68, blue: 0.62)
+    static let jade = Color(red: 0.40, green: 0.60, blue: 0.53)
+    static let champagne = Color(red: 0.84, green: 0.71, blue: 0.47)
+    static let bronze = Color(red: 0.60, green: 0.47, blue: 0.32)
+    static let garnet = Color(red: 0.68, green: 0.43, blue: 0.42)
+    static let graphite = Color(red: 0.20, green: 0.22, blue: 0.26)
 
-    // Uyumlu gradyan çiftleri / üçlüleri (iOS sistem renkleri dengesinde)
-    static let brand: [Color] = [mint, cyan, blue]
-    static let cool: [Color] = [cyan, blue]
-    static let aqua: [Color] = [mint, cyan]
-    static let violetBlue: [Color] = [violet, blue]
-    static let royal: [Color] = [blue, indigo, violet]
-    static let sunset: [Color] = [amber, coral]
-    static let pinkViolet: [Color] = [pink, violet]
-    static let green: [Color] = [mint, success]
-    static let iris: [Color] = [indigo, pink]
-    static let lagoon: [Color] = [teal, blue]
-    static let quartz: [Color] = [Color(red: 0.92, green: 0.94, blue: 1.0), Color(red: 0.66, green: 0.72, blue: 0.94)]
+    // Geriye dönük uyumlu isimler (artık düşük doygunluklu asil tonlar)
+    static let mint = sage
+    static let teal = Color(red: 0.46, green: 0.60, blue: 0.64)
+    static let cyan = Color(red: 0.55, green: 0.65, blue: 0.75)
+    static let blue = sapphire
+    static let indigo = Color(red: 0.44, green: 0.47, blue: 0.62)
+    static let violet = plum
+    static let pink = rose
+    static let amber = champagne
+    static let coral = garnet
+    static let success = Color(red: 0.50, green: 0.69, blue: 0.57)
+
+    // Metalik / füme gradyan çiftleri
+    static let brand: [Color] = [champagne, bronze]
+    static let cool: [Color] = [steel, slate]
+    static let aqua: [Color] = [sage, steel]
+    static let violetBlue: [Color] = [plum, sapphire]
+    static let royal: [Color] = [slate, plum]
+    static let sunset: [Color] = [champagne, bronze]
+    static let pinkViolet: [Color] = [rose, plum]
+    static let green: [Color] = [sage, jade]
+    static let iris: [Color] = [plum, rose]
+    static let lagoon: [Color] = [teal, slate]
+    static let quartz: [Color] = [silver, steel]
+    static let obsidian: [Color] = [Color(red: 0.30, green: 0.33, blue: 0.39), Color(red: 0.16, green: 0.18, blue: 0.22)]
 }
 
 enum Palette {
@@ -45,31 +63,31 @@ enum Palette {
         NSColor(calibratedWhite: value, alpha: alpha)
     }
 
-    // Zemin
-    static let canvas = dynamic(dark: rgb(0.024, 0.034, 0.074), light: rgb(0.937, 0.949, 0.976))
-    static let canvasTop = dynamic(dark: rgb(0.024, 0.034, 0.074), light: rgb(0.945, 0.957, 0.984))
-    static let canvasBottom = dynamic(dark: rgb(0.050, 0.062, 0.130), light: rgb(0.902, 0.925, 0.972))
-    static let sidebar = dynamic(dark: rgb(0.035, 0.047, 0.094), light: rgb(0.922, 0.939, 0.975))
-    static let panel = dynamic(dark: rgb(0.086, 0.108, 0.180), light: rgb(1, 1, 1))
-    static let tile = dynamic(dark: rgb(0.12, 0.15, 0.24), light: rgb(0.93, 0.94, 0.97))
+    // Zemin — gece/grafit ve sıcak inci (açık tema)
+    static let canvas = dynamic(dark: rgb(0.037, 0.040, 0.050), light: rgb(0.953, 0.949, 0.937))
+    static let canvasTop = dynamic(dark: rgb(0.033, 0.037, 0.048), light: rgb(0.957, 0.953, 0.941))
+    static let canvasBottom = dynamic(dark: rgb(0.064, 0.067, 0.080), light: rgb(0.916, 0.921, 0.929))
+    static let sidebar = dynamic(dark: rgb(0.043, 0.045, 0.056), light: rgb(0.934, 0.929, 0.918))
+    static let panel = dynamic(dark: rgb(0.095, 0.099, 0.114), light: rgb(1, 1, 1))
+    static let tile = dynamic(dark: rgb(0.14, 0.15, 0.18), light: rgb(0.93, 0.93, 0.92))
 
     // Çizgiler ve etkileşim
     static let hairline = dynamic(dark: white(1, 0.10), light: white(0.10, 0.10))
     static let hairlineStrong = dynamic(dark: white(1, 0.22), light: white(0.10, 0.22))
-    static let grid = dynamic(dark: white(1, 0.022), light: white(0.1, 0.03))
-    static let selection = dynamic(dark: white(1, 0.10), light: white(0.1, 0.05))
-    static let hover = dynamic(dark: white(1, 0.06), light: white(0.1, 0.045))
+    static let grid = dynamic(dark: white(1, 0.020), light: white(0.1, 0.03))
+    static let selection = dynamic(dark: white(1, 0.09), light: white(0.1, 0.05))
+    static let hover = dynamic(dark: white(1, 0.055), light: white(0.1, 0.045))
 
-    // Vurgu ve semantik renkler
-    static let accent = dynamic(dark: rgb(0.38, 0.93, 0.86), light: rgb(0.0, 0.50, 0.56))
-    static let success = dynamic(dark: rgb(0.34, 0.90, 0.62), light: rgb(0.05, 0.52, 0.30))
-    static let warning = dynamic(dark: rgb(1.0, 0.76, 0.32), light: rgb(0.68, 0.43, 0.05))
-    static let danger = dynamic(dark: rgb(1.0, 0.46, 0.44), light: rgb(0.78, 0.19, 0.17))
-    static let info = dynamic(dark: rgb(0.48, 0.68, 1.0), light: rgb(0.20, 0.34, 0.74))
+    // Vurgu — şampanya altını; semantik renkler düşük doygunluklu
+    static let accent = dynamic(dark: rgb(0.86, 0.73, 0.49), light: rgb(0.56, 0.42, 0.20))
+    static let success = dynamic(dark: rgb(0.56, 0.78, 0.65), light: rgb(0.17, 0.45, 0.31))
+    static let warning = dynamic(dark: rgb(0.85, 0.72, 0.48), light: rgb(0.56, 0.41, 0.13))
+    static let danger = dynamic(dark: rgb(0.88, 0.58, 0.52), light: rgb(0.60, 0.23, 0.20))
+    static let info = dynamic(dark: rgb(0.60, 0.68, 0.82), light: rgb(0.24, 0.34, 0.52))
 
     // Birincil buton
-    static let primaryButtonBackground = dynamic(dark: rgb(0.94, 0.96, 0.99), light: rgb(0.07, 0.08, 0.12))
-    static let primaryButtonForeground = dynamic(dark: rgb(0.04, 0.06, 0.10), light: rgb(0.97, 0.98, 0.99))
+    static let primaryButtonBackground = dynamic(dark: rgb(0.92, 0.92, 0.93), light: rgb(0.09, 0.10, 0.13))
+    static let primaryButtonForeground = dynamic(dark: rgb(0.05, 0.06, 0.08), light: rgb(0.96, 0.96, 0.95))
 }
 
 // MARK: - Kategoriler
@@ -127,7 +145,7 @@ struct AppBackdrop: View {
     @State private var drift = false
 
     var body: some View {
-        let boost: Double = colorScheme == .dark ? 1.0 : 0.55
+        let boost: Double = colorScheme == .dark ? 1.0 : 0.42
 
         ZStack {
             LinearGradient(
@@ -136,57 +154,49 @@ struct AppBackdrop: View {
                 endPoint: .bottomTrailing
             )
 
-            // Mint/camgöbeği — sol üst
+            // Füme çelik ışıltısı — sol üst (soğuk, sakin)
             blob(
-                colors: [BrandPalette.mint.opacity(0.26 * boost), BrandPalette.cyan.opacity(0.11 * boost), .clear],
+                colors: [BrandPalette.cyan.opacity(0.17 * boost), BrandPalette.blue.opacity(0.07 * boost), .clear],
                 center: .topLeading,
                 radius: 760,
-                opacity: drift ? 1.0 : 0.72,
-                offset: drift ? CGSize(width: 34, height: 24) : .zero
+                opacity: drift ? 0.95 : 0.70,
+                offset: drift ? CGSize(width: 30, height: 20) : .zero
             )
-            // Menekşe/mavi — sağ üst
+            // Şampanya altını — sağ üst (asil sıcak vurgu)
             blob(
-                colors: [BrandPalette.violet.opacity(0.30 * boost), BrandPalette.indigo.opacity(0.14 * boost), .clear],
-                center: UnitPoint(x: 0.94, y: 0.12),
-                radius: 740,
+                colors: [BrandPalette.champagne.opacity(0.14 * boost), BrandPalette.bronze.opacity(0.06 * boost), .clear],
+                center: UnitPoint(x: 0.93, y: 0.10),
+                radius: 720,
                 opacity: drift ? 0.72 : 1.0,
-                offset: drift ? CGSize(width: -30, height: 28) : .zero
+                offset: drift ? CGSize(width: -26, height: 24) : .zero
             )
-            // Pembe/menekşe — sağ alt
+            // Füme erik — sağ alt (derinlik)
             blob(
-                colors: [BrandPalette.pink.opacity(0.16 * boost), BrandPalette.violet.opacity(0.14 * boost), .clear],
-                center: UnitPoint(x: 0.92, y: 0.94),
-                radius: 700,
-                opacity: drift ? 1.0 : 0.70,
-                offset: drift ? CGSize(width: -26, height: -22) : .zero
+                colors: [BrandPalette.plum.opacity(0.12 * boost), BrandPalette.indigo.opacity(0.06 * boost), .clear],
+                center: UnitPoint(x: 0.93, y: 0.95),
+                radius: 680,
+                opacity: drift ? 1.0 : 0.68,
+                offset: drift ? CGSize(width: -22, height: -18) : .zero
             )
-            // Derin mavi / lagoon — sol alt
+            // Gece safiri — sol alt (gölge dengesi)
             blob(
-                colors: [BrandPalette.blue.opacity(0.20 * boost), BrandPalette.teal.opacity(0.08 * boost), .clear],
+                colors: [BrandPalette.sapphire.opacity(0.12 * boost), .clear],
                 center: UnitPoint(x: 0.08, y: 0.98),
-                radius: 640,
-                opacity: drift ? 0.86 : 0.66,
-                offset: drift ? CGSize(width: 24, height: -18) : .zero
-            )
-            // Sıcak amber kırıntısı — orta sağ (denge)
-            blob(
-                colors: [BrandPalette.amber.opacity(0.07 * boost), .clear],
-                center: UnitPoint(x: 0.62, y: 0.48),
-                radius: 520,
-                opacity: drift ? 0.6 : 1.0,
-                offset: .zero
+                radius: 620,
+                opacity: drift ? 0.84 : 0.64,
+                offset: drift ? CGSize(width: 20, height: -14) : .zero
             )
 
-            // Üstten gelen cam parıltısı
+            // Üstten gelen ince cam parıltısı
             LinearGradient(
-                colors: [Color.white.opacity(colorScheme == .dark ? 0.075 : 0.28), .clear],
+                colors: [Color.white.opacity(colorScheme == .dark ? 0.06 : 0.24), .clear],
                 startPoint: .top,
                 endPoint: UnitPoint(x: 0.5, y: 0.42)
             )
 
             // Alt vinyet
             LinearGradient(
-                colors: [.clear, Color.black.opacity(colorScheme == .dark ? 0.32 : 0.04)],
+                colors: [.clear, Color.black.opacity(colorScheme == .dark ? 0.34 : 0.045)],
                 startPoint: .center,
                 endPoint: .bottom
             )
@@ -329,8 +339,8 @@ struct IconTile: View {
                         lineWidth: 1
                     )
             )
-            .shadow(color: glow.opacity(0.55), radius: size * 0.28, x: 0, y: size * 0.13)
-            .shadow(color: Color.black.opacity(0.20), radius: 2, x: 0, y: 1)
+            .shadow(color: glow.opacity(0.34), radius: size * 0.24, x: 0, y: size * 0.11)
+            .shadow(color: Color.black.opacity(0.24), radius: 2, x: 0, y: 1)
     }
 }
 
@@ -351,7 +361,7 @@ struct GlassCardModifier: ViewModifier {
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                             .fill(
                                 LinearGradient(
-                                    colors: [tint.opacity(colorScheme == .dark ? 0.20 : 0.13), tint.opacity(0.03)],
+                                    colors: [tint.opacity(colorScheme == .dark ? 0.12 : 0.07), tint.opacity(0.02)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
@@ -397,8 +407,8 @@ struct GlassCardModifier: ViewModifier {
                     )
                     .allowsHitTesting(false)
             )
-            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.42 : 0.12), radius: 26, x: 0, y: 15)
-            .shadow(color: (tint ?? .clear).opacity(colorScheme == .dark ? 0.16 : 0.08), radius: 20, x: 0, y: 8)
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.44 : 0.12), radius: 26, x: 0, y: 15)
+            .shadow(color: (tint ?? .clear).opacity(colorScheme == .dark ? 0.09 : 0.05), radius: 18, x: 0, y: 8)
     }
 }
 
@@ -600,14 +610,14 @@ struct GradientButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .strokeBorder(
                         LinearGradient(
-                            colors: [Color.white.opacity(0.65), Color.white.opacity(0.10)],
+                            colors: [Color.white.opacity(0.54), Color.white.opacity(0.08)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
                         lineWidth: 0.9
                     )
             )
-            .shadow(color: (palette.last ?? .blue).opacity(configuration.isPressed ? 0.30 : 0.55), radius: configuration.isPressed ? 6 : 13, x: 0, y: configuration.isPressed ? 2 : 6)
+            .shadow(color: (palette.last ?? .black).opacity(configuration.isPressed ? 0.22 : 0.38), radius: configuration.isPressed ? 6 : 12, x: 0, y: configuration.isPressed ? 2 : 6)
             .scaleEffect(configuration.isPressed ? 0.955 : 1)
             .brightness(configuration.isPressed ? -0.04 : 0)
             .animation(.spring(response: 0.28, dampingFraction: 0.68), value: configuration.isPressed)

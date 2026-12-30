@@ -575,7 +575,7 @@ struct DuplicateSummaryView: View {
                         ForEach(result.failures, id: \.self) { failure in
                             Text("\(failure.path): \(failure.message)")
                                 .font(.caption2)
-                                .foregroundStyle(.red)
+                                .foregroundStyle(Palette.danger)
                                 .lineLimit(2)
                         }
                     }

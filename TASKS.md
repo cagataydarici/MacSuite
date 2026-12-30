@@ -1,4 +1,12 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.5.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.5.1)
+
+## ✅ Tamamlananlar (v0.5.1 — “Noir & Champagne” asil renk paleti)
+- [x] Rengârenk palet kaldırıldı; gece/grafit + füme cam + şampanya altını vurgu + düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz)
+- [x] `BrandPalette` yeni asil tonlar + metalik gradyanlar (`quartz`, `obsidian`, `sunset`, `cool`…); `Palette` açık tema sıcak inci, koyu tema gece/grafit; vurgu şampanya
+- [x] `AppBackdrop`: 6 renkli aurora → 4 sakin ışıltı (füme çelik, şampanya, füme erik, gece safiri) + ince cam parıltısı + vinyet
+- [x] Kenar çubuğu: tek şampanya altını seçim pill’i; ikonlar grafit/çelik + şampanya ağırlıklı; glow ve ton yoğunlukları azaltıldı; logo şampanya→bronz
+- [x] Donanım, Raporlar, Dashboard, Başlangıç, Güvenlik, CleanSummary, Duplicates, Uninstaller sekmelerindeki sistem renkleri palete taşındı; menü çubuğu paneli gece/şampanya zemin + şampanya CTA
+- [x] Genel Bakış, Ayarlar, Donanım ekran görüntüleriyle doğrulandı; 51/51 test; sürüm 0.5.1 (build 13); dokümanlar güncellendi; git commit
 
 ## ✅ Tamamlananlar (v0.5.0 — Liquid Glass + Tüm Faz 2 Görevleri)
 - [x] **Liquid Glass tasarım sistemi:** iOS renk dengesi, 6 katmanlı aurora zemini (reduce-motion uyumlu), renkli cam kartlar (speküler + gradyan kenarlık + çift gölge), gloss’lu ikonlar, yaylı butonlar, `GlassButtonStyle`, hover’da yükselen kartlar; `matchedGeometryEffect` ile kayan kenar çubuğu seçimi; sayfa geçiş animasyonları; Liquid Glass menü çubuğu paneli

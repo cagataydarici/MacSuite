@@ -26,29 +26,29 @@ struct MenuBarPanel: View {
         ZStack {
             LinearGradient(
                 colors: [
-                    Color(red: 0.055, green: 0.075, blue: 0.155),
-                    Color(red: 0.050, green: 0.045, blue: 0.120)
+                    Color(red: 0.047, green: 0.050, blue: 0.062),
+                    Color(red: 0.068, green: 0.064, blue: 0.070)
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
             RadialGradient(
-                colors: [BrandPalette.mint.opacity(0.20), .clear],
+                colors: [BrandPalette.cyan.opacity(0.16), .clear],
                 center: .topLeading,
                 startRadius: 10,
                 endRadius: 280
             )
             RadialGradient(
-                colors: [BrandPalette.violet.opacity(0.28), .clear],
-                center: .bottomTrailing,
+                colors: [BrandPalette.champagne.opacity(0.16), .clear],
+                center: .topTrailing,
                 startRadius: 10,
                 endRadius: 300
             )
             RadialGradient(
-                colors: [BrandPalette.pink.opacity(0.12), .clear],
-                center: .topTrailing,
+                colors: [BrandPalette.plum.opacity(0.10), .clear],
+                center: .bottomLeading,
                 startRadius: 10,
-                endRadius: 220
+                endRadius: 260
             )
 
             VStack(alignment: .leading, spacing: 11) {
@@ -268,7 +268,7 @@ struct MenuBarPanel: View {
             } label: {
                 Label(L("MacSuite'ı Aç", "Open MacSuite"), systemImage: "macwindow")
             }
-            .buttonStyle(GradientButtonStyle(colors: BrandPalette.cool))
+            .buttonStyle(GradientButtonStyle(colors: BrandPalette.sunset))
             Spacer()
             Button(role: .destructive) {
                 NSApp.terminate(nil)
