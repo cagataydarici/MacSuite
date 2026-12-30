@@ -1,5 +1,12 @@
 # Değişiklik Günlüğü
 
+## [0.12.1] — 2026-12-30 — "Idle CPU optimizasyonu (tamamen statik zemin)"
+### Değişti
+- `AppBackdrop` artık **tamamen statik**: kalan tek opaklık animasyonu da kaldırıldı; cam panellerin (`ultraThinMaterial`) her karede yeniden kompozitlenmesi önlendi.
+- `HealthOrb` kesikli dış çemberinin sürekli 28 sn'lik rotasyonu kaldırıldı (statik kesikli halka). Yay/geçiş animasyonları yalnızca kullanıcı etkileşiminde çalışır.
+- Release ölçümü: başlangıç taraması bittikten sonra `top` anlık CPU örneği **%0,0** (aktif tarama sırasında geçici yükselme normal; taramalar arka planda). Süreç örneklemesi 2 sn'de bir, bellek ~100 MB.
+- 60/60 test; sürüm 0.12.1 (build 24).
+
 ## [0.12.0] — 2026-12-30 — "Performans & akıcılık optimizasyonu + İngilizce 1. dilim"
 ### Performans
 - **Tema bellek/CPU optimizasyonu:** `ThemeProfile.toneSpec` her `BrandPalette` erişiminde ~30 yeni `Color` üretiyordu; `ThemeToneSpecs` ile profil başına bir kez oluşturulan önbelleğe alındı. `BrandPalette` erişimleri artık yalnızca switch + önbellek döndürür (SwiftUI gövde değerlendirmelerinde büyük azalma).

@@ -251,8 +251,6 @@ extension SafetyLevel {
 
 struct AppBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var breathe = false
 
     var body: some View {
         let boost: Double = colorScheme == .dark ? 1.0 : 0.42
@@ -268,10 +266,8 @@ struct AppBackdrop: View {
             blob(colors: [BrandPalette.plum.opacity(0.12 * boost), BrandPalette.indigo.opacity(0.06 * boost), .clear], center: UnitPoint(x: 0.93, y: 0.95), radius: 680)
             // Gece safiri — sol alt
             blob(colors: [BrandPalette.sapphire.opacity(0.12 * boost), .clear], center: UnitPoint(x: 0.08, y: 0.98), radius: 620)
-            // Şampanya — sağ üst: tek hafif "nefes" animasyonu (yalnızca opaklık, tam ekran yeniden çizim yok)
+            // Şampanya — sağ üst (statik: cam panellerin her karede yeniden kompozitlenmesini önler)
             blob(colors: [BrandPalette.champagne.opacity(0.14 * boost), BrandPalette.bronze.opacity(0.06 * boost), .clear], center: UnitPoint(x: 0.93, y: 0.10), radius: 720)
-                .opacity(breathe ? 0.68 : 1.0)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 12).repeatForever(autoreverses: true), value: breathe)
 
             // Üstten ince cam parıltısı
             LinearGradient(
@@ -288,10 +284,6 @@ struct AppBackdrop: View {
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
-        .onAppear {
-            guard !reduceMotion else { return }
-            breathe = true
-        }
     }
 
     private func blob(colors: [Color], center: UnitPoint, radius: CGFloat) -> some View {

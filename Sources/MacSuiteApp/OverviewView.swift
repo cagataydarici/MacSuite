@@ -1049,9 +1049,6 @@ struct HealthOrb: View {
     let score: Int
     let grade: String
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var rotate = false
-
     private var tint: Color { healthTint(score) }
     private let orbSize: CGFloat = 224
 
@@ -1092,11 +1089,10 @@ struct HealthOrb: View {
             }
             .frame(width: orbSize, height: orbSize)
 
-            // Dönen kesikli dış çember
+            // Kesikli dış çember (statik — sürekli animasyon yerine düşük CPU)
             Circle()
                 .stroke(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 1.1, dash: [2, 8]))
                 .frame(width: orbSize - 34, height: orbSize - 34)
-                .rotationEffect(.degrees(rotate ? 360 : 0))
 
             // Alt halka
             Circle()
@@ -1166,12 +1162,6 @@ struct HealthOrb: View {
             }
         }
         .frame(width: orbSize, height: orbSize)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.linear(duration: 28).repeatForever(autoreverses: false)) {
-                rotate = true
-            }
-        }
     }
 }
 

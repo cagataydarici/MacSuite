@@ -138,7 +138,7 @@ Window: 1120×740 varsayılan, min 940×600 (içerik), koyu/açık tema Ayarlar�
 
 ## 4a. Performans İlkeleri (v0.12.0)
 - `ThemeToneSpecs`: profil başına tek `ThemeToneSpec`; `BrandPalette` erişimleri yeni `Color` üretmez.
-- `AppBackdrop`: blur/Canvas yok; büyük gradyan katmanları statik, yalnızca şampanya katmanında tek opaklık animasyonu (12 sn, reduce-motion uyumlu).
+- `AppBackdrop`: blur/Canvas yok, **tamamen statik** gradyan katmanları (cam panellerin kare başına yeniden kompozitlenmesini önler). `HealthOrb` kesikli çemberi statik; animasyonlar yalnızca etkileşim/`GradientProgressBar` değer değişiminde.
 - Canlı göstergeler GPU-dostu: 30 fps `TimelineView` yok; `LivePulseDot` tek `withAnimation`; `HealthOrb` Canvas `rendersAsynchronously`.
 - `ProcessManager`: PATH_MAX tamponu döngü dışında tekrar kullanılır; kullanıcı adları `uid` önbelleğinde; `SystemMonitor` GPU adı `lazy` önbellekte.
 - `StorageTreemap`: squarify yerleşimi hover sırasında değil, boyut değişiminde hesaplanır (hover yalnızca `contains` testi).

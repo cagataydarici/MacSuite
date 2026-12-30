@@ -1,6 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
-**Sürüm:** 0.12.0 (Performans optimizasyonu + İngilizce 1. dilim + Faz 1–6) · **Tarih:** 30.12.2026
+**Sürüm:** 0.12.1 (Idle CPU optimizasyonu + İngilizce 1. dilim + Faz 1–6) · **Tarih:** 30.12.2026
 **Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.
@@ -58,7 +58,7 @@ Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve
 - **Faz 4 (v0.9.0):** Sistem İzleyici hub’ı (Süreçler / Bellek sekmeleri, canlı bellek grafiği ve dürüst “sahte RAM temizliği yok” notu); Başlangıç satırlarında gerçek uygulama simgeleri; sınırlı Gizlilik merkezi (`PrivacyScanner` yalnızca 6 tarayıcının `~/Library/Caches` önbelleklerini ölçer; çerez/geçmiş/parola/token’a erişmez; onaylı Karantina + audit).
 - **Faz 5 (v0.10.0):** Ayarlar 2.0 — Başlangıçta aç (`SMAppService` + dürüst uyarı), Temizlik Tercihleri (özet tercihi, Hariç Klasörler ve tarama/Akıllı Taraç filtrelemesi), Gelişmiş & Tanılama (gerçek sürüm/kayıt sayıları, panoya tanılama, Loglar/Veri klasörlerini açma, izin ilkesi).
 - **Faz 6 (v0.11.0):** `MaintenanceEngine` (salt okunur Spotlight + yerel APFS anlık görüntüsü denetimleri; DNS/disk için dürüst yönetici notu + komut ipuçları), Sistem İzleyici › **Bakım** sekmesi, `scripts/make-dmg.sh` ile `dist/MacSuite-0.11.0.dmg` (ad-hoc imzalı).
-- **Performans (v0.12.0):** önbelleklenmiş tema ton spesifikasyonları, hafifletilmiş AppBackdrop (statik + tek opaklık nefesi), TimelineView yerine `LivePulseDot`, ProcessManager tampon tekrar kullanımı, GPU adı lazy önbelleği, async HealthOrb Canvas, hover'da tekrar yerleşim hesaplamayan Treemap.
+- **Performans (v0.12.0):** önbelleklenmiş tema ton spesifikasyonları, tamamen statik AppBackdrop, TimelineView yerine `LivePulseDot`, ProcessManager tampon tekrar kullanımı, GPU adı lazy önbelleği, async HealthOrb Canvas, hover'da tekrar yerleşim hesaplamayan Treemap.
 - **Altyapı:** `MacSuiteCore` kütüphanesi, `temizmac` CLI, SwiftUI uygulaması, ikon, `dist/MacSuite.app` + DMG, **60 birim testi**.
 
 ## 4. Hızlı Başlangıç

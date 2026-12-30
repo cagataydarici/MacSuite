@@ -1,4 +1,9 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.12.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.12.1)
+
+## ✅ Tamamlananlar (v0.12.1 — Idle CPU)
+- [x] AppBackdrop tamamen statik; HealthOrb dönen kesikli çember kaldırıldı
+- [x] Release idle ölçümü: top anlık %0,0 CPU, ~100 MB RSS; 60/60 test; sürüm 0.12.1 (build 24)
+
 
 ## ✅ Tamamlananlar (v0.12.0 — Performans optimizasyonu)
 - [x] Tema `ThemeToneSpecs` önbelleği: BrandPalette erişimlerinde tekrar tekrar Color üretimi kaldırıldı
