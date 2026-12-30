@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## [0.13.1] — 2026-12-30 — "Liquid Glass arayüz keskinleştirmesi (iOS/macOS 26 dili)"
+### Değişti
+- **PageHeader** artık her sayfada yüzen bir **cam araç çubuğu** (floating glass toolbar): 22 pt köşe, ince ışıklı gradyan kenarlık, 14/12 pt iç boşluk; tüm sayfalarda başlık, ikon ve aksiyonlar tek cam şeritte toplanır.
+- **Cam paneller (`glassCard`):** üst/alt kenarlık parlaklığı artırıldı (üç duraklı speküler rim) — daha keskin, daha premium Liquid Glass görünümü.
+- **Kenar çubuğu seçim pill’i:** üstte ince beyaz speküler çizgi + şampanya tonlu ikincil glow; seçili satır cam yüzey gibi okunur.
+- **Rozetler (Badge):** 9/4 pt kapsül boşluklarıyla daha rafine.
+- 60/60 test; sürüm 0.13.1 (build 27).
+
 ## [0.13.0] — 2026-12-30 — "iOS temalı yeni profiller + keskin bar görünümü"
 ### Eklendi
 - **3 yeni renk profili** (Ayarlar › Görünüm › Renk Profili, menü seçici):

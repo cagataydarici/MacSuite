@@ -1,4 +1,10 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.13.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.13.1)
+
+## ✅ Tamamlananlar (v0.13.1 — Liquid Glass arayüz keskinleştirmesi)
+- [x] PageHeader → yüzen cam araç çubuğu (tüm sayfalar)
+- [x] glassCard speküler kenarlık parlaklığı; seçim pill'inde üst speküler çizgi + şampanya glow; Badge boşluk rafinasyonu
+- [x] 60/60 test; sürüm 0.13.1 (build 27); paket + dokümanlar + commit
+
 
 ## ✅ Tamamlananlar (v0.13.0 — Yeni temalar + bar görünümü)
 - [x] Midnight Sapphire, Rose Titanium, Emerald Slate profilleri (ThemeToneSpecs + ThemeProfile + Palette.accent profile-aware)

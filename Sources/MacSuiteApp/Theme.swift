@@ -410,8 +410,8 @@ struct Badge: View {
                 .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                 .lineLimit(1)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3.5)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
         .foregroundStyle(tint)
         .background(
             ZStack {
@@ -557,9 +557,9 @@ struct GlassCardModifier: ViewModifier {
                     .strokeBorder(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(colorScheme == .dark ? 0.48 : 0.85),
-                                Color.white.opacity(colorScheme == .dark ? 0.07 : 0.20),
-                                Color.white.opacity(colorScheme == .dark ? 0.16 : 0.34)
+                                Color.white.opacity(colorScheme == .dark ? 0.62 : 0.92),
+                                Color.white.opacity(colorScheme == .dark ? 0.08 : 0.22),
+                                Color.white.opacity(colorScheme == .dark ? 0.22 : 0.40)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -721,6 +721,9 @@ struct PageHeader<Trailing: View>: View {
             Spacer(minLength: 12)
             trailing()
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .glassCard(cornerRadius: 22)
     }
 }
 

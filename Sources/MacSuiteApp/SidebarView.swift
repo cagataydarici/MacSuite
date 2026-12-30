@@ -461,7 +461,14 @@ struct SidebarRow: View {
                                 lineWidth: 0.9
                             )
                     )
+                    .overlay(alignment: .top) {
+                        Capsule()
+                            .fill(LinearGradient(colors: [Color.white.opacity(0.55), .clear], startPoint: .leading, endPoint: .trailing))
+                            .frame(height: 1)
+                            .padding(.horizontal, 12)
+                    }
                     .shadow(color: Color.black.opacity(0.30), radius: 9, x: 0, y: 4)
+                    .shadow(color: BrandPalette.champagne.opacity(0.14), radius: 8, x: 0, y: 2)
                     .matchedGeometryEffect(id: "sidebar-selection", in: namespace)
                 } else if isHovering {
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
