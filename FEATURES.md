@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.5.1)
+# MacSuite — Özellik Matrisi (v0.5.2)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -140,6 +140,7 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | İngilizce dil desteği | 🟡 | Beta: gezinme, Ayarlar, menü çubuğu, sayfa başlıkları ve bazı aksiyonlar; içerik metinleri ağırlıklı Türkçe |
 | Basit / gelişmiş görünüm seçeneği | ✅ | Ayarlar › Görünüm Modu; Basit mod İşlemler, Başlangıç, Depolama, Donanım, Güvenlik’i kenar çubuğundan gizler |
 | Tema seçici (koyu/açık/sistem) | ✅ | Ayarlar › Tema |
+| Renk profili | ✅ | Ayarlar › **Renk Profili**: **Noir & Champagne** (füme + düşük doygunluklu mücevher tonları) veya **Pure Graphite** (grafit/çelik/gümüş + tek şampanya vurgusu, nötr yan renkler); `ThemeToneSpec` ile canlı geçiş, `UserDefaults` kalıcı |
 
 ## 20. Test — ✅/🟡
 51 birim testi ✅ (tarama, boyut, güvenlik, geliştirici temizliği whitelist/temizleme, karantina taşıma/meta/geri yükleme/çakışma/purge/symlink reddi/CLI Cleaner entegrasyonu/Çöp Kutusu ayrımı + DuplicateTrasher/AppUninstaller karantina, Treemap oran/kenar, depolama ilerleme/iptal, dHash benzer fotoğraf, çoklu kök, başlangıç yük skoru, sistem geçmişi round-trip/filtre/limit, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.

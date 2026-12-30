@@ -24,6 +24,31 @@ enum AppViewMode: String, CaseIterable, Identifiable {
     }
 }
 
+/// Renk profili: “Noir & Champagne” (füme + düşük doygunluklu mücevher tonları) veya
+/// “Pure Graphite” (yalnızca grafit/çelik + tek şampanya vurgusu, yan renkler tamamen nötr).
+enum ThemeProfile: String, CaseIterable, Identifiable {
+    case noirChampagne = "noir"
+    case pureGraphite = "graphite"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .noirChampagne: return "Noir & Champagne"
+        case .pureGraphite: return "Pure Graphite"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .noirChampagne:
+            return L("Füme cam + şampanya altını + düşük doygunluklu mücevher tonları (safir, erik, adaçayı, gül).", "Smoked glass + champagne gold + low-saturation jewel tones (sapphire, plum, sage, rose).")
+        case .pureGraphite:
+            return L("Yalnızca grafit/çelik + tek şampanya vurgusu; yan renkler tamamen nötr.", "Graphite/steel only + a single champagne accent; secondary colors fully neutral.")
+        }
+    }
+}
+
 enum AppAppearance: String, CaseIterable, Identifiable {
     case system = "system"
     case light = "light"
@@ -58,6 +83,7 @@ final class AppSettings: ObservableObject {
         static let language = "settings.language"
         static let viewMode = "settings.viewMode"
         static let appearance = "settings.appearance"
+        static let themeProfile = "settings.themeProfile"
         static let sampleInterval = "settings.sampleInterval"
         static let quarantineDuplicates = "settings.quarantineDuplicates"
         static let quarantineUninstalls = "settings.quarantineUninstalls"
@@ -72,6 +98,9 @@ final class AppSettings: ObservableObject {
     }
     @Published var appearance: AppAppearance {
         didSet { defaults.set(appearance.rawValue, forKey: Keys.appearance) }
+    }
+    @Published var themeProfile: ThemeProfile {
+        didSet { defaults.set(themeProfile.rawValue, forKey: Keys.themeProfile) }
     }
     @Published var sampleInterval: Int {
         didSet {
@@ -102,11 +131,15 @@ final class AppSettings: ObservableObject {
         let language = AppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .turkish
         let viewMode = AppViewMode(rawValue: defaults.string(forKey: Keys.viewMode) ?? "") ?? .advanced
         let appearance = AppAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
+        let savedProfile = ThemeProfile(rawValue: defaults.string(forKey: Keys.themeProfile) ?? "") ?? .noirChampagne
+        // QA: MACSUITE_THEME_PROFILE=graphite|noir uygulama açılışında profili zorlar (kalıcı yazmaz).
+        let envProfile = ProcessInfo.processInfo.environment["MACSUITE_THEME_PROFILE"].flatMap(ThemeProfile.init(rawValue:))
         let savedInterval = defaults.integer(forKey: Keys.sampleInterval)
         let interval = Self.intervalOptions.contains(savedInterval) ? savedInterval : 2
         self.language = language
         self.viewMode = viewMode
         self.appearance = appearance
+        self.themeProfile = envProfile ?? savedProfile
         self.sampleInterval = interval
         self.quarantineDuplicates = defaults.bool(forKey: Keys.quarantineDuplicates)
         self.quarantineUninstalls = defaults.bool(forKey: Keys.quarantineUninstalls)

@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## [0.5.2] — 2026-12-30 — "Pure Graphite" renk profili
+### Eklendi
+- **Renk Profili** seçimi (Ayarlar › Görünüm): **Noir & Champagne** (varsayılan; füme + düşük doygunluklu mücevher tonları) ve **Pure Graphite** (yalnızca grafit/çelik/gümüş + tek şampanya vurgusu; yan renkler tamamen nötr).
+- `ThemeProfile` + `AppSettings.themeProfile` (`settings.themeProfile` anahtarı, `UserDefaults`): `ThemeToneSpec` ile tüm `BrandPalette` tonları/gradyanları profile göre hesaplanır; seçim anında tüm arayüz yeniden çizilir (`.id(language-profile)`), yeniden başlatma gerekmez.
+- **Pure Graphite** görünümü: ⌘ logosu, seçili satır pill’i, sağlık halkası, ana aksiyon butonları, Özet/Depolama/Temizlik/Önbellek/Yinelenenler ikonları ve Ayarlar başlığı şampanya; diğer tüm ikonlar, gradyanlar, grafikler ve arka plan ışıltıları grafit/çelik/gümüş. Durum renkleri semantik olarak kalır (adaçayı/şampanya/lal).
+- QA: `MACSUITE_THEME_PROFILE=graphite|noir` ortam değişkeni açılış profilini zorlar (kalıcı yazmaz).
+- Genel Bakış (her iki profil) ve Ayarlar (profil seçici) ekran görüntüleriyle doğrulandı; 51/51 test; sürüm 0.5.2 (build 14).
+
 ## [0.5.1] — 2026-12-30 — "Noir & Champagne" (asil renk paleti)
 ### Değişti
 - Rengârenk palet geride bırakıldı: **gece/grafit zemin + füme cam + şampanya altını vurgu** ve düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Yeni `BrandPalette` tonları (`silver`, `steel`, `slate`, `sapphire`, `plum`, `rose`, `sage`, `jade`, `champagne`, `bronze`, `garnet`, `graphite`) ve metalik gradyanlar (`quartz`, `obsidian`, `sunset = şampanya→bronz`, `cool = çelik→arduvaz`…).

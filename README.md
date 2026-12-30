@@ -2,7 +2,7 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.5.1 (Liquid Glass “Noir & Champagne” arayüz + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina + Faz 1/2 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.5.2 (Liquid Glass “Noir & Champagne” + “Pure Graphite” renk profili + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina + Faz 1/2 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
 Arayüz dili: **“Liquid Glass — Noir & Champagne” (iOS 26 esintili, asil)** — gece/grafit zemin + füme cam + şampanya altını vurgu; düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Dört sakin ışıltılı aurora, cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu metalik ikon karoları, yaylı gradyan/cam butonlar, `matchedGeometryEffect` ile kayan şampanya-altını seçim pill’i, sayfa geçiş animasyonları. Açık tema sıcak inci tonlarında; tema Ayarlar’dan seçilir; “Hareketi Azalt” tüm animasyonları durdurur.
 
@@ -16,7 +16,9 @@ swift test                 # 51 birim testi
 swift run temizmac scan    # Temizlik CLI'ı (temizmac)
 ```
 
-QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/MacSuiteApp` (`overview`, `processes`, `startup`, `storage`, `hardware`, `security`, `dashboard`, `cache`, `logs`, `developer`, `trash`, `quarantine`, `uninstaller`, `duplicates`, `reports`, `history`, `settings`). Ek QA değişkenleri: `MACSUITE_HISTORY_TAB=system`, `MACSUITE_DUPLICATES_ROOT=<klasör>`, `MACSUITE_EXPORT_REPORT=<dosya>`.
+QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/MacSuiteApp` (`overview`, `processes`, `startup`, `storage`, `hardware`, `security`, `dashboard`, `cache`, `logs`, `developer`, `trash`, `quarantine`, `uninstaller`, `duplicates`, `reports`, `history`, `settings`). Ek QA değişkenleri: `MACSUITE_HISTORY_TAB=system`, `MACSUITE_DUPLICATES_ROOT=<klasör>`, `MACSUITE_EXPORT_REPORT=<dosya>`, `MACSUITE_THEME_PROFILE=graphite|noir`.
+
+Renk profili Ayarlar › Görünüm › **Renk Profili**’nden seçilir: **Noir & Champagne** (füme + düşük doygunluklu mücevher tonları) veya **Pure Graphite** (yalnızca grafit/çelik/gümüş + tek şampanya vurgusu, nötr yan renkler). Seçim anında uygulanır ve `UserDefaults`’ta saklanır.
 
 ## Özellikler (v0.5.0)
 
@@ -33,7 +35,7 @@ QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/Ma
 | **Karantina** | Geri yüklenebilir silme arşivi (`~/Library/Application Support/MacSuite/Quarantine/<uuid>/` + `.meta.json`); özet kartları, arşiv listesi (kategori ikonu, özgün yol, tarih/kaynak, boyut), tek tıkla **Geri Yükle**, onaylı **kalıcı sil** / **Tümünü Kalıcı Sil**, symlink reddi, audit log; CLI `clean --quarantine` | ✅ |
 | **Yinelenenler** | **Çoklu klasör** (çipler + çoklu seçim + hızlı klasörler); birebir kopyalar (boyut → ilk 64 KB → tam SHA-256) + **benzer fotoğraflar (64 bit dHash, ≤ 10 bit)**; hard link farkındalığı, symlink/paket reddi, 100 KB/1 MB/10 MB eşiği, iptal + ilerleme, "Önerilen: sakla", onaylı Çöp Kutusu'na taşıma veya Ayarlar’dan **Karantina’ya taşıma**, audit log | ✅ |
 | **Uygulamalar** | Yüklü uygulamalar + gerçek boyutlar; bundle ID/isim ile artık planı; onaylı kaldırma → Çöp Kutusu (veya Ayarlar’dan **Karantina’ya taşıma**); sistem/Apple koruması | ✅ |
-| **Ayarlar** | Tema (Sistem/Açık/Koyu), görünüm modu (Basit/Gelişmiş), dil (Türkçe / English beta), canlı izleme aralığı (1/2/5 sn), yalnızca menü çubuğunda çalışma (Dock gizleme), Karantina tercihleri, hakkında/veri yolları; tümü yerel `UserDefaults` | ✅ |
+| **Ayarlar** | Tema (Sistem/Açık/Koyu), **Renk Profili** (Noir & Champagne / Pure Graphite), görünüm modu (Basit/Gelişmiş), dil (Türkçe / English beta), canlı izleme aralığı (1/2/5 sn), yalnızca menü çubuğunda çalışma (Dock gizleme), Karantina tercihleri, hakkında/veri yolları; tümü yerel `UserDefaults` | ✅ |
 | **Raporlar** | Sistem, sağlık, metrikler, donanım, güvenlik, depolama, başlangıç, işlemler, temizlik geçmişi ve denetim kaydını tek raporda birleştirir; JSON / CSV / HTML dışa aktarma (`NSSavePanel`), bölüm önizlemesi (Hazır/Atlanır), `report.export` denetim kaydı | ✅ |
 | **Geçmiş** | İki sekme: **Temizlik** (geçmiş kayıtları) ve **Sistem Geçmişi** (ilk örnek + 2 dakikalık aralıklarla sağlık/CPU/bellek/disk/donanım anlık görüntüleri, 7 gün; Charts grafikleri + donanım bağlam çipleri + son 40 kayıt) | ✅ |
 

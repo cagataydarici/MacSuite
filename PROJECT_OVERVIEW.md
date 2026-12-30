@@ -1,6 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
-**Sürüm:** 0.5.1 (Liquid Glass “Noir & Champagne” arayüz + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina) · **Tarih:** 30.12.2026
+**Sürüm:** 0.5.2 (Liquid Glass “Noir & Champagne” + “Pure Graphite” renk profili + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina) · **Tarih:** 30.12.2026
 **Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.

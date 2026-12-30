@@ -50,6 +50,22 @@ struct SettingsView: View {
             }
             divider
             settingRow(
+                icon: "swatchpalette.fill",
+                colors: [BrandPalette.steel, BrandPalette.graphite],
+                title: L("Renk Profili", "Color Profile"),
+                caption: settings.themeProfile.detail
+            ) {
+                Picker(L("Renk Profili", "Color Profile"), selection: $settings.themeProfile) {
+                    ForEach(ThemeProfile.allCases) { profile in
+                        Text(profile.title).tag(profile)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 230)
+            }
+            divider
+            settingRow(
                 icon: "rectangle.3.group.fill",
                 colors: BrandPalette.cool,
                 title: L("Görünüm Modu", "View Mode"),

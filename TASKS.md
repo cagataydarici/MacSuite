@@ -1,4 +1,11 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.5.1)
+# MacSuite — Görev Durumu (30.12.2026, v0.5.2)
+
+## ✅ Tamamlananlar (v0.5.2 — “Pure Graphite” renk profili)
+- [x] `ThemeProfile` (`noirChampagne`, `pureGraphite`) + `AppSettings.themeProfile` (`UserDefaults`, canlı geçiş)
+- [x] `ThemeToneSpec` tabanlı dinamik `BrandPalette`: tüm tonlar/gradyanlar profile göre hesaplanır; Pure Graphite’ta yalnızca grafit/çelik/gümüş + tek şampanya vurgusu
+- [x] Ayarlar › Görünüm’de **Renk Profili** segmenti (Noir & Champagne / Pure Graphite) + açıklama; seçim anında tüm arayüz yenilenir
+- [x] QA: `MACSUITE_THEME_PROFILE=graphite|noir`; Genel Bakış (iki profil) ve Ayarlar ekran görüntüleriyle doğrulandı
+- [x] 51/51 test; sürüm 0.5.2 (build 14); dokümanlar güncellendi; git commit
 
 ## ✅ Tamamlananlar (v0.5.1 — “Noir & Champagne” asil renk paleti)
 - [x] Rengârenk palet kaldırıldı; gece/grafit + füme cam + şampanya altını vurgu + düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz)

@@ -4,48 +4,155 @@ import MacSuiteCore
 
 // MARK: - Palet — “Noir & Champagne” (asil, düşük doygunluklu Liquid Glass)
 
-/// Renk dili: gece/grafit zemin, füme cam, şampanya-altını vurgu ve düşük doygunluklu
-/// mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Rengârenk değil; sakin, asil.
-enum BrandPalette {
-    // Yeni asil tonlar
-    static let silver = Color(red: 0.82, green: 0.83, blue: 0.86)
-    static let steel = Color(red: 0.50, green: 0.56, blue: 0.64)
-    static let slate = Color(red: 0.34, green: 0.38, blue: 0.46)
-    static let sapphire = Color(red: 0.40, green: 0.52, blue: 0.68)
-    static let plum = Color(red: 0.53, green: 0.45, blue: 0.60)
-    static let rose = Color(red: 0.68, green: 0.53, blue: 0.57)
-    static let sage = Color(red: 0.53, green: 0.68, blue: 0.62)
-    static let jade = Color(red: 0.40, green: 0.60, blue: 0.53)
-    static let champagne = Color(red: 0.84, green: 0.71, blue: 0.47)
-    static let bronze = Color(red: 0.60, green: 0.47, blue: 0.32)
-    static let garnet = Color(red: 0.68, green: 0.43, blue: 0.42)
-    static let graphite = Color(red: 0.20, green: 0.22, blue: 0.26)
+struct ThemeToneSpec {
+    let silver: Color
+    let steel: Color
+    let slate: Color
+    let sapphire: Color
+    let plum: Color
+    let rose: Color
+    let sage: Color
+    let jade: Color
+    let champagne: Color
+    let bronze: Color
+    let garnet: Color
+    let graphite: Color
+    let cyan: Color
+    let teal: Color
+    let indigo: Color
+    let neutralSuccess: Color
+    let brand: [Color]
+    let cool: [Color]
+    let aqua: [Color]
+    let violetBlue: [Color]
+    let royal: [Color]
+    let sunset: [Color]
+    let pinkViolet: [Color]
+    let green: [Color]
+    let iris: [Color]
+    let lagoon: [Color]
+    let quartz: [Color]
+    let obsidian: [Color]
+}
 
-    // Geriye dönük uyumlu isimler (artık düşük doygunluklu asil tonlar)
-    static let mint = sage
-    static let teal = Color(red: 0.46, green: 0.60, blue: 0.64)
-    static let cyan = Color(red: 0.55, green: 0.65, blue: 0.75)
-    static let blue = sapphire
-    static let indigo = Color(red: 0.44, green: 0.47, blue: 0.62)
-    static let violet = plum
-    static let pink = rose
-    static let amber = champagne
-    static let coral = garnet
-    static let success = Color(red: 0.50, green: 0.69, blue: 0.57)
+extension ThemeProfile {
+    /// Renk profiline göre somut ton seti. Tüm `BrandPalette` değerleri buradan okunur.
+    var toneSpec: ThemeToneSpec {
+        switch self {
+        case .noirChampagne:
+            let silver = Color(red: 0.82, green: 0.83, blue: 0.86)
+            let steel = Color(red: 0.50, green: 0.56, blue: 0.64)
+            let slate = Color(red: 0.34, green: 0.38, blue: 0.46)
+            let sapphire = Color(red: 0.40, green: 0.52, blue: 0.68)
+            let plum = Color(red: 0.53, green: 0.45, blue: 0.60)
+            let rose = Color(red: 0.68, green: 0.53, blue: 0.57)
+            let sage = Color(red: 0.53, green: 0.68, blue: 0.62)
+            let jade = Color(red: 0.40, green: 0.60, blue: 0.53)
+            let champagne = Color(red: 0.84, green: 0.71, blue: 0.47)
+            let bronze = Color(red: 0.60, green: 0.47, blue: 0.32)
+            let garnet = Color(red: 0.68, green: 0.43, blue: 0.42)
+            let graphite = Color(red: 0.20, green: 0.22, blue: 0.26)
+            let teal = Color(red: 0.46, green: 0.60, blue: 0.64)
+            return ThemeToneSpec(
+                silver: silver, steel: steel, slate: slate, sapphire: sapphire,
+                plum: plum, rose: rose, sage: sage, jade: jade,
+                champagne: champagne, bronze: bronze, garnet: garnet, graphite: graphite,
+                cyan: Color(red: 0.55, green: 0.65, blue: 0.75),
+                teal: teal,
+                indigo: Color(red: 0.44, green: 0.47, blue: 0.62),
+                neutralSuccess: Color(red: 0.50, green: 0.69, blue: 0.57),
+                brand: [champagne, bronze],
+                cool: [steel, slate],
+                aqua: [sage, steel],
+                violetBlue: [plum, sapphire],
+                royal: [slate, plum],
+                sunset: [champagne, bronze],
+                pinkViolet: [rose, plum],
+                green: [sage, jade],
+                iris: [plum, rose],
+                lagoon: [teal, slate],
+                quartz: [silver, steel],
+                obsidian: [Color(red: 0.30, green: 0.33, blue: 0.39), Color(red: 0.16, green: 0.18, blue: 0.22)]
+            )
+        case .pureGraphite:
+            // Yalnızca grafit / çelik / gümüş + tek şampanya vurgusu; yan tonlar nötr.
+            let silver = Color(red: 0.84, green: 0.85, blue: 0.86)
+            let steel = Color(red: 0.56, green: 0.58, blue: 0.61)
+            let slate = Color(red: 0.37, green: 0.39, blue: 0.42)
+            let sand = Color(red: 0.48, green: 0.47, blue: 0.45)
+            let charcoal = Color(red: 0.20, green: 0.21, blue: 0.23)
+            let graphite = Color(red: 0.29, green: 0.30, blue: 0.32)
+            let champagne = Color(red: 0.84, green: 0.73, blue: 0.52)
+            let bronze = Color(red: 0.58, green: 0.48, blue: 0.34)
+            return ThemeToneSpec(
+                silver: silver, steel: steel, slate: slate, sapphire: graphite,
+                plum: slate, rose: sand, sage: Color(red: 0.58, green: 0.60, blue: 0.59),
+                jade: Color(red: 0.44, green: 0.46, blue: 0.45), champagne: champagne, bronze: bronze,
+                garnet: Color(red: 0.66, green: 0.58, blue: 0.54), graphite: charcoal,
+                cyan: Color(red: 0.74, green: 0.76, blue: 0.78),
+                teal: Color(red: 0.50, green: 0.52, blue: 0.54),
+                indigo: Color(red: 0.42, green: 0.44, blue: 0.47),
+                neutralSuccess: Color(red: 0.58, green: 0.62, blue: 0.60),
+                brand: [champagne, bronze],
+                cool: [Color(red: 0.64, green: 0.66, blue: 0.69), slate],
+                aqua: [Color(red: 0.72, green: 0.74, blue: 0.76), steel],
+                violetBlue: [slate, charcoal],
+                royal: [steel, charcoal],
+                sunset: [champagne, bronze],
+                pinkViolet: [Color(red: 0.68, green: 0.68, blue: 0.67), slate],
+                green: [Color(red: 0.62, green: 0.65, blue: 0.63), steel],
+                iris: [slate, charcoal],
+                lagoon: [steel, charcoal],
+                quartz: [silver, steel],
+                obsidian: [graphite, charcoal]
+            )
+        }
+    }
+}
+
+/// Renk dili: gece/grafit zemin, füme cam, şampanya-altını vurgu ve düşük doygunluklu
+/// mücevher tonları. `AppSettings.themeProfile` ile “Pure Graphite” (tek vurgu, nötr yan renkler) seçilebilir.
+enum BrandPalette {
+    private static var tones: ThemeToneSpec { AppSettings.shared.themeProfile.toneSpec }
+
+    static var silver: Color { tones.silver }
+    static var steel: Color { tones.steel }
+    static var slate: Color { tones.slate }
+    static var sapphire: Color { tones.sapphire }
+    static var plum: Color { tones.plum }
+    static var rose: Color { tones.rose }
+    static var sage: Color { tones.sage }
+    static var jade: Color { tones.jade }
+    static var champagne: Color { tones.champagne }
+    static var bronze: Color { tones.bronze }
+    static var garnet: Color { tones.garnet }
+    static var graphite: Color { tones.graphite }
+
+    // Geriye dönük uyumlu isimler (profil tonlarına bağlanır)
+    static var mint: Color { tones.sage }
+    static var teal: Color { tones.teal }
+    static var cyan: Color { tones.cyan }
+    static var blue: Color { tones.sapphire }
+    static var indigo: Color { tones.indigo }
+    static var violet: Color { tones.plum }
+    static var pink: Color { tones.rose }
+    static var amber: Color { tones.champagne }
+    static var coral: Color { tones.garnet }
+    static var success: Color { tones.neutralSuccess }
 
     // Metalik / füme gradyan çiftleri
-    static let brand: [Color] = [champagne, bronze]
-    static let cool: [Color] = [steel, slate]
-    static let aqua: [Color] = [sage, steel]
-    static let violetBlue: [Color] = [plum, sapphire]
-    static let royal: [Color] = [slate, plum]
-    static let sunset: [Color] = [champagne, bronze]
-    static let pinkViolet: [Color] = [rose, plum]
-    static let green: [Color] = [sage, jade]
-    static let iris: [Color] = [plum, rose]
-    static let lagoon: [Color] = [teal, slate]
-    static let quartz: [Color] = [silver, steel]
-    static let obsidian: [Color] = [Color(red: 0.30, green: 0.33, blue: 0.39), Color(red: 0.16, green: 0.18, blue: 0.22)]
+    static var brand: [Color] { tones.brand }
+    static var cool: [Color] { tones.cool }
+    static var aqua: [Color] { tones.aqua }
+    static var violetBlue: [Color] { tones.violetBlue }
+    static var royal: [Color] { tones.royal }
+    static var sunset: [Color] { tones.sunset }
+    static var pinkViolet: [Color] { tones.pinkViolet }
+    static var green: [Color] { tones.green }
+    static var iris: [Color] { tones.iris }
+    static var lagoon: [Color] { tones.lagoon }
+    static var quartz: [Color] { tones.quartz }
+    static var obsidian: [Color] { tones.obsidian }
 }
 
 enum Palette {

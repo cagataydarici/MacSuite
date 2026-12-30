@@ -15,7 +15,7 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.easeInOut(duration: 0.28), value: model.activeSection)
-            .id(settings.language)
+            .id("\(settings.language.rawValue)-\(settings.themeProfile.rawValue)")
         }
         .task {
             model.start()

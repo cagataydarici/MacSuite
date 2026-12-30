@@ -51,7 +51,8 @@
 - [ ] **Dağıtım:** Developer ID imzalama, notarization, DMG, güncelleme kanalı
 
 ## Sürüm Hedefleri
-- **v0.5.2** — İngilizce içerik çevirisi + MaintenanceEngine + Security Auditor genişletmeleri
+- **v0.5.3** — İngilizce içerik çevirisi + MaintenanceEngine + Security Auditor genişletmeleri
+- **v0.5.2** — “Pure Graphite” renk profili (Ayarlar’dan Noir & Champagne ↔ Pure Graphite) (tamamlandı)
 - **v0.5.1** — “Noir & Champagne” asil renk paleti (gece/grafit + füme cam + şampanya altını) (tamamlandı)
 - **v0.5.0** — Liquid Glass tasarım + Ayarlar + Depolama Treemap/ilerleme-iptal + Duplicate Finder görsel benzerlik/çoklu klasör + Karantina entegrasyonu + Başlangıç yükü/BTM yönlendirmesi + menü çubuğu modu + sistem geçmişi arşivi (tamamlandı)
 - **v0.4.2** — Karantina / geri yüklenebilir silme arşivi (tamamlandı)
