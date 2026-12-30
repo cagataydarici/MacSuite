@@ -1,6 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
-**Sürüm:** 0.6.0 (“Command Center” Genel Bakış + Liquid Glass “Noir & Champagne” / “Pure Graphite” + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina) · **Tarih:** 30.12.2026
+**Sürüm:** 0.7.0 (“Akıllı Komuta Merkezi” — Akıllı Taraç + Akıllı Öneriler + Son Aktiviteler + Liquid Glass “Noir & Champagne” / “Pure Graphite” + Karantina) · **Tarih:** 30.12.2026
 **Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.
@@ -53,7 +53,8 @@ Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve
 - **Geliştirici Temizliği (v0.4.1):** Xcode DerivedData, npm, Gradle, Maven, pub/Flutter, Cargo ve Bun önbellekleri için ayrı “Geliştirici” kategorisi; yalnızca beyaz listedeki 7 kökün doğrudan alt öğeleri taranır/silinir, kökler ve komşu klasörler reddedilir; hızlı `du -sk` boyut hesabı; CLI `--category developer`. Bu Mac'te ilk tarama **7.6 GB / 20 öğe** buldu.
 - **Karantina (v0.4.2):** Geri yüklenebilir silme arşivi — `~/Library/Application Support/MacSuite/Quarantine/<uuid>/` + `.meta.json` (özgün yol, boyut, kategori, kaynak, tarih). Karantina sayfasında özet kartları, arşiv listesi, tek tıkla **Geri Yükle**, onaylı **kalıcı sil** ve **Tümünü Kalıcı Sil**; symlink reddi, hedef çakışmasında güvenli ret, audit log (`quarantine.restore/purge/purgeAll`); CLI `clean --quarantine`; Geçmiş/Temizlik Özeti entegrasyonu.
 - **Arayüz derinleştirme (v0.6.0 “Command Center”):** Genel Bakış komuta merkezine dönüştü — Hızlı Aksiyonlar şeridi; 72 tikli `HealthOrb`; sparkline/ilerleme çipli 2×2 canlı istatistik; cam segment kontrol, ortalama/tepe rozetli grafikler ve canlı Ağ/Disk/İşlem/Çalışma şeridi; etiketli çekirdek barları ve 3’lü cam metrik çipleri; hover’lı ilk 6 işlem tablosu. Temizlik sayfası hero özet + kategori karoları; kenar çubuğu canlı CPU/RAM mini barları ve sürüm kapsülü; yeni `SparklineView` + `GlassSegmentedControl` bileşenleri.
-- **Altyapı:** `MacSuiteCore` kütüphanesi, `temizmac` CLI, SwiftUI uygulaması, ikon, `dist/MacSuite.app` paketleme, **51 birim testi**.
+- **Akıllı Komuta Merkezi (v0.7.0, Faz 0–2):** `RecommendationEngine` gerçek tarama/büyük dosya/yinelenen/karantina verisinden öncelikli öneriler üretir; Genel Bakış’ta **Akıllı Öneriler** ve **Son Aktiviteler** panelleri, birincil **Akıllı Taraç** aksiyonu. `SmartScanCoordinator` 7 gerçek aşamalı, iptal edilebilir, yapay gecikmesiz tarama sunar; Temizlik sayfasında aşama adımları, canlı öğe/boyut/yüzde, İptal ve sonuç şeridi. Ortak `StateView`, sadeleştirilmiş SF Pro tipografi (48 pt başlık ikonu, 27 pt bold başlık), `SmartScanTests` (4) ile toplam **55 test**.
+- **Altyapı:** `MacSuiteCore` kütüphanesi, `temizmac` CLI, SwiftUI uygulaması, ikon, `dist/MacSuite.app` paketleme, **55 birim testi**.
 
 ## 4. Hızlı Başlangıç
 

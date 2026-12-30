@@ -545,7 +545,7 @@ struct StatCard: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Text(value)
-                    .font(.system(size: 24, weight: .heavy, design: .rounded).monospacedDigit())
+                    .font(.system(size: 21, weight: .semibold, design: .rounded).monospacedDigit())
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
                 Text(subtitle)
@@ -635,7 +635,7 @@ struct PageHeader<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 15) {
-            IconTile(systemName: systemImage, colors: colors, size: 56)
+            IconTile(systemName: systemImage, colors: colors, size: 48)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Circle()
@@ -648,12 +648,12 @@ struct PageHeader<Trailing: View>: View {
                         .foregroundStyle(Palette.accent)
                 }
                 Text(title)
-                    .font(.system(size: 31, weight: .heavy, design: .rounded))
-                    .tracking(-0.4)
+                    .font(.system(size: 27, weight: .bold))
+                    .tracking(-0.3)
                     .lineLimit(1)
                     .shadow(color: Color.black.opacity(0.18), radius: 4, x: 0, y: 2)
                 Text(subtitle)
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.system(size: 12.5, weight: .regular))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -684,7 +684,7 @@ struct GradientButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let palette = colors.isEmpty ? BrandPalette.cool : colors
         configuration.label
-            .font(.system(size: 13, weight: .bold, design: .rounded))
+            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
             .foregroundStyle(.white)
             .shadow(color: Color.black.opacity(0.20), radius: 1.5, x: 0, y: 1)
             .padding(.horizontal, 15)
@@ -737,10 +737,10 @@ struct GlassButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+            .font(.system(size: 12, weight: .semibold, design: .rounded))
             .foregroundStyle(tint ?? Color.primary)
-            .padding(.horizontal, 13)
-            .padding(.vertical, 7.5)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
             .background {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)

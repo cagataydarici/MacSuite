@@ -51,7 +51,8 @@
 - [ ] **Dağıtım:** Developer ID imzalama, notarization, DMG, güncelleme kanalı
 
 ## Sürüm Hedefleri
-- **v0.6.1** — İngilizce içerik çevirisi + MaintenanceEngine + Security Auditor genişletmeleri
+- **v0.7.1** — Faz 3–5: Depolama 2.0 + Uygulama Yöneticisi 2.0 + Sistem İzleyici/Başlangıç/sınırlı Gizlilik + Ayarlar 2.0 + durum cilası
+- **v0.7.0** — Akıllı Komuta Merkezi (Faz 0–2): RecommendationEngine, SmartScanCoordinator, Akıllı Öneriler + Son Aktiviteler, aşamalı Akıllı Taraç UI (tamamlandı)
 - **v0.6.0** — “Command Center” arayüz derinleştirmesi (Genel Bakış, Temizlik hero, kenar çubuğu canlı metrikleri, Sparkline/GlassSegmentedControl) (tamamlandı)
 - **v0.5.2** — “Pure Graphite” renk profili (Ayarlar’dan Noir & Champagne ↔ Pure Graphite) (tamamlandı)
 - **v0.5.1** — “Noir & Champagne” asil renk paleti (gece/grafit + füme cam + şampanya altını) (tamamlandı)

@@ -13,6 +13,7 @@ struct OverviewView: View {
                 if let snapshot = model.snapshot {
                     quickActions(snapshot)
                     heroCard(snapshot)
+                    insightsRow
                     chartsCard(snapshot)
                     metricsGrid(snapshot)
                     topProcessesCard
@@ -23,7 +24,12 @@ struct OverviewView: View {
             .padding(24)
         }
         .background { AppBackdrop() }
-        .onAppear { model.loadHardware() }
+        .onAppear {
+            model.loadHardware()
+            model.refreshHistory()
+            model.refreshAuditLog()
+            model.refreshQuarantine()
+        }
     }
 
     // MARK: - Başlık
@@ -106,14 +112,18 @@ struct OverviewView: View {
         let duplicateCount = (model.duplicateResult?.duplicateFileCount ?? 0) + (model.duplicateResult?.similarFileCount ?? 0)
         return HStack(spacing: 12) {
             QuickActionTile(
-                title: L("Temizle", "Clean"),
-                caption: model.report.totalBytes > 0
-                    ? "\(ByteFormatter.string(model.report.totalBytes)) \(L("temizlenebilir", "reclaimable"))"
-                    : L("Tarama bekleniyor", "Waiting for scan"),
+                title: L("Akıllı Taraç", "Smart Scan"),
+                caption: model.isSmartScanning
+                    ? L("Taranıyor…", "Scanning…")
+                    : (model.report.totalBytes > 0
+                        ? "\(ByteFormatter.string(model.report.totalBytes)) \(L("temizlenebilir", "reclaimable"))"
+                        : L("Kapsamlı sistem taraması", "Comprehensive system scan")),
                 systemImage: "sparkles",
-                colors: BrandPalette.sunset
+                colors: BrandPalette.sunset,
+                isPrimary: true
             ) {
                 model.section = .dashboard
+                model.startSmartScan()
             }
             QuickActionTile(
                 title: L("Yinelenenler", "Duplicates"),
@@ -167,7 +177,7 @@ struct OverviewView: View {
                         Spacer(minLength: 0)
                     }
                     Text(healthHeadline(health))
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
                         .lineLimit(2)
                         .minimumScaleFactor(0.78)
                     Text(healthSummary(health))
@@ -303,6 +313,160 @@ struct OverviewView: View {
                 colors: BrandPalette.cool,
                 sparkline: netSeries
             )
+        }
+    }
+
+    // MARK: - Akıllı Öneriler & Son Aktiviteler
+
+    private var insightsRow: some View {
+        HStack(alignment: .top, spacing: 14) {
+            recommendationsPanel
+            activityPanel
+        }
+    }
+
+    private var recommendationsPanel: some View {
+        let recommendations = Array(model.recommendations.prefix(4))
+        return VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 9) {
+                IconTile(systemName: "sparkles", colors: BrandPalette.sunset, size: 28)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(L("Akıllı Öneriler", "Smart Recommendations"))
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                    Text(L("Gerçek tarama verisinden öncelikli fırsatlar", "Prioritized opportunities from real scan data"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Button {
+                    model.section = .dashboard
+                    model.startSmartScan()
+                } label: {
+                    Label(L("Akıllı Tara", "Smart Scan"), systemImage: "sparkles")
+                }
+                .buttonStyle(GlassButtonStyle(tint: Palette.accent))
+                .disabled(model.isSmartScanning)
+                .opacity(model.isSmartScanning ? 0.55 : 1)
+            }
+            if recommendations.isEmpty {
+                StateView(
+                    icon: "checkmark.seal",
+                    title: L("Öneri bekleniyor", "No recommendations yet"),
+                    message: L(
+                        "Akıllı Taraç çalıştırarak gerçek önbellek, log, geliştirici ve büyük dosya fırsatlarını ortaya çıkar.",
+                        "Run Smart Scan to surface real cache, log, developer and large-file opportunities."
+                    ),
+                    tint: BrandPalette.steel,
+                    compact: true
+                )
+            } else {
+                VStack(spacing: 5) {
+                    ForEach(recommendations) { recommendation in
+                        RecommendationRow(recommendation: recommendation) {
+                            navigate(to: recommendation.target)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(tint: BrandPalette.champagne)
+    }
+
+    private var activityPanel: some View {
+        let activities = recentActivities
+        return VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 9) {
+                IconTile(systemName: "clock.arrow.circlepath", colors: BrandPalette.obsidian, size: 28)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(L("Son Aktiviteler", "Recent Activity"))
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                    Text(L("Temizlik, tarama ve denetim kayıtları", "Cleanup, scan and audit records"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            if activities.isEmpty {
+                StateView(
+                    icon: "clock",
+                    title: L("Henüz aktivite yok", "No activity yet"),
+                    message: L(
+                        "Temizlik, tarama veya rapor işlemleri burada görünür.",
+                        "Cleanup, scan or report actions appear here."
+                    ),
+                    tint: BrandPalette.steel,
+                    compact: true
+                )
+            } else {
+                VStack(spacing: 6) {
+                    ForEach(activities) { item in
+                        ActivityRow(item: item)
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .frame(width: 292, alignment: .leading)
+        .glassCard()
+    }
+
+    private var recentActivities: [OverviewActivity] {
+        var items: [OverviewActivity] = []
+        for entry in model.history {
+            items.append(OverviewActivity(
+                date: entry.date,
+                title: "\(entry.name) · \(entry.status.title)",
+                subtitle: "\(entry.category.title) · \(ByteFormatter.string(entry.byteSize))",
+                systemImage: entry.status == .quarantined ? "archivebox.fill" : "sparkles",
+                success: entry.status != .failed
+            ))
+        }
+        for record in model.auditLogRecords {
+            let title: String
+            let icon: String
+            switch record.operation {
+            case "smartscan.complete":
+                title = L("Akıllı Taraç tamamlandı", "Smart Scan completed"); icon = "sparkles"
+            case "report.export":
+                title = L("Rapor dışa aktarıldı", "Report exported"); icon = "square.and.arrow.up"
+            case "quarantine.restore":
+                title = L("Karantinadan geri yüklendi", "Restored from Quarantine"); icon = "arrow.uturn.backward"
+            case "quarantine.purge", "quarantine.purgeAll":
+                title = L("Karantinadan kalıcı silindi", "Purged from Quarantine"); icon = "archivebox"
+            case "duplicates.trash", "duplicates.quarantine":
+                title = L("Yinelenenler taşındı", "Duplicates moved"); icon = "doc.on.doc"
+            case "app.uninstall":
+                title = L("Uygulama kaldırıldı", "App uninstalled"); icon = "square.stack.3d.up"
+            case "process.terminate":
+                title = L("İşlem sonlandırıldı", "Process terminated"); icon = "xmark.octagon"
+            case "startup.enable", "startup.disable":
+                title = L("Başlangıç öğesi güncellendi", "Startup item updated"); icon = "power"
+            default:
+                title = record.operation; icon = "gearshape"
+            }
+            items.append(OverviewActivity(
+                date: record.date,
+                title: title,
+                subtitle: record.detail,
+                systemImage: icon,
+                success: record.success
+            ))
+        }
+        return Array(items.sorted { $0.date > $1.date }.prefix(4))
+    }
+
+    private func navigate(to target: RecommendationTarget) {
+        switch target {
+        case .cache: model.section = .cache
+        case .logs: model.section = .logs
+        case .developer: model.section = .developer
+        case .trash: model.section = .trash
+        case .duplicates: model.section = .duplicates
+        case .storage: model.section = .storage
+        case .quarantine: model.section = .quarantine
         }
     }
 
@@ -608,7 +772,7 @@ struct OverviewView: View {
     private func bigValue(_ text: String, unit: String? = nil, tint: Color = .primary) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text(text)
-                .font(.system(size: 28, weight: .heavy, design: .rounded).monospacedDigit())
+                .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.62)
@@ -1081,6 +1245,7 @@ struct QuickActionTile: View {
     let caption: String
     let systemImage: String
     let colors: [Color]
+    var isPrimary: Bool = false
     let action: () -> Void
 
     @State private var hovering = false
@@ -1088,11 +1253,13 @@ struct QuickActionTile: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                IconTile(systemName: systemImage, colors: colors, size: 34)
+                IconTile(systemName: systemImage, colors: colors, size: isPrimary ? 36 : 34)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
                         .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                        .foregroundStyle(isPrimary ? Palette.accent : Color.primary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     Text(caption)
                         .font(.system(size: 9.5, weight: .medium))
                         .foregroundStyle(.secondary)
@@ -1102,19 +1269,126 @@ struct QuickActionTile: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(hovering ? Palette.accent : Color.secondary.opacity(0.6))
+                    .foregroundStyle(hovering || isPrimary ? Palette.accent : Color.secondary.opacity(0.6))
                     .offset(x: hovering ? 2 : 0)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.vertical, isPrimary ? 11 : 10)
             .frame(maxWidth: .infinity)
-            .glassCard(cornerRadius: 17)
+            .glassCard(cornerRadius: 17, tint: isPrimary ? BrandPalette.champagne : nil)
+            .overlay {
+                if isPrimary {
+                    RoundedRectangle(cornerRadius: 17, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Palette.accent.opacity(hovering ? 0.85 : 0.55), BrandPalette.bronze.opacity(0.12)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 0.9
+                        )
+                }
+            }
             .scaleEffect(hovering ? 1.018 : 1)
-            .shadow(color: (colors.last ?? .black).opacity(hovering ? 0.28 : 0), radius: 14, x: 0, y: 7)
+            .shadow(color: (colors.last ?? .black).opacity(hovering ? 0.28 : (isPrimary ? 0.14 : 0)), radius: 14, x: 0, y: 7)
             .animation(.spring(response: 0.32, dampingFraction: 0.8), value: hovering)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+    }
+}
+
+struct OverviewActivity: Identifiable {
+    let date: Date
+    let title: String
+    let subtitle: String
+    let systemImage: String
+    let success: Bool
+    var id: String { "\(date.timeIntervalSince1970)-\(title)" }
+}
+
+struct RecommendationRow: View {
+    let recommendation: CleanupRecommendation
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                IconTile(systemName: recommendation.systemImage, colors: recommendationColors(recommendation.target), size: 28)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        Text(recommendation.title)
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(ByteFormatter.string(recommendation.bytes))
+                            .font(.system(size: 11, weight: .bold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(Palette.accent)
+                    }
+                    Text(recommendation.detail)
+                        .font(.system(size: 9.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(hovering ? Palette.accent : Color.secondary.opacity(0.5))
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 6)
+            .background(
+                Color.white.opacity(hovering ? 0.065 : 0.035),
+                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color.white.opacity(hovering ? 0.16 : 0.06), lineWidth: 0.6)
+            )
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+    }
+}
+
+struct ActivityRow: View {
+    let item: OverviewActivity
+
+    private static let relativeFormatter: RelativeDateTimeFormatter = {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.unitsStyle = .abbreviated
+        return formatter
+    }()
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: item.systemImage)
+                .font(.system(size: 9.5, weight: .semibold))
+                .foregroundStyle(item.success ? Palette.accent : Palette.danger)
+                .frame(width: 22, height: 22)
+                .background((item.success ? Palette.accent : Palette.danger).opacity(0.13), in: Circle())
+                .overlay(Circle().strokeBorder((item.success ? Palette.accent : Palette.danger).opacity(0.25), lineWidth: 0.6))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(item.title)
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .lineLimit(1)
+                Text(item.subtitle)
+                    .font(.system(size: 9))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Text(Self.relativeFormatter.localizedString(for: item.date, relativeTo: Date()))
+                .font(.system(size: 8.5, weight: .medium).monospacedDigit())
+                .foregroundStyle(.secondary.opacity(0.85))
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 5)
+        .background(Color.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 }
 

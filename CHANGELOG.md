@@ -1,5 +1,16 @@
 # Değişiklik Günlüğü
 
+## [0.7.0] — 2026-12-30 — "Akıllı Komuta Merkezi" (Faz 0–2)
+### Eklendi
+- **Core — `RecommendationEngine`:** gerçek tarama verisinden (`ScanReport`, büyük dosyalar, yinelenen tarama sonucu, karantina) öncelikli temizlik önerileri üretir; her öneride başlık, açıklama, gerçek depolama etkisi, öğe sayısı, hedef ve ikon vardır. Bayat öğe notu (7 gün+) gerçek `modifiedAt` verisinden gelir; boş kategoriler için öneri üretilmez.
+- **Core — `SmartScanCoordinator`:** aşamalı, iptal edilebilir Akıllı Taraç — Hazırlanıyor → Uygulama önbellekleri → Log dosyaları → Geliştirici önbellekleri → Çöp Kutusu → Büyük dosyalar (≥500 MB) → Sonuçlar derleniyor. Aşama, ilerleme oranı, bulunan öğe/bayt, süre raporlanır; yapay gecikme yoktur.
+- **Genel Bakış — Akıllı Öneriler + Son Aktiviteler:** gerçek veriden 4’e kadar öneri satırı (ikon, başlık, açıklama, etki rozeti, incele aksiyonu) ve geçmiş + denetim kaydından birleşik son aktivite akışı (temizlik, Akıllı Taraç, rapor, karantina, kaldırma…); tıklayınca ilgili sayfaya gider.
+- **Akıllı Taraç UI:** Temizlik sayfasında aşama adımları (tamamlandı/aktif/bekliyor), ilerleme çubuğu, canlı “öğe · boyut”, yüzde ve **İptal** düğmesi; tamamlanınca özet şeridi (süre, kazanılabilir alan, büyük dosyalar, öğe sayısı). `MACSUITE_SMART_SCAN=1` QA kancası.
+- **Genel Bakış hızlı aksiyonu:** “Akıllı Taraç” altın çerçeveli birincil karo olarak öne çıkar; Temizlik sayfası hero’sunda **Akıllı Tara / Tümünü Seç / Hızlı Tara** aksiyonları.
+- **Faz 0 temeli:** yeni `Components.swift` (`StateView` ortak boş/hata durumu, `SmartScanProgressCard`, `SmartScanResultStrip`, `recommendationColors`); tipografi sadeleştirildi — `PageHeader` 48 pt ikon + 27 pt SF Pro bold başlık, `StatCard` 21 pt semibold, butonlar 12–12.5 pt semibold.
+- **4 yeni test** (`SmartScanTests`: öneri sıralaması/gerçek veri, boş sistem + karantina önerisi, aşamalı tarama gerçek öğeler + ilerleme, iptal) → toplam **55 test**.
+- Genel Bakış (öneriler + aktivite), Temizlik (Akıllı Taraç kartı + hero) ekran görüntüleriyle doğrulandı; sürüm 0.7.0 (build 16).
+
 ## [0.6.0] — 2026-12-30 — "Command Center" (derinlikli Genel Bakış + Temizlik deneyimi)
 ### Değişti
 - **Genel Bakış** baştan tasarlandı — artık bir komuta merkezi:

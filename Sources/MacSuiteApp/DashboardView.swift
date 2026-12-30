@@ -13,7 +13,16 @@ struct DashboardView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     if section == .dashboard {
-                        dashboardHero
+                        if model.isSmartScanning {
+                            SmartScanProgressCard(progress: model.smartScanProgress) {
+                                model.cancelSmartScan()
+                            }
+                        } else {
+                            dashboardHero
+                            if let outcome = model.smartScanOutcome {
+                                SmartScanResultStrip(outcome: outcome)
+                            }
+                        }
                         categoryTiles
                     } else {
                         categoryHero
@@ -117,13 +126,14 @@ struct DashboardView: View {
 
                 HStack(spacing: 8) {
                     Button {
-                        model.scan()
+                        model.startSmartScan()
                     } label: {
-                        Label(model.isScanning ? L("Taranıyor…", "Scanning…") : L("Yeni Tarama", "New Scan"), systemImage: "arrow.clockwise")
+                        Label(model.isSmartScanning ? L("Taranıyor…", "Scanning…") : L("Akıllı Tara", "Smart Scan"), systemImage: "sparkles")
                     }
-                    .buttonStyle(GlassButtonStyle(tint: Palette.accent))
-                    .disabled(model.isScanning)
-                    .opacity(model.isScanning ? 0.55 : 1)
+                    .buttonStyle(GradientButtonStyle(colors: BrandPalette.sunset))
+                    .disabled(model.isSmartScanning || model.isScanning)
+                    .opacity(model.isSmartScanning || model.isScanning ? 0.55 : 1)
+                    .help(L("Aşamalı, iptal edilebilir kapsamlı tarama", "Staged, cancellable comprehensive scan"))
 
                     Button {
                         model.selectAllVisible()
@@ -131,8 +141,17 @@ struct DashboardView: View {
                         Label(L("Tümünü Seç", "Select All"), systemImage: "checkmark.circle")
                     }
                     .buttonStyle(GlassButtonStyle())
-                    .disabled(items.isEmpty || model.isScanning)
+                    .disabled(items.isEmpty || model.isScanning || model.isSmartScanning)
                     .opacity(items.isEmpty ? 0.45 : 1)
+
+                    Button {
+                        model.scan()
+                    } label: {
+                        Label(L("Hızlı Tara", "Quick Scan"), systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(GlassButtonStyle())
+                    .disabled(model.isScanning || model.isSmartScanning)
+                    .opacity(model.isScanning ? 0.55 : 1)
                 }
                 .padding(.top, 2)
             }

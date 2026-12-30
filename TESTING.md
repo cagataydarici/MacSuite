@@ -2,7 +2,7 @@
 
 ## 1. Otomatik Testler
 
-Komut: `swift test` · Son çalıştırma: 30.12.2026 · **51 test, 0 hata** (~5 sn, x86_64 macOS 15.7.5)
+Komut: `swift test` · Son çalıştırma: 30.12.2026 · **55 test, 0 hata** (~6 sn, x86_64 macOS 15.7.5)
 
 ### Temizlik motoru (`TemizCoreTests` → `MacSuiteCoreTests`, 8 test)
 | Test | Doğruladığı |
@@ -91,6 +91,14 @@ Komut: `swift test` · Son çalıştırma: 30.12.2026 · **51 test, 0 hata** (~5
 | `testStartupLoadAnalyzerScoresCleanAndHeavyConfigurations` | Temiz yapılandırma 100/Düşük/etkensiz; 14 etkin ajan + 5 BTM + RunAtLoad/KeepAlive + imza uyarıları → tam 35/Yüksek, ceza toplamı 65, devre dışı ajanlar hesaba katılmaz |
 | `testSystemHistoryStoreRoundTripFilterAndLimit` | 3 anlık görüntü JSONL round-trip, sıralama, `since` filtresi, `limit`, `latest`, bellek/disk oranları |
 
+### Akıllı Taraç & Öneriler (`SmartScanTests`, 4 test)
+| Test | Doğruladığı |
+|---|---|
+| `testRecommendationsComeFromRealScanDataAndAreSortedByImpact` | Öneriler gerçek `ScanReport` + büyük dosyadan üretilir; azalan depolama etkisine göre sıralanır; 7 günden eski öğe notu; boş Çöp Kutusu için öneri yok |
+| `testRecommendationsEmptyForCleanSystemAndIncludeQuarantine` | Boş rapor → öneri yok; karantina kaydı varsa `quarantine` hedefli öneri bayt/öğe sayısıyla döner |
+| `testSmartScanRunsStagesAndCollectsRealItems` | Geçici home’da önbellek/log/geliştirici gerçekten taranır; aşamalar `preparing → … → finalizing`, kesirler 0…1 ve 1.0 içerir; toplam bayt öğe toplamına eşit |
+| `testSmartScanHonorsCancellation` | `isCancelled = true` → `isCancelled` sonuç, boş öğe, 0 kazanılabilir bayt |
+
 Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşıyıcıları kullanılır), gerçek `launchctl` çağrısı yapmaz (enjekte runner), gerçek karantina klasörüne yazmaz (geçici `home` ile `QuarantineStore(home:)`) ve geçici dizinlerde çalışır. `V05CoreTests` görselleri geçici dizinde CoreGraphics/ImageIO ile üretir.
 
 ## 2. Manuel QA (gerçek çalışan uygulama, ekran görüntüleriyle doğrulandı)
@@ -101,6 +109,7 @@ Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşı
 | İşlemler | 731 gerçek süreç; CPU'ya göre sıralama (node %95,8, MacSuiteApp %59 korumalı), arama/sıralama kontrolleri, Sonlandır/Zorla düğmeleri, korumalı süreçlerde kalkan simgesi |
 | Geliştirici | `MACSUITE_SECTION=developer` ile gerçek tarama: **7.6 GB / 20 öğe** (npm `content-v2` 3.0 GB, Gradle `9.3.1` 2.5 GB, pub `hosted` 1.2 GB, Gradle `modules-2` 892 MB, `index-v5` 29 MB…); CLI `.build/debug/temizmac scan --category developer` aynı sonucu doğruladı; ekran görüntüsü alındı (kenar çubuğunda “Geliştirici 7.6 GB” rozeti, 15 satır 740 pt'ye sığdı) |
 | Karantina (v0.4.2) | Boş durum ekranı (arşiv simgesi + açıklama) doğrulandı. CLI `clean --category cache --match MacSuiteQA --quarantine --yes` ile 2 sahte önbellek öğesi (MacSuiteQA-Demo 2.9 MB, MacSuiteQA-Demo2 1.7 MB) gerçek karantinaya taşındı; dolu sayfa ekran görüntüsü: 3 özet kartı (4.6 MB / 2 öğe / en eski kayıt), arşiv listesi (kategori rozeti, özgün yol, tarih · Temizlik, boyut), “Geri Yükle” ve çöp simgesi, “Tümünü Kalıcı Sil”; kenar çubuğunda “Karantina 4.6 MB” rozeti ve 16 bölümün tamamı 740 pt'ye sığdı. QA öğeleri ve geçmiş kayıtları sonrasında temizlendi |
+| Akıllı Komuta Merkezi (v0.7.0) | Genel Bakış: Akıllı Taraç birincil karo, Akıllı Öneriler paneli gerçek verilerle (Geliştirici 7.6 GB, Önbellek 1022 MB, Log 672 KB — etki rozetleri ve tıklanabilir satırlar), Son Aktiviteler paneli (rapor dışa aktarma kayıtları). Temizlik: `MACSUITE_SMART_SCAN=1` ile Akıllı Taraç kartı — %68, “Geliştirici önbellekleri taranıyor…”, 27 öğe · 1022 MB, 3 aşama tamamlandı işaretli, İptal düğmesi; hero’da Akıllı Tara / Tümünü Seç / Hızlı Tara; başlık/ikon tipografisi sadeleşmiş (27 pt SF Pro bold, 48 pt ikon) |
 | Genel Bakış “Command Center” (v0.6.0) | Ekran görüntüleriyle doğrulandı (Noir & Champagne + Pure Graphite): Hızlı Aksiyonlar şeridi, 72 tikli `HealthOrb` + yay ucu ışıklı nokta + cam disk, ceza rozetli etken satırları, sparkline/ilerleme çipli 2×2 çipler, cam segmentli grafikler (Ort/Tepe rozetleri, kesikli ortalama çizgisi), canlı Ağ/Disk/İşlem/Çalışma şeridi, etiketli 8 çekirdek barı, 3’lü cam metrik çipleri; canlı CPU/RAM mini barlı kenar çubuğu alt bilgisi + sürüm kapsülü; 16 bölüm 740 pt’ye sığdı |
 | Temizlik & kategori sayfaları (v0.6.0) | Temizlik: Temizlik Özeti hero (boyut, güvenlik rozeti, disk doluluk halkası %98, kategori kırılımı, Yeni Tarama / Tümünü Seç), 4’lü kategori karosu, istatistik kartları, disk kullanımı ve öğe listesi; tarama sırasında “Taranıyor…” durumu; seçim vurguları şampanya |
 | Renk profili (v0.5.2 — Pure Graphite) | `MACSUITE_THEME_PROFILE=graphite` ile Genel Bakış: ⌘ logosu, sağlık halkası, seçim pill’i, Özet/Depolama/Temizlik/Önbellek/Yinelenenler ikonları ve ana butonlar şampanya; diğer tüm ikonlar, gradyanlar, grafikler ve arka plan ışıltıları grafit/çelik/gümüş; Ayarlar › Renk Profili segmenti “Pure Graphite” seçili ve açıklaması görünür. `MACSUITE_THEME_PROFILE=noir` (varsayılan) ile Noir & Champagne görünümü değişmeden doğrulandı |

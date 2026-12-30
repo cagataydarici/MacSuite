@@ -21,6 +21,8 @@ Sources/
     Treemap.swift           TreemapLayout.squarify: saf geometri, oranlı squarified treemap (UI'dan bağımsız, test edilebilir)
     StartupAnalysis.swift   StartupLoadAnalyzer: etkin ajan/BTM, RunAtLoad/KeepAlive, imza uyarılarından 0–100 yük puanı + gerekçeler
     SystemHistory.swift     SystemSnapshotRecord + SystemHistoryStore (~/Library/Application Support/MacSuite/system-history.jsonl)
+    RecommendationEngine.swift RecommendationEngine: gerçek ScanReport/büyük dosya/yinelenen/karantina verisinden öncelikli CleanupRecommendation listesi
+    SmartScanCoordinator.swift SmartScanStage/Progress/Outcome + SmartScanCoordinator: 7 aşamalı, iptal edilebilir gerçek tarama (SystemScanner + StorageAnalyzer)
     SystemMonitor.swift     CPU (host_processor_info), RAM (host_statistics64), swap, baskı,
                             disk G/Ç (IOBlockStorageDriver), ağ (getifaddrs), GPU (Metal), SystemInfo
     HealthScore.swift       HealthCalculator: ölçülebilir kriterlerden şeffaf skor
@@ -55,7 +57,9 @@ Sources/
     DuplicatesView.swift     Yinelenenler: klasör seçici, ilerleme/iptal, grup kartları, seçim, onay, özet
     ReportsView.swift        Raporlar: bölüm önizlemesi (Hazır/Atlanır) + JSON/CSV/HTML dışa aktarma (NSSavePanel)
     QuarantineView.swift     Karantina: özet kartları, arşiv listesi, Geri Yükle / kalıcı sil (onaylı), tümünü boşalt
-    SettingsView.swift       Ayarlar: tema, görünüm modu, dil, izleme aralığı, menü çubuğu modu, karantina tercihleri, hakkında
+    AppSettings.swift       … + ThemeProfile (Noir & Champagne / Pure Graphite)
+    Components.swift        StateView (ortak durum bileşeni), SmartScanProgressCard, SmartScanResultStrip, recommendationColors
+    SettingsView.swift       Ayarlar: tema, renk profili, görünüm modu, dil, izleme aralığı, menü çubuğu modu, karantina tercihleri, hakkında
     StorageTreemapView.swift StorageTreemapCard: Canvas squarified treemap, hover vurgusu, gradyan karolar, lejant
     DashboardView.swift     Temizlik sayfası (kartlar, disk çubuğu, öğe listesi, alt eylem çubuğu — “Karantinaya Taşı”)
     HistoryView.swift, CleanSummaryView.swift, Theme.swift (stiller, biçimlendiriciler)

@@ -101,6 +101,13 @@ final class AppModel: ObservableObject {
     @Published var showCleanSummary = false
     @Published var lastCleanResults: [CleanResult] = []
 
+    // MARK: - Akıllı Taraç (aşamalı tarama)
+
+    @Published var isSmartScanning = false
+    @Published var smartScanProgress: SmartScanProgress?
+    @Published var smartScanOutcome: SmartScanOutcome?
+    private var smartScanTask: Task<Void, Never>?
+
     // MARK: - Canlı izleme
 
     @Published var snapshot: SystemSnapshot?
@@ -366,6 +373,10 @@ final class AppModel: ObservableObject {
             let format = ReportFormat(rawValue: url.pathExtension.lowercased()) ?? .html
             exportReport(format: format, to: url)
         }
+        // QA / otomasyon: MACSUITE_SMART_SCAN=1 açılışta Akıllı Taraç'ı başlatır.
+        if ProcessInfo.processInfo.environment["MACSUITE_SMART_SCAN"] == "1" {
+            startSmartScan()
+        }
     }
 
     private func startMonitoring() {
@@ -517,6 +528,88 @@ final class AppModel: ObservableObject {
 
     func refreshHistory() {
         history = HistoryStore().load(limit: 100)
+    }
+
+    // MARK: - Akıllı Taraç & öneriler
+
+    /// Gerçek tarama verisinden türetilen öncelikli temizlik önerileri.
+    var recommendations: [CleanupRecommendation] {
+        RecommendationEngine.recommendations(
+            report: report,
+            storage: storageResult,
+            smartScanLargeFiles: smartScanOutcome?.largeFiles ?? [],
+            duplicates: duplicateResult,
+            quarantine: quarantineEntries
+        )
+    }
+
+    func startSmartScan() {
+        guard !isSmartScanning else { return }
+        isSmartScanning = true
+        smartScanProgress = SmartScanProgress(
+            stage: .preparing,
+            stageIndex: 0,
+            stageCount: SmartScanStage.allCases.count,
+            fraction: 0,
+            message: L("Hazırlanıyor…", "Preparing…"),
+            foundBytes: 0,
+            foundItems: 0
+        )
+
+        let progressHandler: @Sendable (SmartScanProgress) -> Void = { [weak self] progress in
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.isSmartScanning else { return }
+                self.smartScanProgress = progress
+            }
+        }
+        smartScanTask = Task.detached(priority: .userInitiated) { [weak self] in
+            let outcome = SmartScanCoordinator().scan(
+                progress: progressHandler,
+                isCancelled: { Task.isCancelled }
+            )
+            if !outcome.isCancelled {
+                AuditLog().append(AuditRecord(
+                    operation: "smartscan.complete",
+                    detail: "\(outcome.totalItemCount) öğe · \(ByteFormatter.string(outcome.totalReclaimableBytes))",
+                    success: true,
+                    bytes: outcome.totalReclaimableBytes
+                ))
+            }
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.isSmartScanning = false
+                self.smartScanProgress = nil
+                self.smartScanTask = nil
+                if outcome.isCancelled {
+                    self.operationMessage = L("Akıllı Taraç iptal edildi.", "Smart Scan cancelled.")
+                    self.showOperationMessage = true
+                } else {
+                    self.smartScanOutcome = outcome
+                    self.report = outcome.report
+                    let validIDs = Set(outcome.report.items.map(\.id))
+                    self.selectedIDs = self.selectedIDs.intersection(validIDs)
+                    self.hasScanned = true
+                    self.refreshHistory()
+                    self.refreshAuditLog()
+                }
+            }
+        }
+    }
+
+    func cancelSmartScan() {
+        guard isSmartScanning else { return }
+        smartScanTask?.cancel()
+        if let current = smartScanProgress {
+            smartScanProgress = SmartScanProgress(
+                stage: current.stage,
+                stageIndex: current.stageIndex,
+                stageCount: current.stageCount,
+                fraction: current.fraction,
+                message: L("İptal ediliyor…", "Cancelling…"),
+                foundBytes: current.foundBytes,
+                foundItems: current.foundItems
+            )
+        }
     }
 
     func requestClean() {
@@ -862,7 +955,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.6.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.7.0"
     }
 
     func refreshAuditLog() {

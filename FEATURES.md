@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.6.0)
+# MacSuite — Özellik Matrisi (v0.7.0)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -141,7 +141,8 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | Basit / gelişmiş görünüm seçeneği | ✅ | Ayarlar › Görünüm Modu; Basit mod İşlemler, Başlangıç, Depolama, Donanım, Güvenlik’i kenar çubuğundan gizler |
 | Tema seçici (koyu/açık/sistem) | ✅ | Ayarlar › Tema |
 | Renk profili | ✅ | Ayarlar › **Renk Profili**: **Noir & Champagne** (füme + düşük doygunluklu mücevher tonları) veya **Pure Graphite** (grafit/çelik/gümüş + tek şampanya vurgusu, nötr yan renkler); `ThemeToneSpec` ile canlı geçiş, `UserDefaults` kalıcı |
-| Komuta merkezi (Genel Bakış) | ✅ | Hızlı Aksiyonlar şeridi (Temizle / Yinelenenler / Karantina / Sistem Geçmişi), 72 tikli `HealthOrb` (yay ucu ışıklı, cam iç disk), ceza rozetli etken satırları, sparkline/ilerleme çipli 2×2 canlı istatistik, ortalama/tepe rozetli grafikler + canlı Ağ/Disk G/Ç/İşlem/Çalışma şeridi, etiketli çekirdek barları, 3’lü cam metrik çipleri, hover’lı ilk 6 işlem tablosu |
+| Komuta merkezi (Genel Bakış) | ✅ | Hızlı Aksiyonlar şeridi (**Akıllı Taraç** birincil altın karo / Yinelenenler / Karantina / Sistem Geçmişi), 72 tikli `HealthOrb` (yay ucu ışıklı, cam iç disk), ceza rozetli etken satırları, sparkline/ilerleme çipli 2×2 canlı istatistik, **Akıllı Öneriler** (gerçek veriden etki rozetli, tıklanınca ilgili sayfaya gider) + **Son Aktiviteler** (geçmiş + denetim kaydı), ortalama/tepe rozetli grafikler + canlı Ağ/Disk G/Ç/İşlem/Çalışma şeridi, etiketli çekirdek barları, 3’lü cam metrik çipleri, hover’lı ilk 6 işlem tablosu |
+| Akıllı Taraç | ✅ | `SmartScanCoordinator`: 7 gerçek aşama (Hazırlanıyor → Önbellek → Log → Geliştirici → Çöp → Büyük dosyalar ≥500 MB → Sonuçlar), canlı öğe/bayt/yüzde, aşama adımları, İptal, yapay gecikme yok, süre ölçümü; `RecommendationEngine` önerileri gerçek `ScanReport`/büyük dosya/yinelenen/karantina verisinden üretir; sonuç şeridi; `MACSUITE_SMART_SCAN=1` |
 | Temizlik deneyimi | ✅ | Temizlik Özeti kahramanı (büyük boyut, disk doluluk halkası, kategori kırılımı, Yeni Tarama / Tümünü Seç), 4’lü kategori karosu, kategori sayfalarına hero, şampanya seçim vurguları, alt aksiyon çubuğu |
 | Yeni UI bileşenleri | ✅ | `SparklineView` (dolgulu mini grafik), `GlassSegmentedControl` (kayan seçim pill’i; Genel Bakış penceresi + Geçmiş sekmeleri), canlı CPU/RAM mini barlı kenar çubuğu alt bilgisi |
 

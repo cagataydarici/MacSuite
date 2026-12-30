@@ -1,4 +1,12 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.6.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.7.0)
+
+## ✅ Tamamlananlar (v0.7.0 — Akıllı Komuta Merkezi, Faz 0–2)
+- [x] **Faz 0:** `Components.swift` (ortak `StateView`, Akıllı Taraç kartları, öneri renkleri); tipografi sadeleştirildi (48 pt başlık ikonu, 27 pt SF Pro bold başlık, 21 pt semibold metrikler, 12–12.5 pt butonlar)
+- [x] **Core:** `RecommendationEngine` (gerçek tarama/büyük dosya/yinelenen/karantina verisinden öncelikli öneriler) + `SmartScanCoordinator` (7 aşamalı, iptal edilebilir, yapay gecikmesiz tarama)
+- [x] **Faz 1:** Genel Bakış’ta **Akıllı Öneriler** paneli (etki rozetli, tıklanınca ilgili sayfaya gider) + **Son Aktiviteler** paneli (geçmiş + denetim kaydı birleşik akış); Akıllı Taraç birincil hızlı aksiyon
+- [x] **Faz 2:** Temizlik sayfasında `SmartScanProgressCard` (aşama adımları, canlı öğe/boyut, yüzde, İptal) + `SmartScanResultStrip`; hero’da Akıllı Tara / Tümünü Seç / Hızlı Tara; `MACSUITE_SMART_SCAN=1`
+- [x] `SmartScanTests` (4 test) → **55/55 test**; ekran görüntüleriyle doğrulandı (Genel Bakış önerileri: Geliştirici 7.6 GB, Önbellek 1022 MB, Log 672 KB; Akıllı Taraç %68 anında 3 aşama tamamlanmış); sürüm 0.7.0 (build 16); dokümanlar; git commit
+- [ ] **Sonraki fazlar:** Faz 3 (Depolama 2.0 + Uygulama Yöneticisi 2.0), Faz 4 (Sistem İzleyici + Başlangıç + sınırlı Gizlilik), Faz 5 (Ayarlar 2.0 + durumlar + cila)
 
 ## ✅ Tamamlananlar (v0.6.0 — “Command Center” arayüz derinleştirmesi)
 - [x] Genel Bakış yeniden tasarlandı: Hızlı Aksiyonlar şeridi; 72 tikli yeni `HealthOrb` (yay ucu ışıklı nokta, cam iç disk), ceza rozetli etken satırları, sparkline/ilerleme çipli 2×2 canlı istatistikler
