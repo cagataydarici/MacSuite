@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## [0.10.0] — 2026-12-30 — "Faz 5: Ayarlar 2.0 + Hariç Klasörler + Tanılama"
+### Eklendi
+- **Ayarlar 2.0 — Genel:** **Başlangıçta aç** (`SMAppService.mainApp.register/unregister`); durum `requiresApproval/notFound` için dürüst mesaj (paketlenmemiş debug çalışmasında “yalnızca paketlenmiş uygulamada çalışır” uyarısı görünür).
+- **Temizlik Tercihleri:** “Temizlik sonrası özeti göster” (kapalıysa özet ekranı yerine kısa bilgi bildirimi; onay diyalogları her zaman zorunlu) ve **Hariç Klasörler** (`settings.excludedFolders`): `NSOpenPanel` ile klasör ekleme, kaldırma, tilde ile gösterim. Hariç klasörlerin altındaki öğeler `AppModel.filteringExcluded` ile hem normal taramadan hem Akıllı Taraç sonuçlarından çıkarılır; dosyalara dokunulmaz.
+- **Gelişmiş & Tanılama:** gerçek sürüm/build, macOS sürümü + mimari, temizlik/denetim/karantina/hariç klasör sayıları, veri yolları; **Tanılamayı Kopyala** (panoya gerçek metin, “Kopyalandı” geri bildirimi), **Loglar Klasörü** ve **Veri Klasörü** düğmeleri (`NSWorkspace.open`); Full Disk Access/Accessibility/yönetici yetkisi istenmediğine dair açıklama.
+- Ayarlar sayfası Genel → Görünüm → İzleme & Menü Çubuğu → Güvenlik & Temizlik → Temizlik Tercihleri → Gelişmiş & Tanılama → Hakkında sırasına getirildi.
+- Ayarlar ekran görüntüsüyle doğrulandı (Genel kartı, başlangıçta aç uyarısı, Görünüm ve İzleme kartları); 58/58 test; sürüm 0.10.0 (build 19).
+
 ## [0.9.0] — 2026-12-30 — "Faz 4: Sistem İzleyici + Başlangıç cilası + sınırlı Gizlilik"
 ### Eklendi
 - **Sistem İzleyici hub'ı:** Kenar çubuğunda “İşlemler” → **Sistem İzleyici** (`waveform.path.ecg`). Sayfa başlığındaki cam segment kontrol ile **Süreçler / Bellek** sekmeleri. Bellek sekmesi: Kullanılan/Baskı/Swap kartları, son 2 dakikanın canlı bellek grafiği (Charts, GB), Wired/Sıkıştırılmış/Önbellek/Boş çipleri, en çok bellek kullanan 6 işlem ve “sahte RAM temizliği yapılmaz” dürüst notu.

@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 
 enum AppLanguage: String, CaseIterable, Identifiable {
@@ -88,6 +89,8 @@ final class AppSettings: ObservableObject {
         static let quarantineDuplicates = "settings.quarantineDuplicates"
         static let quarantineUninstalls = "settings.quarantineUninstalls"
         static let menuBarOnly = "settings.menuBarOnly"
+        static let excludedFolders = "settings.excludedFolders"
+        static let cleanupSummary = "settings.cleanupSummary"
     }
 
     @Published var language: AppLanguage {
@@ -123,6 +126,14 @@ final class AppSettings: ObservableObject {
             if oldValue != menuBarOnly { applyActivationPolicy() }
         }
     }
+    @Published var excludedFolders: [String] {
+        didSet { defaults.set(excludedFolders, forKey: Keys.excludedFolders) }
+    }
+    @Published var cleanupSummaryEnabled: Bool {
+        didSet { defaults.set(cleanupSummaryEnabled, forKey: Keys.cleanupSummary) }
+    }
+    @Published var launchAtLogin = false
+    @Published var launchAtLoginError: String?
 
     private let defaults: UserDefaults
 
@@ -144,6 +155,68 @@ final class AppSettings: ObservableObject {
         self.quarantineDuplicates = defaults.bool(forKey: Keys.quarantineDuplicates)
         self.quarantineUninstalls = defaults.bool(forKey: Keys.quarantineUninstalls)
         self.menuBarOnly = defaults.bool(forKey: Keys.menuBarOnly)
+        self.excludedFolders = defaults.stringArray(forKey: Keys.excludedFolders) ?? []
+        if defaults.object(forKey: Keys.cleanupSummary) == nil {
+            self.cleanupSummaryEnabled = true
+        } else {
+            self.cleanupSummaryEnabled = defaults.bool(forKey: Keys.cleanupSummary)
+        }
+    }
+
+    // MARK: - Başlangıçta aç (SMAppService)
+
+    func refreshLaunchAtLogin() {
+        let status = SMAppService.mainApp.status
+        launchAtLogin = status == .enabled
+        switch status {
+        case .enabled:
+            launchAtLoginError = nil
+        case .requiresApproval:
+            launchAtLoginError = L(
+                "Sistem Ayarları › Genel › Giriş Öğeleri bölümünde onay bekliyor.",
+                "Waiting for approval in System Settings › General › Login Items."
+            )
+        case .notFound:
+            launchAtLoginError = L(
+                "Başlangıçta açma yalnızca paketlenmiş uygulamada (dist/MacSuite.app) çalışır.",
+                "Launch at login only works in the bundled app (dist/MacSuite.app)."
+            )
+        default:
+            launchAtLoginError = nil
+        }
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            launchAtLoginError = nil
+        } catch {
+            launchAtLoginError = error.localizedDescription
+        }
+        refreshLaunchAtLogin()
+    }
+
+    // MARK: - Hariç klasörler
+
+    func isExcluded(_ path: String) -> Bool {
+        let normalized = URL(fileURLWithPath: path).standardizedFileURL.path
+        return excludedFolders.contains { folder in
+            normalized == folder || normalized.hasPrefix(folder.hasSuffix("/") ? folder : folder + "/")
+        }
+    }
+
+    func addExcludedFolder(_ path: String) {
+        let normalized = URL(fileURLWithPath: path).standardizedFileURL.path
+        guard normalized != "/", !normalized.isEmpty, !excludedFolders.contains(normalized) else { return }
+        excludedFolders.append(normalized)
+    }
+
+    func removeExcludedFolder(_ path: String) {
+        excludedFolders.removeAll { $0 == path }
     }
 
     /// Dock simgesini gizler/açar. Menü çubuğu öğesi uygulamayı ayakta tutar.

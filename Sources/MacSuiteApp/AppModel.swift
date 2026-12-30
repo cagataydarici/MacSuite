@@ -637,14 +637,23 @@ final class AppModel: ObservableObject {
             let newReport = SystemScanner(home: home).scan()
             await MainActor.run { [weak self] in
                 guard let self else { return }
-                let validIDs = Set(newReport.items.map(\.id))
-                self.report = newReport
+                let filteredReport = self.filteringExcluded(newReport)
+                let validIDs = Set(filteredReport.items.map(\.id))
+                self.report = filteredReport
                 self.selectedIDs = self.selectedIDs.intersection(validIDs)
                 self.isScanning = false
                 self.hasScanned = true
                 self.refreshHistory()
             }
         }
+    }
+
+    private func filteringExcluded(_ report: ScanReport) -> ScanReport {
+        guard !AppSettings.shared.excludedFolders.isEmpty else { return report }
+        return ScanReport(
+            generatedAt: report.generatedAt,
+            items: report.items.filter { !AppSettings.shared.isExcluded($0.path) }
+        )
     }
 
     func refreshHistory() {
@@ -706,8 +715,9 @@ final class AppModel: ObservableObject {
                     self.showOperationMessage = true
                 } else {
                     self.smartScanOutcome = outcome
-                    self.report = outcome.report
-                    let validIDs = Set(outcome.report.items.map(\.id))
+                    let filteredReport = self.filteringExcluded(outcome.report)
+                    self.report = filteredReport
+                    let validIDs = Set(filteredReport.items.map(\.id))
                     self.selectedIDs = self.selectedIDs.intersection(validIDs)
                     self.hasScanned = true
                     self.refreshHistory()
@@ -756,7 +766,13 @@ final class AppModel: ObservableObject {
                 self.isCleaning = false
                 self.lastCleanResults = results
                 self.selectedIDs.subtract(Set(items.map(\.id)))
-                self.showCleanSummary = true
+                if AppSettings.shared.cleanupSummaryEnabled {
+                    self.showCleanSummary = true
+                } else {
+                    let processed = results.filter { $0.status != .failed }.count
+                    self.operationMessage = L("\(processed) öğe işlendi.", "\(processed) item(s) processed.")
+                    self.showOperationMessage = true
+                }
                 self.refreshHistory()
                 self.refreshQuarantine()
                 self.scan()
@@ -1076,7 +1092,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.9.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.10.0"
     }
 
     func refreshAuditLog() {

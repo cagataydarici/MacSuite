@@ -1,6 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
-**Sürüm:** 0.9.0 (Faz 4: Sistem İzleyici + Başlangıç cilası + sınırlı Gizlilik + Faz 1–3 modülleri) · **Tarih:** 30.12.2026
+**Sürüm:** 0.10.0 (Faz 5: Ayarlar 2.0 + Hariç Klasörler + Tanılama + Faz 1–4 modülleri) · **Tarih:** 30.12.2026
 **Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.
@@ -56,6 +56,7 @@ Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve
 - **Akıllı Komuta Merkezi (v0.7.0, Faz 0–2):** `RecommendationEngine` gerçek tarama/büyük dosya/yinelenen/karantina verisinden öncelikli öneriler üretir; Genel Bakış’ta **Akıllı Öneriler** ve **Son Aktiviteler** panelleri, birincil **Akıllı Taraç** aksiyonu. `SmartScanCoordinator` 7 gerçek aşamalı, iptal edilebilir, yapay gecikmesiz tarama sunar; Temizlik sayfasında aşama adımları, canlı öğe/boyut/yüzde, İptal ve sonuç şeridi. Ortak `StateView`, sadeleştirilmiş SF Pro tipografi (48 pt başlık ikonu, 27 pt bold başlık), `SmartScanTests` (4) ile toplam **55 test**.
 - **Faz 3 (v0.8.0):** Depolama kategorilerinde **İncele** → doğrudan alt dosya/klasörler, gerçek boyutlar, symlink atlama, dürüst erişim durumu, Finder’da Göster. Uygulamalar sayfasında Boyut/İsim/Tarih sıralaması + `UninstallDetailSheet` (simge, sürüm, bundle ID, yol, boyut, tarih, kaldırılacak kapsam listesi, Çöp/Karantina açıklaması).
 - **Faz 4 (v0.9.0):** Sistem İzleyici hub’ı (Süreçler / Bellek sekmeleri, canlı bellek grafiği ve dürüst “sahte RAM temizliği yok” notu); Başlangıç satırlarında gerçek uygulama simgeleri; sınırlı Gizlilik merkezi (`PrivacyScanner` yalnızca 6 tarayıcının `~/Library/Caches` önbelleklerini ölçer; çerez/geçmiş/parola/token’a erişmez; onaylı Karantina + audit).
+- **Faz 5 (v0.10.0):** Ayarlar 2.0 — Başlangıçta aç (`SMAppService` + dürüst uyarı), Temizlik Tercihleri (özet tercihi, Hariç Klasörler ve tarama/Akıllı Taraç filtrelemesi), Gelişmiş & Tanılama (gerçek sürüm/kayıt sayıları, panoya tanılama, Loglar/Veri klasörlerini açma, izin ilkesi).
 - **Altyapı:** `MacSuiteCore` kütüphanesi, `temizmac` CLI, SwiftUI uygulaması, ikon, `dist/MacSuite.app` paketleme, **58 birim testi**.
 
 ## 4. Hızlı Başlangıç

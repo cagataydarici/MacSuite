@@ -1,4 +1,13 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.9.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.10.0)
+
+## ✅ Tamamlananlar (v0.10.0 — Faz 5: Ayarlar 2.0 + Hariç Klasörler + Tanılama)
+- [x] `AppSettings`: `launchAtLogin` + `setLaunchAtLogin` (`SMAppService.mainApp`), dürüst durum/uyarı metinleri; `excludedFolders` (`UserDefaults`), `isExcluded/add/remove`; `cleanupSummaryEnabled`
+- [x] Ayarlar › Genel: Başlangıçta aç toggle + durum/uyarı; Ayarlar › Temizlik Tercihleri: özet tercihi + Hariç Klasörler listesi + NSOpenPanel ile ekleme/kaldırma
+- [x] `AppModel`: normal tarama ve Akıllı Taraç sonuçlarına `filteringExcluded`; `performClean` özet tercihine saygılı (kapalıysa bilgi bildirimi)
+- [x] Ayarlar › Gelişmiş & Tanılama: sürüm/macOS/mimari, gerçek kayıt sayıları, veri yolları, Tanılamayı Kopyala (NSPasteboard), Loglar/Veri klasörü açma, izin ilkesi notu
+- [x] Ayarlar kart sırası: Genel → Görünüm → İzleme → Güvenlik → Temizlik Tercihleri → Gelişmiş → Hakkında; ekran görüntüsüyle doğrulandı
+- [x] 58/58 test; sürüm 0.10.0 (build 19); dokümanlar; git commit
+- [ ] **İsteğe bağlı gelecek:** İngilizce içerik çevirisinin tamamlanması, MaintenanceEngine, Developer ID imzalama/notarization, XCUITest
 
 ## ✅ Tamamlananlar (v0.9.0 — Faz 4: Sistem İzleyici + Başlangıç cilası + sınırlı Gizlilik)
 - [x] Sistem İzleyici hub: kenar çubuğu “Sistem İzleyici”, başlıkta Süreçler / Bellek cam segmenti

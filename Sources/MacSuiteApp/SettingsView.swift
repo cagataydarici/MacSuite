@@ -1,9 +1,11 @@
+import AppKit
 import SwiftUI
 import MacSuiteCore
 
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var settings: AppSettings
+    @State private var copiedDiagnostics = false
 
     var body: some View {
         ScrollView {
@@ -15,14 +17,51 @@ struct SettingsView: View {
                     colors: BrandPalette.sunset
                 )
 
+                generalCard
                 appearanceCard
                 monitoringCard
                 safetyCard
+                cleanupCard
+                advancedCard
                 aboutCard
             }
             .padding(24)
         }
         .background { AppBackdrop() }
+        .onAppear { settings.refreshLaunchAtLogin() }
+    }
+
+    // MARK: - Genel
+
+    private var generalCard: some View {
+        settingsCard(
+            title: L("Genel", "General"),
+            systemImage: "power",
+            colors: BrandPalette.cool
+        ) {
+            settingRow(
+                icon: "power.circle.fill",
+                colors: BrandPalette.green,
+                title: L("Başlangıçta aç", "Launch at login"),
+                caption: settings.launchAtLoginError ?? L(
+                    "MacSuite oturum açtığınızda otomatik başlar (macOS SMAppService).",
+                    "MacSuite starts automatically when you log in (macOS SMAppService)."
+                )
+            ) {
+                Toggle("", isOn: Binding(
+                    get: { settings.launchAtLogin },
+                    set: { settings.setLaunchAtLogin($0) }
+                ))
+                .toggleStyle(.switch)
+                .labelsHidden()
+            }
+            if let error = settings.launchAtLoginError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption2)
+                    .foregroundStyle(Palette.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     // MARK: - Görünüm
@@ -208,6 +247,195 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Temizlik tercihleri
+
+    private var cleanupCard: some View {
+        settingsCard(
+            title: L("Temizlik Tercihleri", "Cleanup Preferences"),
+            systemImage: "slider.horizontal.3",
+            colors: BrandPalette.aqua
+        ) {
+            settingRow(
+                icon: "doc.text.fill",
+                colors: BrandPalette.violetBlue,
+                title: L("Temizlik sonrası özeti göster", "Show summary after cleanup"),
+                caption: L(
+                    "Kapalıysa işlem sonrası ayrı özet ekranı yerine kısa bir bilgi bildirimi gösterilir; onay diyalogları her zaman zorunludur.",
+                    "When off, a short info notice is shown instead of the detailed summary screen; confirmation dialogs are always required."
+                )
+            ) {
+                Toggle("", isOn: $settings.cleanupSummaryEnabled)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+            divider
+            HStack(alignment: .top, spacing: 12) {
+                IconTile(systemName: "folder.badge.minus", colors: BrandPalette.sunset, size: 32)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L("Hariç Klasörler", "Excluded Folders"))
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(L(
+                        "Bu klasörlerin altındaki öğeler tarama ve temizlik listelerinden çıkarılır; dosyalara dokunulmaz. Örn. ~/Library/Caches/SomeApp.",
+                        "Items under these folders are removed from scan and cleanup lists; files are untouched. E.g. ~/Library/Caches/SomeApp."
+                    ))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Button {
+                    chooseExcludedFolder()
+                } label: {
+                    Label(L("Klasör Ekle…", "Add Folder…"), systemImage: "plus")
+                }
+                .buttonStyle(GlassButtonStyle(tint: Palette.accent))
+            }
+            if settings.excludedFolders.isEmpty {
+                Text(L("Henüz hariç klasör yok.", "No excluded folders yet."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 44)
+            } else {
+                VStack(spacing: 5) {
+                    ForEach(settings.excludedFolders, id: \.self) { folder in
+                        HStack(spacing: 8) {
+                            Image(systemName: "folder.fill")
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .foregroundStyle(BrandPalette.champagne)
+                            Text((folder as NSString).abbreviatingWithTildeInPath)
+                                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .textSelection(.enabled)
+                            Spacer(minLength: 6)
+                            Button {
+                                settings.removeExcludedFolder(folder)
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.plain)
+                            .help(L("Hariç listeden çıkar", "Remove from exclusions"))
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
+                    }
+                }
+                .padding(.leading, 44)
+            }
+        }
+    }
+
+    // MARK: - Gelişmiş / Tanılama
+
+    private var advancedCard: some View {
+        settingsCard(
+            title: L("Gelişmiş & Tanılama", "Advanced & Diagnostics"),
+            systemImage: "stethoscope",
+            colors: BrandPalette.obsidian
+        ) {
+            VStack(alignment: .leading, spacing: 6) {
+                diagnosticLine(L("Sürüm", "Version"), "MacSuite \(model.appVersion) · build \((Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "—")")
+                diagnosticLine(L("Sistem", "System"), "\(diagnosticOS) · \((model.snapshot?.info.architecture ?? ProcessInfo.processInfo.machineHardwareName))")
+                diagnosticLine(L("Veri", "Data"), L(
+                    "\(model.history.count) temizlik · \(model.auditLogRecords.count) denetim · \(model.quarantineEntries.count) karantina · \(settings.excludedFolders.count) hariç klasör",
+                    "\(model.history.count) cleanup · \(model.auditLogRecords.count) audit · \(model.quarantineEntries.count) quarantine · \(settings.excludedFolders.count) excluded"
+                ))
+                diagnosticLine(L("Yollar", "Paths"), "~/Library/Logs/MacSuite · ~/Library/Application Support/MacSuite")
+            }
+            HStack(spacing: 8) {
+                Button {
+                    copyDiagnostics()
+                } label: {
+                    Label(copiedDiagnostics ? L("Kopyalandı", "Copied") : L("Tanılamayı Kopyala", "Copy Diagnostics"), systemImage: copiedDiagnostics ? "checkmark" : "doc.on.doc")
+                }
+                .buttonStyle(GlassButtonStyle(tint: copiedDiagnostics ? BrandPalette.success : Palette.accent))
+                Button {
+                    openFolder(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/MacSuite", isDirectory: true))
+                } label: {
+                    Label(L("Loglar Klasörü", "Logs Folder"), systemImage: "folder")
+                }
+                .buttonStyle(GlassButtonStyle())
+                Button {
+                    openFolder(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/MacSuite", isDirectory: true))
+                } label: {
+                    Label(L("Veri Klasörü", "Data Folder"), systemImage: "folder")
+                }
+                .buttonStyle(GlassButtonStyle())
+                Spacer(minLength: 0)
+            }
+            Label(
+                L(
+                    "Full Disk Access, Accessibility veya yönetici yetkisi istenmez. Erişilemeyen klasörler “Erişim yok” olarak raporlanır. Başlangıçta aç özelliği SMAppService kullanır; paketlenmiş uygulamada (dist/MacSuite.app veya /Applications) çalışır.",
+                    "Full Disk Access, Accessibility or admin privileges are never requested. Inaccessible folders are reported as “No access”. Launch at login uses SMAppService and works in the bundled app (dist/MacSuite.app or /Applications)."
+                ),
+                systemImage: "lock.shield"
+            )
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func diagnosticLine(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(label.uppercased())
+                .font(.system(size: 8, weight: .heavy, design: .rounded))
+                .tracking(0.9)
+                .foregroundStyle(.secondary)
+                .frame(width: 58, alignment: .leading)
+            Text(value)
+                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .foregroundStyle(.primary.opacity(0.9))
+                .lineLimit(2)
+                .truncationMode(.middle)
+                .textSelection(.enabled)
+        }
+    }
+
+    private var diagnosticOS: String {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        return "macOS \(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
+    }
+
+    private func chooseExcludedFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = false
+        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches", isDirectory: true)
+        panel.prompt = L("Hariç Tut", "Exclude")
+        panel.message = L("Temizlik listelerinden hariç tutulacak klasörü seç", "Choose a folder to exclude from cleanup lists")
+        if panel.runModal() == .OK, let url = panel.url {
+            settings.addExcludedFolder(url.path)
+        }
+    }
+
+    private func copyDiagnostics() {
+        let text = [
+            "MacSuite \(model.appVersion) · build \((Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "—")",
+            diagnosticOS,
+            model.snapshot.map { "\($0.info.hardwareModel) · \($0.info.architecture)" } ?? "hardware: —",
+            "history=\(model.history.count) audit=\(model.auditLogRecords.count) quarantine=\(model.quarantineEntries.count) excluded=\(settings.excludedFolders.count)",
+            "data=~/Library/Logs/MacSuite; ~/Library/Application Support/MacSuite"
+        ].joined(separator: "\n")
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        copiedDiagnostics = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            copiedDiagnostics = false
+        }
+    }
+
+    private func openFolder(_ url: URL) {
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(url)
+    }
+
     // MARK: - Bileşenler
 
     private var divider: some View {
@@ -269,4 +497,18 @@ struct SettingsView: View {
 extension BrandPalette {
     /// Tema kartı için mor-mavi geçiş.
     static var purpleBlueFallback: [Color] { [violet, blue] }
+}
+
+
+private extension ProcessInfo {
+    var machineHardwareName: String {
+        var systemInfo = utsname()
+        uname(&systemInfo)
+        let mirror = Mirror(reflecting: systemInfo.machine)
+        let identifier = mirror.children.reduce(into: "") { result, element in
+            guard let value = element.value as? Int8, value != 0 else { return }
+            result.append(String(UnicodeScalar(UInt8(value))))
+        }
+        return identifier.isEmpty ? "—" : identifier
+    }
 }
