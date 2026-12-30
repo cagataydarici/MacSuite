@@ -66,6 +66,7 @@ public final class ProcessManager {
     private var previousCPUTimes: [Int32: (user: UInt64, system: UInt64)] = [:]
     private var previousSampleTime: Date?
     private var userCache: [UInt32: String] = [:]
+    private var pathCache: [Int32: String] = [:]
 
     public init() {}
 
@@ -87,8 +88,14 @@ public final class ProcessManager {
             let bsdSize = Int32(MemoryLayout<proc_bsdinfo>.size)
             guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bsd, bsdSize) == bsdSize else { continue }
 
-            let pathLength = proc_pidpath(pid, &pathBuffer, UInt32(pathBufferSize))
-            let path = pathLength > 0 ? String(cString: pathBuffer) : ""
+            let path: String
+            if let cached = pathCache[pid] {
+                path = cached
+            } else {
+                let pathLength = proc_pidpath(pid, &pathBuffer, UInt32(pathBufferSize))
+                path = pathLength > 0 ? String(cString: pathBuffer) : ""
+                if !path.isEmpty { pathCache[pid] = path }
+            }
 
             var comm = Self.stringFromTuple(bsd.pbi_name)
             if comm.isEmpty { comm = Self.stringFromTuple(bsd.pbi_comm) }
@@ -154,6 +161,10 @@ public final class ProcessManager {
 
         previousSampleTime = now
         previousCPUTimes = newTimes
+        if pathCache.count > 1000 {
+            let activePIDs = Set(results.map(\.pid))
+            pathCache = pathCache.filter { activePIDs.contains($0.key) }
+        }
 
         return results.sorted { lhs, rhs in
             if lhs.cpuPercent != rhs.cpuPercent { return lhs.cpuPercent > rhs.cpuPercent }

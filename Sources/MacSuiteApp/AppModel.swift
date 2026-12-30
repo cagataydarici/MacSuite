@@ -506,12 +506,19 @@ final class AppModel: ObservableObject {
             let monitor = SystemMonitor()
             let processManager = ProcessManager()
             let store = MetricsHistoryStore()
+            var cycle = 0
+            var lastProcesses: [RunningProcess] = []
             while !Task.isCancelled {
                 let now = Date()
                 let snapshot = monitor.sample(now: now)
-                let procs = processManager.sample(now: now)
+                // Süreç listesi 700+ PID'de pahalıdır; her 2. turda (varsayılan 2 sn'de 4 sn) örneklenir.
+                let processesUpdated = cycle % 2 == 0 || lastProcesses.isEmpty
+                if processesUpdated {
+                    lastProcesses = processManager.sample(now: now)
+                }
+                cycle += 1
                 await MainActor.run { [weak self] in
-                    self?.ingest(snapshot: snapshot, processes: procs, now: now, store: store)
+                    self?.ingest(snapshot: snapshot, processes: lastProcesses, processesUpdated: processesUpdated, now: now, store: store)
                 }
                 let saved = UserDefaults.standard.integer(forKey: AppSettings.Keys.sampleInterval)
                 let interval = AppSettings.intervalOptions.contains(saved) ? saved : 2
@@ -520,9 +527,11 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func ingest(snapshot: SystemSnapshot, processes: [RunningProcess], now: Date, store: MetricsHistoryStore) {
+    private func ingest(snapshot: SystemSnapshot, processes: [RunningProcess], processesUpdated: Bool, now: Date, store: MetricsHistoryStore) {
         self.snapshot = snapshot
-        self.processes = processes
+        if processesUpdated {
+            self.processes = processes
+        }
         self.diskTotalBytes = snapshot.disk.totalBytes
         self.diskFreeBytes = snapshot.disk.freeBytes
 
@@ -1092,7 +1101,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.12.1"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.12.2"
     }
 
     func refreshAuditLog() {

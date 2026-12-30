@@ -1,4 +1,10 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.12.1)
+# MacSuite — Görev Durumu (30.12.2026, v0.12.2)
+
+## ✅ Tamamlananlar (v0.12.2 — Örnekleme yükü)
+- [x] ProcessManager pathCache (proc_pidpath tekrarı kaldırıldı, bayat PID temizliği)
+- [x] Süreç örneklemesi her 2. turda; arada processes yayınlanmaz; anlık görüntü 2 sn'de kalır
+- [x] 60/60 test; sürüm 0.12.2 (build 25)
+
 
 ## ✅ Tamamlananlar (v0.12.1 — Idle CPU)
 - [x] AppBackdrop tamamen statik; HealthOrb dönen kesikli çember kaldırıldı

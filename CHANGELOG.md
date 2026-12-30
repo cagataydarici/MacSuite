@@ -1,5 +1,11 @@
 # Değişiklik Günlüğü
 
+## [0.12.2] — 2026-12-30 — "Örnekleme yükü azaltma"
+### Değişti
+- **ProcessManager `pathCache`:** 700+ PID için her örnekte `proc_pidpath` çağrısı yapılmıyor; yol PID başına önbelleğe alınır (1000 üzerinde bayat kayıt temizlenir).
+- **AppModel izleme döngüsü:** süreç listesi her 2. turda örneklenir (varsayılan 2 sn Aralık'ta 4 sn); arada `processes` yayınlanmaz, UI gereksiz yenilenmez. Sistem anlık görüntüsü (CPU/bellek/disk/ağ) 2 sn'de kalır.
+- 60/60 test; sürüm 0.12.2 (build 25).
+
 ## [0.12.1] — 2026-12-30 — "Idle CPU optimizasyonu (tamamen statik zemin)"
 ### Değişti
 - `AppBackdrop` artık **tamamen statik**: kalan tek opaklık animasyonu da kaldırıldı; cam panellerin (`ultraThinMaterial`) her karede yeniden kompozitlenmesi önlendi.
