@@ -146,6 +146,7 @@ struct SmartScanProgressCard: View {
 /// Akıllı Taraç tamamlandığında gösterilen özet şerit.
 struct SmartScanResultStrip: View {
     let outcome: SmartScanOutcome
+    var onInspect: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 11) {
@@ -170,6 +171,12 @@ struct SmartScanResultStrip: View {
                 )
             }
             Badge(text: L("Tamamlandı", "Completed"), systemImage: "checkmark.circle.fill", tint: BrandPalette.success)
+            Button {
+                onInspect()
+            } label: {
+                Label(L("Sonuçları İncele", "Review Results"), systemImage: "list.bullet.rectangle")
+            }
+            .buttonStyle(GlassButtonStyle(tint: Palette.accent))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)

@@ -20,7 +20,7 @@ struct DashboardView: View {
                         } else {
                             dashboardHero
                             if let outcome = model.smartScanOutcome {
-                                SmartScanResultStrip(outcome: outcome)
+                                SmartScanResultStrip(outcome: outcome) { model.showSmartScanResults = true }
                             }
                         }
                         categoryTiles
@@ -39,6 +39,11 @@ struct DashboardView: View {
             bottomBar
         }
         .background { AppBackdrop() }
+        .sheet(isPresented: $model.showSmartScanResults) {
+            SmartScanResultsView()
+                .environmentObject(model)
+                .environmentObject(AppSettings.shared)
+        }
     }
 
     // MARK: - Başlık

@@ -124,6 +124,7 @@ final class AppModel: ObservableObject {
     @Published var isSmartScanning = false
     @Published var smartScanProgress: SmartScanProgress?
     @Published var smartScanOutcome: SmartScanOutcome?
+    @Published var showSmartScanResults = false
     private var smartScanTask: Task<Void, Never>?
 
     // MARK: - Canlı izleme
@@ -724,6 +725,7 @@ final class AppModel: ObservableObject {
                     self.showOperationMessage = true
                 } else {
                     self.smartScanOutcome = outcome
+                    self.showSmartScanResults = true
                     let filteredReport = self.filteringExcluded(outcome.report)
                     self.report = filteredReport
                     let validIDs = Set(filteredReport.items.map(\.id))
@@ -1101,7 +1103,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.13.1"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.14.0"
     }
 
     func refreshAuditLog() {

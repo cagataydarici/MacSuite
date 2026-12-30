@@ -1,5 +1,15 @@
 # Değişiklik Günlüğü
 
+## [0.14.0] — 2026-12-30 — "Akıllı Taraç Sonuç Ekranı"
+### Eklendi
+- **Akıllı Taraç Sonuçları (`SmartScanResultsView`):** tarama bitince otomatik açılan 760×640 cam sonuç ekranı; "Sonuçları İncele" düğmesiyle sonradan da açılabilir.
+  - Özet kartları: Kazanılabilir alan, Çöp Kutusu, Büyük dosyalar (sayı + boyut), Seçili (öğe + boyut)
+  - **Kategori kartları** (Önbellek / Log / Geliştirici / Çöp Kutusu): kategori seç/kaldır onay kutusu, güvenlik rozeti, öğe/seçili sayısı, toplam boyut, açılır-kapanır detay (genişleyen dosya satırları: ad, yol, ipucu, boyut, seçim)
+  - **Büyük dosyalar** (≥500 MB) salt okunur liste + Finder'da Göster + "Depolama'da Aç" (max 12 satır + kalan sayısı)
+  - **Tümünü Seç / Seçimi Temizle**, alt çubukta seçim özeti, Çöp Kutusu kalıcı silme uyarısı, Karantina açıklaması ve **"Seçilenleri İncele ve Temizle"** (mevcut onay → Karantina akışını başlatır)
+  - Sonuç yoksa ortak `StateView`.
+- 60/60 test; sürüm 0.14.0 (build 28).
+
 ## [0.13.1] — 2026-12-30 — "Liquid Glass arayüz keskinleştirmesi (iOS/macOS 26 dili)"
 ### Değişti
 - **PageHeader** artık her sayfada yüzen bir **cam araç çubuğu** (floating glass toolbar): 22 pt köşe, ince ışıklı gradyan kenarlık, 14/12 pt iç boşluk; tüm sayfalarda başlık, ikon ve aksiyonlar tek cam şeritte toplanır.

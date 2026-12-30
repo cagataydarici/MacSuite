@@ -1,4 +1,10 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.13.1)
+# MacSuite — Görev Durumu (30.12.2026, v0.14.0)
+
+## ✅ Tamamlananlar (v0.14.0 — Akıllı Taraç Sonuç Ekranı)
+- [x] SmartScanResultsView: özet kartları, genişletilebilir kategori kartları (seç/kaldır + dosya detayları), büyük dosyalar salt okunur listesi, seçim özeti, Seçilenleri İncele ve Temizle
+- [x] Tarama bitince otomatik açılış (`showSmartScanResults`) + sonuç şeridinde "Sonuçları İncele"
+- [x] 60/60 test; sürüm 0.14.0 (build 28); dokümanlar; git commit
+
 
 ## ✅ Tamamlananlar (v0.13.1 — Liquid Glass arayüz keskinleştirmesi)
 - [x] PageHeader → yüzen cam araç çubuğu (tüm sayfalar)
