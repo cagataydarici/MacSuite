@@ -2,7 +2,7 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.10.0 (Faz 5: Ayarlar 2.0 + Hariç Klasörler + Tanılama + Faz 1–4 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.11.0 (Faz 6: Bakım Denetimleri + DMG + Faz 1–5 modülleri)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
 Arayüz dili: **“Liquid Glass — Noir & Champagne” (iOS 26 esintili, asil)** — gece/grafit zemin + füme cam + şampanya altını vurgu; düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Dört sakin ışıltılı aurora, cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu metalik ikon karoları, yaylı gradyan/cam butonlar, `matchedGeometryEffect` ile kayan şampanya-altını seçim pill’i, sayfa geçiş animasyonları. Açık tema sıcak inci tonlarında; tema Ayarlar’dan seçilir; “Hareketi Azalt” tüm animasyonları durdurur.
 
@@ -12,7 +12,8 @@ Arayüz dili: **“Liquid Glass — Noir & Champagne” (iOS 26 esintili, asil)*
 ./scripts/make-app.sh      # Release derle + dist/MacSuite.app paketle (ad-hoc imza)
 open dist/MacSuite.app
 
-swift test                 # 58 birim testi
+swift test                 # 60 birim testi
+./scripts/make-dmg.sh      # dist/MacSuite-<sürüm>.dmg üret (ad-hoc imzalı)
 swift run temizmac scan    # Temizlik CLI'ı (temizmac)
 ```
 
@@ -26,7 +27,7 @@ Renk profili Ayarlar › Görünüm › **Renk Profili**’nden seçilir: **Noir
 |---|---|---|
 | **Genel Bakış** | **Akıllı komuta merkezi:** Hızlı Aksiyonlar (Akıllı Taraç birincil / Yinelenenler / Karantina / Sistem Geçmişi); 72 tikli `HealthOrb` + ceza rozetli etkenler + sparkline/ilerleme çipli 2×2 canlı istatistik; **Akıllı Öneriler** (gerçek veriden etki rozetli, tıklanınca ilgili sayfaya gider) + **Son Aktiviteler** (geçmiş + denetim); cam segmentli, ortalama/tepe rozetli grafikler + canlı Ağ/Disk G/Ç/İşlem/Çalışma şeridi; etiketli çekirdek barlı CPU, 3’lü cam metrik çipli bellek/disk, sparkline’lı ağ, dürüst GPU ve güvenlik çipli sistem kartları; hover’lı ilk 6 işlem | ✅ |
 | **Akıllı Taraç** | 7 gerçek aşama (Hazırlanıyor → Önbellek → Log → Geliştirici → Çöp → Büyük dosyalar ≥500 MB → Sonuçlar), canlı öğe/bayt/yüzde, aşama adımları, **İptal**, yapay gecikme yok, süre; tamamlanınca özet şeridi; `RecommendationEngine` önerileri aynı veriden üretir; QA `MACSUITE_SMART_SCAN=1` | ✅ |
-| **Sistem İzleyici** | **Süreçler / Bellek** sekmeleri: 700+ süreç (CPU, bellek, thread, kullanıcı, yol; arama/sıralama; onaylı SIGTERM/SIGKILL; kritik/root koruması) + bellek paneli (baskı, swap, 2 dk canlı grafik, Wired/Sıkıştırılmış/Önbellek/Boş, en çok bellek kullanan 6 işlem, sahte RAM temizliği yok) | ✅ |
+| **Sistem İzleyici** | **Süreçler / Bellek / Bakım** sekmeleri: 700+ süreç (CPU, bellek, thread, kullanıcı, yol; arama/sıralama; onaylı SIGTERM/SIGKILL; kritik/root koruması) + bellek paneli (baskı, swap, 2 dk canlı grafik, Wired/Sıkıştırılmış/Önbellek/Boş, en çok bellek kullanan 6 işlem, sahte RAM temizliği yok); **Bakım** sekmesi: Spotlight durumu, yerel APFS anlık görüntüleri, DNS/disk için dürüst “yönetici gerekir” kartları + komut ipuçları (salt okunur) | ✅ |
 | **Menü Çubuğu** | Liquid Glass panel: menü çubuğunda canlı `CPU % · RAM %` (seçime göre Ağ/Disk/GPU); cam istatistik kartı, gradyan metrik çipleri, sağlık rozeti, 1/2/5 sn yenileme, "MacSuite'ı Aç"/"Çıkış"; Ayarlar’dan **yalnızca menü çubuğunda çalış** (Dock simgesini gizle) | ✅ |
 | **Başlangıç** | Kullanıcı LaunchAgents (etkin + devre dışı), `/Library` ajanları/daemon'ları, Apple sistem öğeleri (opsiyonel), `sfltool dumpbtm` Giriş/Arka Plan öğeleri; yayıncı/imza analizi; kullanıcı ajanlarını güvenli ve geri alınabilir açma/kapama (onaylı, `DisabledLaunchAgents` yedeği + `launchctl`); **Başlangıç Yükü** halka göstergesi + gerekçeler (gerçek açılış süresi ölçülemez); BTM satırlarında **Sistem Ayarları** yönlendirmesi | ✅ |
 | **Depolama** | Disk alanı; 19 kategori; ≥500 MB büyük dosyalar; **aşamalı ilerleme + İptal**; **Canvas Treemap (Alan Haritası)**; her kategoride **İncele** → doğrudan alt dosya/klasörler, gerçek boyutlar, Finder’da Göster, dürüst erişim durumu | ✅ |

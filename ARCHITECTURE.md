@@ -22,6 +22,7 @@ Sources/
     StartupAnalysis.swift   StartupLoadAnalyzer: etkin ajan/BTM, RunAtLoad/KeepAlive, imza uyarılarından 0–100 yük puanı + gerekçeler
     SystemHistory.swift     SystemSnapshotRecord + SystemHistoryStore (~/Library/Application Support/MacSuite/system-history.jsonl)
     RecommendationEngine.swift RecommendationEngine: gerçek ScanReport/büyük dosya/yinelenen/karantina verisinden öncelikli CleanupRecommendation listesi
+    MaintenanceEngine.swift  Salt okunur Spotlight/APFS snapshot denetimleri + yetki gerektiren işlemler için dürüst kartlar; parser'lar test edilebilir
     PrivacyScanner.swift     PrivacyScanner: yalnızca 6 bilinen tarayıcının ~/Library/Caches önbellekleri; çerez/geçmiş/parola erişimi yok
     SmartScanCoordinator.swift SmartScanStage/Progress/Outcome + SmartScanCoordinator: 7 aşamalı, iptal edilebilir gerçek tarama (SystemScanner + StorageAnalyzer)
     SystemMonitor.swift     CPU (host_processor_info), RAM (host_statistics64), swap, baskı,
@@ -57,6 +58,7 @@ Sources/
     UninstallerView.swift   Uygulama listesi + kaldırma onayı + özet sheet'i
     DuplicatesView.swift     Yinelenenler: klasör seçici, ilerleme/iptal, grup kartları, seçim, onay, özet
     ReportsView.swift        Raporlar: bölüm önizlemesi (Hazır/Atlanır) + JSON/CSV/HTML dışa aktarma (NSSavePanel)
+    MaintenancePanel (ProcessesView) Sistem İzleyici › Bakım sekmesi
     PrivacyView.swift        Gizlilik: korunan sınır açıklaması, tarayıcı önbellek listesi, onaylı Karantinaya Taşı
     QuarantineView.swift     Karantina: özet kartları, arşiv listesi, Geri Yükle / kalıcı sil (onaylı), tümünü boşalt
     AppSettings.swift       … + ThemeProfile (Noir & Champagne / Pure Graphite)

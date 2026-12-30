@@ -5,6 +5,7 @@ import MacSuiteCore
 private enum MonitorTab: String, Hashable {
     case processes
     case memory
+    case maintenance
 }
 
 struct ProcessesView: View {
@@ -18,12 +19,14 @@ struct ProcessesView: View {
                 if tab == .processes {
                     controls
                     listCard
-                } else {
+                } else if tab == .memory {
                     MemoryMonitorPanel {
                         withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
                             tab = .processes
                         }
                     }
+                } else {
+                    MaintenancePanel()
                 }
             }
             .padding(24)
@@ -53,7 +56,8 @@ struct ProcessesView: View {
             GlassSegmentedControl(
                 options: [
                     (L("Süreçler", "Processes"), MonitorTab.processes),
-                    (L("Bellek", "Memory"), MonitorTab.memory)
+                    (L("Bellek", "Memory"), MonitorTab.memory),
+                    (L("Bakım", "Maintenance"), MonitorTab.maintenance)
                 ],
                 selection: $tab,
                 tint: BrandPalette.sunset
@@ -412,5 +416,127 @@ struct MemoryMonitorPanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
+    }
+}
+
+
+// MARK: - Bakım sekmesi (salt okunur denetimler)
+
+struct MaintenancePanel: View {
+    @State private var report: MaintenanceReport?
+    @State private var isLoading = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                IconTile(systemName: "wrench.and.screwdriver.fill", colors: BrandPalette.obsidian, size: 32)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(L("Bakım Denetimleri", "Maintenance Checks"))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                    Text(L("Salt okunur kontroller · yetki yükseltilmez · hiçbir şey silinmez", "Read-only checks · no privilege escalation · nothing is deleted"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button {
+                    load()
+                } label: {
+                    Label(isLoading ? L("Denetleniyor…", "Checking…") : L("Yeniden Denetle", "Recheck"), systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(GlassButtonStyle(tint: Palette.accent))
+                .disabled(isLoading)
+            }
+
+            if isLoading && report == nil {
+                StateView(
+                    icon: "wrench.and.screwdriver",
+                    title: L("Bakım durumu denetleniyor…", "Checking maintenance status…"),
+                    message: L("Spotlight ve yerel APFS anlık görüntüleri okunuyor.", "Reading Spotlight and local APFS snapshots."),
+                    tint: BrandPalette.steel
+                )
+                .glassCard()
+            } else if let report {
+                VStack(spacing: 10) {
+                    ForEach(report.checks) { check in
+                        checkCard(check)
+                    }
+                }
+                Label(
+                    L(
+                        "MacSuite DNS önbelleği temizliği veya disk doğrulaması gibi yönetici yetkisi isteyen işlemleri kendiliğinden çalıştırmaz; yalnızca durumu raporlar ve istersen komut/araç ipucu verir. `mdutil` ve `tmutil` sabit yollarla, kabuk kullanılmadan salt okunur çağrılır.",
+                        "MacSuite never runs admin-required actions such as DNS cache flushing or disk verification on its own; it only reports status and offers a command/tool hint. `mdutil` and `tmutil` are invoked read-only with fixed paths and no shell."
+                    ),
+                    systemImage: "lock.shield"
+                )
+                .font(.system(size: 9.5))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .task { if report == nil { load() } }
+    }
+
+    private func load() {
+        isLoading = true
+        Task {
+            let result = await Task.detached(priority: .utility) {
+                MaintenanceEngine().report()
+            }.value
+            report = result
+            isLoading = false
+        }
+    }
+
+    private func tint(_ status: MaintenanceStatus) -> Color {
+        switch status {
+        case .ok: return BrandPalette.success
+        case .notice: return Palette.warning
+        case .unavailable: return BrandPalette.steel
+        }
+    }
+
+    private func statusTitle(_ status: MaintenanceStatus) -> String {
+        switch status {
+        case .ok: return L("Uygun", "OK")
+        case .notice: return L("Dikkat", "Notice")
+        case .unavailable: return L("Otomatik değil", "Manual")
+        }
+    }
+
+    private func statusIcon(_ status: MaintenanceStatus) -> String {
+        switch status {
+        case .ok: return "checkmark.circle.fill"
+        case .notice: return "exclamationmark.triangle.fill"
+        case .unavailable: return "hand.raised.fill"
+        }
+    }
+
+    private func checkCard(_ check: MaintenanceCheck) -> some View {
+        HStack(alignment: .top, spacing: 11) {
+            IconTile(systemName: check.systemImage, colors: [tint(check.status), BrandPalette.graphite], size: 32)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 7) {
+                    Text(check.title)
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    Badge(text: statusTitle(check.status), systemImage: statusIcon(check.status), tint: tint(check.status))
+                }
+                Text(check.detail)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let hint = check.commandHint {
+                    Text(hint)
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.primary.opacity(0.85))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.black.opacity(0.18), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .textSelection(.enabled)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(13)
+        .glassCard(cornerRadius: 16, tint: tint(check.status))
     }
 }

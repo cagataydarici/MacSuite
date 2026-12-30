@@ -2,7 +2,7 @@
 
 ## 1. Otomatik Testler
 
-Komut: `swift test` · Son çalıştırma: 30.12.2026 · **58 test, 0 hata** (~6 sn, x86_64 macOS 15.7.5)
+Komut: `swift test` · Son çalıştırma: 30.12.2026 · **60 test, 0 hata** (~6 sn, x86_64 macOS 15.7.5)
 
 ### Temizlik motoru (`TemizCoreTests` → `MacSuiteCoreTests`, 8 test)
 | Test | Doğruladığı |
@@ -120,6 +120,7 @@ Testler gerçek kullanıcı Çöp Kutusu'na dokunmaz (enjekte `fakeTrash` taşı
 | İşlemler | 731 gerçek süreç; CPU'ya göre sıralama (node %95,8, MacSuiteApp %59 korumalı), arama/sıralama kontrolleri, Sonlandır/Zorla düğmeleri, korumalı süreçlerde kalkan simgesi |
 | Geliştirici | `MACSUITE_SECTION=developer` ile gerçek tarama: **7.6 GB / 20 öğe** (npm `content-v2` 3.0 GB, Gradle `9.3.1` 2.5 GB, pub `hosted` 1.2 GB, Gradle `modules-2` 892 MB, `index-v5` 29 MB…); CLI `.build/debug/temizmac scan --category developer` aynı sonucu doğruladı; ekran görüntüsü alındı (kenar çubuğunda “Geliştirici 7.6 GB” rozeti, 15 satır 740 pt'ye sığdı) |
 | Karantina (v0.4.2) | Boş durum ekranı (arşiv simgesi + açıklama) doğrulandı. CLI `clean --category cache --match MacSuiteQA --quarantine --yes` ile 2 sahte önbellek öğesi (MacSuiteQA-Demo 2.9 MB, MacSuiteQA-Demo2 1.7 MB) gerçek karantinaya taşındı; dolu sayfa ekran görüntüsü: 3 özet kartı (4.6 MB / 2 öğe / en eski kayıt), arşiv listesi (kategori rozeti, özgün yol, tarih · Temizlik, boyut), “Geri Yükle” ve çöp simgesi, “Tümünü Kalıcı Sil”; kenar çubuğunda “Karantina 4.6 MB” rozeti ve 16 bölümün tamamı 740 pt'ye sığdı. QA öğeleri ve geçmiş kayıtları sonrasında temizlendi |
+| Bakım & DMG (v0.11.0) | `MaintenanceEngine` parser’ları ve enjekte runner ile 4 denetim testi; Bakım sekmesi derlendi; `scripts/make-dmg.sh` ile `dist/MacSuite-0.11.0.dmg` üretildi (hdiutil doğrulandı; ad-hoc imza) |
 | Ayarlar 2.0 (v0.10.0) | Ayarlar ekran görüntüsüyle doğrulandı: Genel kartı (Başlangıçta aç + paketlenmemiş debug uyarısı), Görünüm (Tema / Noir & Champagne–Pure Graphite / Görünüm Modu / Dil), İzleme & Menü Çubuğu; Temizlik Tercihleri, Hariç Klasörler ve Gelişmiş & Tanılama kartları derlendi. Hariç klasör filtresi `AppModel.filteringExcluded` ile normal tarama + Akıllı Taraç sonuçlarına uygulanır |
 | Sistem İzleyici & Gizlilik (v0.9.0) | Gizlilik sayfası: Chrome 745 MB erişilebilir, 2/6 erişilebilir, diğerleri “Yüklü değil”, “Korunan sınır” açıklaması; kenar çubuğunda GİZLİLİK grubu ve 17 satır + footer 740 pt’ye sığdı. Sistem İzleyici: başlıkta Süreçler/Bellek cam segmenti, süreç tablosu; bellek sekmesi core verileriyle derlendi |
 | Uygulama Yöneticisi 2.0 (v0.8.0) | Uygulamalar sayfası ekran görüntüsüyle doğrulandı: cam sıralama kontrolü (Boyut seçili / İsim / Tarih), arama, sistem anahtarı, `StateView` yükleme durumu (“Uygulamalar taranıyor…”); detay sayfası mantığı `AppUninstaller.plan` + `StateView` ile kod düzeyinde, kategori içi detay core testleriyle doğrulandı |

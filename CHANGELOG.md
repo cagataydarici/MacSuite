@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## [0.11.0] — 2026-12-30 — "Faz 6: Bakım Denetimleri + DMG paketi"
+### Eklendi
+- **Core `MaintenanceEngine`:** salt okunur bakım raporu — Spotlight durumu (`mdutil -s /`), yerel APFS anlık görüntüleri (`tmutil listlocalsnapshots /`), DNS önbelleği ve disk doğrulaması için dürüst “yönetici/araç gerekir” kartları + komut/araç ipucu. Kabuk kullanılmaz, yetki yükseltilmez, hiçbir şey silinmez; parser’lar test edilebilir, komut çalıştırıcı enjekte edilebilir.
+- **Sistem İzleyici › Bakım sekmesi:** Süreçler / Bellek / Bakım cam segmenti; durum rozetleri (Uygun / Dikkat / Otomatik değil), sabit renkli ikonlar, komut ipuçları (panoya seçilebilir), `StateView` yükleme durumu ve “Yeniden Denetle”.
+- **DMG paketleme:** `scripts/make-dmg.sh` — uygulamayı derler, `dist/MacSuite-<sürüm>.dmg` (Applications kısayollu, UDZO) üretir. Ad-hoc imzalıdır; **Developer ID imzalama/notarization** bu ortamda Apple Developer sertifikası olmadığı için yapılmamıştır (dürüstçe belgelenir).
+- **2 yeni test** (`MaintenanceTests`: Spotlight/anlık görüntü parser’ları; enjekte runner ile 4 gerçek denetim ve yalnızca `mdutil`/`tmutil` çağrıldığı) → toplam **60 test**.
+- Sürüm 0.11.0 (build 20).
+
 ## [0.10.0] — 2026-12-30 — "Faz 5: Ayarlar 2.0 + Hariç Klasörler + Tanılama"
 ### Eklendi
 - **Ayarlar 2.0 — Genel:** **Başlangıçta aç** (`SMAppService.mainApp.register/unregister`); durum `requiresApproval/notFound` için dürüst mesaj (paketlenmemiş debug çalışmasında “yalnızca paketlenmiş uygulamada çalışır” uyarısı görünür).

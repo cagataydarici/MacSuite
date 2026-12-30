@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.10.0)
+# MacSuite — Özellik Matrisi (v0.11.0)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -106,6 +106,14 @@ Sistem geneli indirme/yükleme hızı, toplam trafik, arayüzler ✅. Uygulama b
 | Başlangıç uygulama simgeleri | ✅ | `.app` paketindeki program için gerçek uygulama ikonu; değilse renkli karo |
 | Gizlilik merkezi (sınırlı) | ✅ | Yalnızca 6 bilinen tarayıcının `~/Library/Caches` önbellekleri; çerez/geçmiş/parola/oturum token’ı okunmaz/silinmez; Karantinaya Taşı onaylı + audit; TCC/Safari erişim yoksa dürüst mesaj |
 | Çerez / geçmiş / parola temizliği | ⬜ | Güvenlik ilkesi gereği desteklenmez |
+
+## 11c. Bakım (v0.11.0)
+| Özellik | Durum | Not |
+|---|---|---|
+| Spotlight durumu (okuma) | ✅ | `mdutil -s /` çıktısı ayrıştırılır; belirsizse “okunamadı” |
+| Yerel APFS anlık görüntüleri (listeleme) | ✅ | `tmutil listlocalsnapshots /`; MacSuite silmez, Time Machine/Disk İzgesi'ne bırakır |
+| DNS flush / disk doğrulama | 🟡 | Yönetici yetkisi gerekir; MacSuite çalıştırmaz, dürüst açıklama + komut/araç ipucu verir |
+| DMG paketi | ✅ | `scripts/make-dmg.sh` → `dist/MacSuite-<sürüm>.dmg`; ad-hoc imza (notarization yok) |
 
 ## 12. Hardware Diagnostics — ✅/🟡
 CPU model/çekirdek/kullanım ✅ · GPU model/VRAM/Metal ✅ (kullanım yok) · RAM toplam ✅ (tip/frekans API kısıtı) · Disk model/aygıt/kapasite/SMART/SSD/veri yolu ✅ · Pil (varsa) ✅ · Ekranlar ✅ · Sıcaklık/fan ⬜ (SMC).

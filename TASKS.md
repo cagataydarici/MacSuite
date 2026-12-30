@@ -1,4 +1,11 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.10.0)
+# MacSuite — Görev Durumu (30.12.2026, v0.11.0)
+
+## ✅ Tamamlananlar (v0.11.0 — Faz 6: Bakım Denetimleri + DMG)
+- [x] `MaintenanceEngine` (salt okunur): Spotlight (`mdutil -s /`), yerel APFS anlık görüntüleri (`tmutil`), DNS/disk için yetki gerektiren dürüst “otomatik değil” kartları + komut ipucu; parser’lar public, runner enjekte edilebilir
+- [x] Sistem İzleyici'ye **Bakım** sekmesi (3 sekmeli cam segment); durum rozetleri, komut ipuçları, `StateView`, Yeniden Denetle
+- [x] `scripts/make-dmg.sh` + `dist/MacSuite-0.11.0.dmg` (Applications kısayolu, UDZO); ad-hoc imza — Developer ID/notarization sertifika gerektirir, yapılmadı
+- [x] `MaintenanceTests` (2) → **60/60 test**; sürüm 0.11.0 (build 20); dokümanlar; git commit
+- [ ] **Bilinçli olarak açık:** tam İngilizce içerik çevirisi (beta), Developer ID imzalama/notarization, XCUITest
 
 ## ✅ Tamamlananlar (v0.10.0 — Faz 5: Ayarlar 2.0 + Hariç Klasörler + Tanılama)
 - [x] `AppSettings`: `launchAtLogin` + `setLaunchAtLogin` (`SMAppService.mainApp`), dürüst durum/uyarı metinleri; `excludedFolders` (`UserDefaults`), `isExcluded/add/remove`; `cleanupSummaryEnabled`
