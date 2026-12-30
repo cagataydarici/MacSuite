@@ -1,6 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
-**Sürüm:** 0.5.2 (Liquid Glass “Noir & Champagne” + “Pure Graphite” renk profili + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina) · **Tarih:** 30.12.2026
+**Sürüm:** 0.6.0 (“Command Center” Genel Bakış + Liquid Glass “Noir & Champagne” / “Pure Graphite” + Ayarlar + Depolama Treemap + Benzer Fotoğraflar + Sistem Geçmişi + Karantina) · **Tarih:** 30.12.2026
 **Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.
@@ -52,6 +52,7 @@ Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve
 - **Arayüz (v0.5.1 “Liquid Glass · Noir & Champagne”):** iOS 26 esintili premium cam sistemi, asil ve düşük doygunluklu palet — gece/grafit zemin + füme cam + şampanya altını vurgu; düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). 4 sakin ışıltılı aurora (reduce-motion uyumlu), cam paneller (speküler + gradyan kenarlık + çift gölge), metalik gloss’lu ikon karoları, cam kapsül rozetler, yaylı gradyan/cam butonlar, hover’da yükselen kartlar, `matchedGeometryEffect` ile kayan şampanya-altını kenar çubuğu seçimi, sayfa geçiş animasyonları, gece/şampanya menü çubuğu paneli, 56 pt ikonlu sayfa başlıkları; açık tema sıcak inci, koyu tema gece/grafit; Ayarlar’dan tema seçimi.
 - **Geliştirici Temizliği (v0.4.1):** Xcode DerivedData, npm, Gradle, Maven, pub/Flutter, Cargo ve Bun önbellekleri için ayrı “Geliştirici” kategorisi; yalnızca beyaz listedeki 7 kökün doğrudan alt öğeleri taranır/silinir, kökler ve komşu klasörler reddedilir; hızlı `du -sk` boyut hesabı; CLI `--category developer`. Bu Mac'te ilk tarama **7.6 GB / 20 öğe** buldu.
 - **Karantina (v0.4.2):** Geri yüklenebilir silme arşivi — `~/Library/Application Support/MacSuite/Quarantine/<uuid>/` + `.meta.json` (özgün yol, boyut, kategori, kaynak, tarih). Karantina sayfasında özet kartları, arşiv listesi, tek tıkla **Geri Yükle**, onaylı **kalıcı sil** ve **Tümünü Kalıcı Sil**; symlink reddi, hedef çakışmasında güvenli ret, audit log (`quarantine.restore/purge/purgeAll`); CLI `clean --quarantine`; Geçmiş/Temizlik Özeti entegrasyonu.
+- **Arayüz derinleştirme (v0.6.0 “Command Center”):** Genel Bakış komuta merkezine dönüştü — Hızlı Aksiyonlar şeridi; 72 tikli `HealthOrb`; sparkline/ilerleme çipli 2×2 canlı istatistik; cam segment kontrol, ortalama/tepe rozetli grafikler ve canlı Ağ/Disk/İşlem/Çalışma şeridi; etiketli çekirdek barları ve 3’lü cam metrik çipleri; hover’lı ilk 6 işlem tablosu. Temizlik sayfası hero özet + kategori karoları; kenar çubuğu canlı CPU/RAM mini barları ve sürüm kapsülü; yeni `SparklineView` + `GlassSegmentedControl` bileşenleri.
 - **Altyapı:** `MacSuiteCore` kütüphanesi, `temizmac` CLI, SwiftUI uygulaması, ikon, `dist/MacSuite.app` paketleme, **51 birim testi**.
 
 ## 4. Hızlı Başlangıç

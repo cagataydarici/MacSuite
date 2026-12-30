@@ -492,7 +492,7 @@ struct DuplicateFileRow: View {
                 } label: {
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(selected ? Color.accentColor : Color.secondary.opacity(0.7))
+                        .foregroundStyle(selected ? Palette.accent : Color.secondary.opacity(0.7))
                 }
                 .buttonStyle(.plain)
                 .frame(width: 20)
@@ -532,7 +532,7 @@ struct DuplicateFileRow: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
-        .background(selected ? Color.accentColor.opacity(0.09) : Color.clear)
+        .background(selected ? Palette.accent.opacity(0.10) : Color.clear)
         .opacity(file.isHardLinkCopy ? 0.75 : 1)
     }
 }

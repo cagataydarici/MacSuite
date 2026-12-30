@@ -816,3 +816,142 @@ func healthTint(_ score: Int) -> Color {
     default: return Palette.danger
     }
 }
+
+// MARK: - Sparkline & cam segment kontrolü
+
+/// Mini çizgi grafik: canlı serilerden sade, dolgulu sparkline çizer.
+struct SparklineView: View {
+    let values: [Double]
+    var tint: Color = Palette.accent
+    var lineWidth: CGFloat = 1.6
+    var showFill: Bool = true
+
+    var body: some View {
+        GeometryReader { geometry in
+            let points = normalizedPoints(in: geometry.size)
+            ZStack {
+                if showFill, points.count > 1 {
+                    Path { path in
+                        path.move(to: CGPoint(x: points[0].x, y: geometry.size.height))
+                        for point in points { path.addLine(to: point) }
+                        path.addLine(to: CGPoint(x: points[points.count - 1].x, y: geometry.size.height))
+                        path.closeSubpath()
+                    }
+                    .fill(
+                        LinearGradient(
+                            colors: [tint.opacity(0.30), tint.opacity(0.02)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                }
+                if points.count > 1 {
+                    Path { path in
+                        path.move(to: points[0])
+                        for point in points.dropFirst() { path.addLine(to: point) }
+                    }
+                    .stroke(
+                        LinearGradient(
+                            colors: [tint.opacity(0.55), tint],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        ),
+                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round)
+                    )
+                    if let last = points.last {
+                        Circle()
+                            .fill(tint)
+                            .frame(width: lineWidth * 2.2, height: lineWidth * 2.2)
+                            .position(last)
+                            .shadow(color: tint.opacity(0.7), radius: 3)
+                    }
+                }
+            }
+        }
+    }
+
+    private func normalizedPoints(in size: CGSize) -> [CGPoint] {
+        guard values.count > 1, size.width > 0, size.height > 0 else { return [] }
+        let maxValue = values.max() ?? 1
+        let minValue = values.min() ?? 0
+        let span = maxValue - minValue
+        let step = size.width / CGFloat(values.count - 1)
+        return values.enumerated().map { index, value in
+            let ratio: CGFloat
+            if span < 0.0001 {
+                ratio = 0.5
+            } else {
+                ratio = CGFloat((value - minValue) / span)
+            }
+            let y = size.height - ratio * max(1, size.height - 4) - 2
+            return CGPoint(x: CGFloat(index) * step, y: y)
+        }
+    }
+}
+
+/// Cam zemin üzerinde kayan seçim pill'i olan segment kontrolü (sistem segmentinden daha premium).
+struct GlassSegmentedControl<Value: Hashable>: View {
+    let options: [(title: String, value: Value)]
+    @Binding var selection: Value
+    var tint: [Color] = BrandPalette.sunset
+    @Namespace private var namespace
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                let isSelected = option.value == selection
+                Button {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                        selection = option.value
+                    }
+                } label: {
+                    Text(option.title)
+                        .font(.system(size: 10.5, weight: isSelected ? .bold : .medium, design: .rounded))
+                        .foregroundStyle(isSelected ? Color.white : Color.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background {
+                            if isSelected {
+                                Capsule()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: tint,
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .overlay(
+                                        Capsule().fill(
+                                            LinearGradient(
+                                                colors: [Color.white.opacity(0.30), .clear],
+                                                startPoint: .top,
+                                                endPoint: .center
+                                            )
+                                        )
+                                    )
+                                    .overlay(
+                                        Capsule().strokeBorder(Color.white.opacity(0.45), lineWidth: 0.6)
+                                    )
+                                    .shadow(color: (tint.last ?? .black).opacity(0.38), radius: 4, x: 0, y: 2)
+                                    .matchedGeometryEffect(id: "glass-segment", in: namespace)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(3)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(
+            Capsule().strokeBorder(
+                LinearGradient(
+                    colors: [Color.white.opacity(0.36), Color.white.opacity(0.08)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: 0.8
+            )
+        )
+    }
+}

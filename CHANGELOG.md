@@ -1,5 +1,22 @@
 # Değişiklik Günlüğü
 
+## [0.6.0] — 2026-12-30 — "Command Center" (derinlikli Genel Bakış + Temizlik deneyimi)
+### Değişti
+- **Genel Bakış** baştan tasarlandı — artık bir komuta merkezi:
+  - **Hızlı Aksiyonlar şeridi:** Temizle (temizlenebilir boyut), Yinelenenler (aday sayısı), Karantina (öğe/boyut), Sistem Geçmişi (kayıt sayısı) — hover’da yükselen cam karolar.
+  - **Hero:** 72 tikli skor halkası + dönen kesikli çember + yay ucunda ışıklı nokta + cam iç disk içeren yeni `HealthOrb`; etkenler artık ceza rozetli cam satırlar; sağda sparkline’lı / ilerleme çubuklu 2×2 canlı çipler (CPU sparkline, bellek doluluk, disk doluluk, ağ sparkline).
+  - **Grafikler:** özel `GlassSegmentedControl` (kayan şampanya pill), ortalama/tepe rozetleri, kesikli ortalama çizgisi, 5 kademeli Y ekseni, koyu cam plot alanı; altta Ağ Giriş / Disk G/Ç / İşlem / Çalışma süresi canlı şeridi.
+  - **Metrik kartları:** 8 çekirdekli etiketli bar ızgarası + 3 yük ortalaması çipi; bellek/disk için 3’lü cam metrik çipleri (sıkıştırılmış, swap, boş; okuma, yazma, SMART); ağ kartında canlı indirme sparkline’ı; GPU’da VRAM/Metal rozetleri + dürüst “ölçülemiyor” çipleri; sistem kartında güvenlik çipi.
+  - **En Yoğun İşlemler:** sütun başlıkları, sıra renkleri (şampanya/gümüş/çelik/grafit), hover satır vurgusu, ayrı bellek ve CPU bar+değer sütunları; ilk 6 işlem.
+- **Temizlik / kategori sayfaları:**
+  - Temizlik sayfasına **Temizlik Özeti** kahramanı: büyük temizlenebilir boyut, güvenli rozeti, disk doluluk halkası (%98), kategori kırılımı (Önbellek/Log/Geliştirici/Çöp Kutusu), “Yeni Tarama” ve “Tümünü Seç” butonları.
+  - Kategoriye özel sayfalara (Önbellek, Loglar, Geliştirici, Çöp Kutusu) ikonlu **kategori kahramanı** (güvenlik rozeti, boyut, öğe sayısı).
+  - Temizlik sayfasında 4’lü **kategori karosu** ızgarası (tıklayınca ilgili sayfaya gider).
+  - Seçim onay kutuları ve satır vurguları sistem mavisinden şampanya vurgusuna çevrildi.
+- **Kenar çubuğu:** marka başlığında sürüm kapsülü; bölüm başlıklarında ince gradyan çizgi; alt bilgi artık **canlı CPU/RAM mini barları** + Ayarlar dişlisi (sürüm tooltip’te). 16 bölüm 740 pt’de kalıyor.
+- **Yeni bileşenler (`Theme.swift`):** `SparklineView` (dolgulu mini çizgi grafik), `GlassSegmentedControl` (kayan seçim pill’i); Geçmiş sekmeleri de bu kontrole geçti.
+- Genel Bakış (Noir & Champagne + Pure Graphite) ve Temizlik sayfaları ekran görüntüleriyle doğrulandı; 51/51 test; sürüm 0.6.0 (build 15).
+
 ## [0.5.2] — 2026-12-30 — "Pure Graphite" renk profili
 ### Eklendi
 - **Renk Profili** seçimi (Ayarlar › Görünüm): **Noir & Champagne** (varsayılan; füme + düşük doygunluklu mücevher tonları) ve **Pure Graphite** (yalnızca grafit/çelik/gümüş + tek şampanya vurgusu; yan renkler tamamen nötr).

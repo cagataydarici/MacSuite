@@ -1,4 +1,14 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.5.2)
+# MacSuite — Görev Durumu (30.12.2026, v0.6.0)
+
+## ✅ Tamamlananlar (v0.6.0 — “Command Center” arayüz derinleştirmesi)
+- [x] Genel Bakış yeniden tasarlandı: Hızlı Aksiyonlar şeridi; 72 tikli yeni `HealthOrb` (yay ucu ışıklı nokta, cam iç disk), ceza rozetli etken satırları, sparkline/ilerleme çipli 2×2 canlı istatistikler
+- [x] Grafik kartı: `GlassSegmentedControl`, ortalama/tepe rozetleri, kesikli ortalama çizgisi, koyu cam plot, 5 kademeli eksen, altta Ağ Giriş / Disk G/Ç / İşlem / Çalışma süresi canlı şeridi
+- [x] Metrik kartları zenginleştirildi: etiketli 8 çekirdek barı + yük çipleri; bellek/disk 3’lü cam metrik çipleri; ağ sparkline’ı; GPU VRAM/Metal + dürüst “ölçülemiyor” çipleri; güvenlik çipi
+- [x] En Yoğun İşlemler: sütun başlıkları, şampanya/gümüş/çelik/grafit sıra rozetleri, hover vurgusu, bellek + CPU bar/değer sütunları, ilk 6 işlem
+- [x] Temizlik: hero özet (büyük boyut, disk doluluk halkası, kategori kırılımı, Yeni Tarama/Tümünü Seç), 4’lü kategori karosu, kategori sayfalarına hero; seçim vurguları şampanya
+- [x] Kenar çubuğu: sürüm kapsülü, gradyan bölüm çizgileri, canlı CPU/RAM mini barlı alt bilgi
+- [x] `SparklineView` + `GlassSegmentedControl` (Theme.swift); Geçmiş sekmeleri cam segment kontrole geçti
+- [x] Genel Bakış (iki renk profili) + Temizlik ekran görüntüleriyle doğrulandı; 51/51 test; sürüm 0.6.0 (build 15); dokümanlar; git commit
 
 ## ✅ Tamamlananlar (v0.5.2 — “Pure Graphite” renk profili)
 - [x] `ThemeProfile` (`noirChampagne`, `pureGraphite`) + `AppSettings.themeProfile` (`UserDefaults`, canlı geçiş)

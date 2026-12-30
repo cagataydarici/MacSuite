@@ -47,14 +47,11 @@ struct HistoryView: View {
                     systemImage: "clock.arrow.circlepath",
                     colors: BrandPalette.violetBlue
                 ) {
-                    Picker("", selection: $tab) {
-                        ForEach(HistoryTab.allCases) { item in
-                            Text(item.title).tag(item)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 240)
+                    GlassSegmentedControl(
+                        options: HistoryTab.allCases.map { ($0.title, $0) },
+                        selection: $tab,
+                        tint: BrandPalette.sunset
+                    )
                 }
 
                 if tab == .cleanup {

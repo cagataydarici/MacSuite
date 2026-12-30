@@ -1,4 +1,4 @@
-# MacSuite — Özellik Matrisi (v0.5.2)
+# MacSuite — Özellik Matrisi (v0.6.0)
 
 Durum: ✅ Gerçek ve test edilmiş · 🟡 Kısmi / temel seviye · ⬜ Planlanan
 
@@ -141,6 +141,9 @@ FileVault ✅ · Firewall ✅ · Gatekeeper ✅ · SIP ✅ (custom yapılandırm
 | Basit / gelişmiş görünüm seçeneği | ✅ | Ayarlar › Görünüm Modu; Basit mod İşlemler, Başlangıç, Depolama, Donanım, Güvenlik’i kenar çubuğundan gizler |
 | Tema seçici (koyu/açık/sistem) | ✅ | Ayarlar › Tema |
 | Renk profili | ✅ | Ayarlar › **Renk Profili**: **Noir & Champagne** (füme + düşük doygunluklu mücevher tonları) veya **Pure Graphite** (grafit/çelik/gümüş + tek şampanya vurgusu, nötr yan renkler); `ThemeToneSpec` ile canlı geçiş, `UserDefaults` kalıcı |
+| Komuta merkezi (Genel Bakış) | ✅ | Hızlı Aksiyonlar şeridi (Temizle / Yinelenenler / Karantina / Sistem Geçmişi), 72 tikli `HealthOrb` (yay ucu ışıklı, cam iç disk), ceza rozetli etken satırları, sparkline/ilerleme çipli 2×2 canlı istatistik, ortalama/tepe rozetli grafikler + canlı Ağ/Disk G/Ç/İşlem/Çalışma şeridi, etiketli çekirdek barları, 3’lü cam metrik çipleri, hover’lı ilk 6 işlem tablosu |
+| Temizlik deneyimi | ✅ | Temizlik Özeti kahramanı (büyük boyut, disk doluluk halkası, kategori kırılımı, Yeni Tarama / Tümünü Seç), 4’lü kategori karosu, kategori sayfalarına hero, şampanya seçim vurguları, alt aksiyon çubuğu |
+| Yeni UI bileşenleri | ✅ | `SparklineView` (dolgulu mini grafik), `GlassSegmentedControl` (kayan seçim pill’i; Genel Bakış penceresi + Geçmiş sekmeleri), canlı CPU/RAM mini barlı kenar çubuğu alt bilgisi |
 
 ## 20. Test — ✅/🟡
 51 birim testi ✅ (tarama, boyut, güvenlik, geliştirici temizliği whitelist/temizleme, karantina taşıma/meta/geri yükleme/çakışma/purge/symlink reddi/CLI Cleaner entegrasyonu/Çöp Kutusu ayrımı + DuplicateTrasher/AppUninstaller karantina, Treemap oran/kenar, depolama ilerleme/iptal, dHash benzer fotoğraf, çoklu kök, başlangıç yük skoru, sistem geçmişi round-trip/filtre/limit, temizleme, işlem, başlangıç öğeleri/imza/BTM, menü çubuğu biçimlendirme, yinelenen dosya/hard link/iptal/çöp kutusu, rapor derleme/JSON/CSV/HTML kaçışı, depolama, kaldırma, güvenlik denetimi, geçmiş, audit). UI otomasyon testi, Apple Silicon ve harici disk testleri ⬜.

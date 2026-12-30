@@ -137,6 +137,14 @@ struct SidebarView: View {
             }
 
             Spacer(minLength: 0)
+
+            Text("v\(model.appVersion)")
+                .font(.system(size: 8.5, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(Palette.accent)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2.5)
+                .background(Palette.accent.opacity(0.12), in: Capsule())
+                .overlay(Capsule().strokeBorder(Palette.accent.opacity(0.30), lineWidth: 0.6))
         }
         .padding(.horizontal, 14)
         .padding(.top, 7)
@@ -167,12 +175,23 @@ struct SidebarView: View {
         return Group {
             if !visible.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(localizedTitle)
-                        .font(.system(size: 9.5, weight: .heavy, design: .rounded))
-                        .tracking(1.6)
-                        .foregroundStyle(.secondary.opacity(0.72))
-                        .padding(.horizontal, 10)
-                        .padding(.bottom, 2)
+                    HStack(spacing: 7) {
+                        Text(localizedTitle)
+                            .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                            .tracking(1.6)
+                            .foregroundStyle(.secondary.opacity(0.78))
+                        Rectangle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.14), Color.clear],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .frame(height: 1)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 2)
 
                     ForEach(visible) { section in
                         SidebarRow(
@@ -242,15 +261,29 @@ struct SidebarView: View {
                 ZStack {
                     Circle()
                         .fill(Palette.accent.opacity(0.28))
-                        .frame(width: 9, height: 9)
+                        .frame(width: 10, height: 10)
                     Circle()
                         .fill(Palette.accent)
                         .frame(width: 5, height: 5)
                 }
-                Text(L("Yerel · çevrimdışı", "Local · offline"))
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                footerMetric(
+                    icon: "cpu",
+                    label: "CPU",
+                    value: String(format: "%.0f%%", model.snapshot?.cpu.total ?? 0),
+                    fraction: (model.snapshot?.cpu.total ?? 0) / 100
+                )
+                footerMetric(
+                    icon: "memorychip",
+                    label: "RAM",
+                    value: {
+                        guard let memory = model.snapshot?.memory, memory.totalBytes > 0 else { return "—" }
+                        return "%\(Int((Double(memory.usedBytes) / Double(memory.totalBytes) * 100).rounded()))"
+                    }(),
+                    fraction: {
+                        guard let memory = model.snapshot?.memory, memory.totalBytes > 0 else { return 0 }
+                        return Double(memory.usedBytes) / Double(memory.totalBytes)
+                    }()
+                )
                 Spacer(minLength: 2)
                 Button {
                     model.section = .settings
@@ -265,15 +298,39 @@ struct SidebarView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .help(L("Ayarlar", "Settings"))
-                Text("v\(model.appVersion)")
-                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(.secondary.opacity(0.8))
-                    .lineLimit(1)
+                .help("\(L("Ayarlar", "Settings")) · v\(model.appVersion)")
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 10)
             .padding(.vertical, 4)
         }
+    }
+
+    private func footerMetric(icon: String, label: String, value: String, fraction: Double) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.system(size: 8, weight: .semibold))
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1.5) {
+                HStack(spacing: 3) {
+                    Text(label)
+                        .font(.system(size: 7.5, weight: .heavy, design: .rounded))
+                        .tracking(0.5)
+                        .foregroundStyle(.secondary.opacity(0.8))
+                    Text(value)
+                        .font(.system(size: 8.5, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.primary.opacity(0.9))
+                }
+                Capsule()
+                    .fill(Color.white.opacity(0.10))
+                    .frame(width: 34, height: 2.5)
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(Palette.accent.opacity(0.85))
+                            .frame(width: max(2, 34 * CGFloat(min(1, max(0, fraction)))), height: 2.5)
+                    }
+            }
+        }
+        .lineLimit(1)
     }
 }
 
