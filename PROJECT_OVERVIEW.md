@@ -1,6 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
-**Sürüm:** 0.12.1 (Idle CPU optimizasyonu + İngilizce 1. dilim + Faz 1–6) · **Tarih:** 30.12.2026
+**Sürüm:** 0.13.0 (5 renk profili + keskin bar görünümü + performans + Faz 1–6) · **Tarih:** 30.12.2026
 **Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.

@@ -30,6 +30,9 @@ enum AppViewMode: String, CaseIterable, Identifiable {
 enum ThemeProfile: String, CaseIterable, Identifiable {
     case noirChampagne = "noir"
     case pureGraphite = "graphite"
+    case midnightSapphire = "sapphire"
+    case roseTitanium = "rose"
+    case emeraldSlate = "emerald"
 
     var id: String { rawValue }
 
@@ -37,6 +40,9 @@ enum ThemeProfile: String, CaseIterable, Identifiable {
         switch self {
         case .noirChampagne: return "Noir & Champagne"
         case .pureGraphite: return "Pure Graphite"
+        case .midnightSapphire: return "Midnight Sapphire"
+        case .roseTitanium: return "Rose Titanium"
+        case .emeraldSlate: return "Emerald Slate"
         }
     }
 
@@ -46,6 +52,12 @@ enum ThemeProfile: String, CaseIterable, Identifiable {
             return L("Füme cam + şampanya altını + düşük doygunluklu mücevher tonları (safir, erik, adaçayı, gül).", "Smoked glass + champagne gold + low-saturation jewel tones (sapphire, plum, sage, rose).")
         case .pureGraphite:
             return L("Yalnızca grafit/çelik + tek şampanya vurgusu; yan renkler tamamen nötr.", "Graphite/steel only + a single champagne accent; secondary colors fully neutral.")
+        case .midnightSapphire:
+            return L("Gece çeliği + buz mavisi safir vurgusu; keskin, serin ve premium iOS görünümü.", "Midnight steel + icy sapphire accent; sharp, cool and premium iOS look.")
+        case .roseTitanium:
+            return L("Titanyum grisi + gül altını vurgusu; yumuşak ama keskin premium görünüm.", "Titanium gray + rose-gold accent; soft yet sharp premium look.")
+        case .emeraldSlate:
+            return L("Arduvaz + zümrüt/adaçayı vurgusu; sakin, doğal ve prestijli görünüm.", "Slate + emerald/sage accent; calm, natural and prestigious look.")
         }
     }
 }

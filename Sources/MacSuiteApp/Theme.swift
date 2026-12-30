@@ -63,7 +63,7 @@ enum ThemeToneSpecs {
             brand: [champagne, bronze], cool: [steel, slate], aqua: [sage, steel],
             violetBlue: [plum, sapphire], royal: [slate, plum], sunset: [champagne, bronze],
             pinkViolet: [rose, plum], green: [sage, jade], iris: [plum, rose],
-            lagoon: [teal, slate], quartz: [silver, steel],
+            lagoon: [Color(red: 0.46, green: 0.60, blue: 0.64), slate], quartz: [silver, steel],
             obsidian: [Color(red: 0.30, green: 0.33, blue: 0.39), Color(red: 0.16, green: 0.18, blue: 0.22)]
         )
     }()
@@ -97,6 +97,90 @@ enum ThemeToneSpecs {
             quartz: [silver, steel], obsidian: [graphite, charcoal]
         )
     }()
+
+    static let midnightSapphire: ThemeToneSpec = {
+        let silver = Color(red: 0.84, green: 0.86, blue: 0.92)
+        let steel = Color(red: 0.46, green: 0.55, blue: 0.72)
+        let slate = Color(red: 0.24, green: 0.32, blue: 0.50)
+        let sapphire = Color(red: 0.30, green: 0.52, blue: 0.90)
+        let plum = Color(red: 0.40, green: 0.44, blue: 0.68)
+        let rose = Color(red: 0.56, green: 0.62, blue: 0.80)
+        let sage = Color(red: 0.46, green: 0.66, blue: 0.78)
+        let jade = Color(red: 0.32, green: 0.54, blue: 0.70)
+        let ice = Color(red: 0.62, green: 0.82, blue: 1.00)
+        let deepBlue = Color(red: 0.26, green: 0.46, blue: 0.84)
+        return ThemeToneSpec(
+            silver: silver, steel: steel, slate: slate, sapphire: sapphire,
+            plum: plum, rose: rose, sage: sage, jade: jade,
+            champagne: ice, bronze: deepBlue, garnet: Color(red: 0.64, green: 0.50, blue: 0.56),
+            graphite: Color(red: 0.13, green: 0.16, blue: 0.24),
+            cyan: Color(red: 0.58, green: 0.78, blue: 0.96),
+            teal: Color(red: 0.40, green: 0.62, blue: 0.78),
+            indigo: Color(red: 0.38, green: 0.42, blue: 0.66),
+            neutralSuccess: Color(red: 0.50, green: 0.72, blue: 0.72),
+            brand: [ice, deepBlue], cool: [steel, slate], aqua: [sage, steel],
+            violetBlue: [plum, sapphire], royal: [slate, plum], sunset: [ice, deepBlue],
+            pinkViolet: [rose, plum], green: [sage, jade], iris: [plum, rose],
+            lagoon: [Color(red: 0.46, green: 0.60, blue: 0.64), slate], quartz: [silver, steel],
+            obsidian: [Color(red: 0.24, green: 0.28, blue: 0.38), Color(red: 0.10, green: 0.13, blue: 0.20)]
+        )
+    }()
+
+    static let roseTitanium: ThemeToneSpec = {
+        let silver = Color(red: 0.88, green: 0.86, blue: 0.87)
+        let steel = Color(red: 0.60, green: 0.57, blue: 0.61)
+        let slate = Color(red: 0.40, green: 0.36, blue: 0.42)
+        let sapphire = Color(red: 0.58, green: 0.48, blue: 0.60)
+        let plum = Color(red: 0.55, green: 0.44, blue: 0.54)
+        let rose = Color(red: 0.84, green: 0.58, blue: 0.62)
+        let sage = Color(red: 0.68, green: 0.60, blue: 0.64)
+        let jade = Color(red: 0.52, green: 0.56, blue: 0.58)
+            let roseGold = Color(red: 0.90, green: 0.64, blue: 0.66)
+        let copper = Color(red: 0.62, green: 0.40, blue: 0.44)
+        return ThemeToneSpec(
+            silver: silver, steel: steel, slate: slate, sapphire: sapphire,
+            plum: plum, rose: rose, sage: sage, jade: jade,
+            champagne: roseGold, bronze: copper, garnet: Color(red: 0.72, green: 0.42, blue: 0.46),
+            graphite: Color(red: 0.16, green: 0.15, blue: 0.17),
+            cyan: Color(red: 0.72, green: 0.66, blue: 0.72),
+            teal: Color(red: 0.56, green: 0.54, blue: 0.60),
+            indigo: Color(red: 0.48, green: 0.42, blue: 0.54),
+            neutralSuccess: Color(red: 0.64, green: 0.68, blue: 0.62),
+            brand: [roseGold, copper], cool: [steel, slate], aqua: [rose, steel],
+            violetBlue: [plum, sapphire], royal: [slate, plum], sunset: [roseGold, copper],
+            pinkViolet: [rose, plum], green: [sage, jade], iris: [plum, rose],
+            lagoon: [Color(red: 0.46, green: 0.60, blue: 0.64), slate], quartz: [silver, steel],
+            obsidian: [Color(red: 0.32, green: 0.29, blue: 0.33), Color(red: 0.15, green: 0.13, blue: 0.16)]
+        )
+    }()
+
+    static let emeraldSlate: ThemeToneSpec = {
+        let silver = Color(red: 0.84, green: 0.86, blue: 0.84)
+        let steel = Color(red: 0.48, green: 0.56, blue: 0.54)
+        let slate = Color(red: 0.25, green: 0.33, blue: 0.32)
+        let sapphire = Color(red: 0.36, green: 0.54, blue: 0.50)
+        let plum = Color(red: 0.42, green: 0.46, blue: 0.46)
+        let rose = Color(red: 0.56, green: 0.64, blue: 0.58)
+        let sage = Color(red: 0.50, green: 0.70, blue: 0.60)
+        let jade = Color(red: 0.30, green: 0.56, blue: 0.46)
+        let emerald = Color(red: 0.48, green: 0.86, blue: 0.68)
+        let deepGreen = Color(red: 0.18, green: 0.48, blue: 0.38)
+        return ThemeToneSpec(
+            silver: silver, steel: steel, slate: slate, sapphire: sapphire,
+            plum: plum, rose: rose, sage: sage, jade: jade,
+            champagne: emerald, bronze: deepGreen, garnet: Color(red: 0.62, green: 0.50, blue: 0.44),
+            graphite: Color(red: 0.13, green: 0.17, blue: 0.16),
+            cyan: Color(red: 0.56, green: 0.74, blue: 0.70),
+            teal: Color(red: 0.40, green: 0.62, blue: 0.56),
+            indigo: Color(red: 0.38, green: 0.46, blue: 0.48),
+            neutralSuccess: Color(red: 0.52, green: 0.74, blue: 0.62),
+            brand: [emerald, deepGreen], cool: [steel, slate], aqua: [sage, steel],
+            violetBlue: [jade, sapphire], royal: [slate, steel], sunset: [emerald, deepGreen],
+            pinkViolet: [rose, plum], green: [sage, jade], iris: [plum, rose],
+            lagoon: [Color(red: 0.46, green: 0.60, blue: 0.64), slate], quartz: [silver, steel],
+            obsidian: [Color(red: 0.24, green: 0.31, blue: 0.28), Color(red: 0.11, green: 0.15, blue: 0.14)]
+        )
+    }()
 }
 
 extension ThemeProfile {
@@ -104,6 +188,9 @@ extension ThemeProfile {
         switch self {
         case .noirChampagne: return ThemeToneSpecs.noirChampagne
         case .pureGraphite: return ThemeToneSpecs.pureGraphite
+        case .midnightSapphire: return ThemeToneSpecs.midnightSapphire
+        case .roseTitanium: return ThemeToneSpecs.roseTitanium
+        case .emeraldSlate: return ThemeToneSpecs.emeraldSlate
         }
     }
 }
@@ -115,6 +202,9 @@ enum BrandPalette {
         switch AppSettings.shared.themeProfile {
         case .noirChampagne: return ThemeToneSpecs.noirChampagne
         case .pureGraphite: return ThemeToneSpecs.pureGraphite
+        case .midnightSapphire: return ThemeToneSpecs.midnightSapphire
+        case .roseTitanium: return ThemeToneSpecs.roseTitanium
+        case .emeraldSlate: return ThemeToneSpecs.emeraldSlate
         }
     }
 
@@ -189,7 +279,19 @@ enum Palette {
     static let hover = dynamic(dark: white(1, 0.055), light: white(0.1, 0.045))
 
     // Vurgu — şampanya altını; semantik renkler düşük doygunluklu
-    static let accent = dynamic(dark: rgb(0.86, 0.73, 0.49), light: rgb(0.56, 0.42, 0.20))
+    static let accent = Color(nsColor: NSColor(name: nil) { appearance in
+        let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        switch AppSettings.shared.themeProfile {
+        case .noirChampagne, .pureGraphite:
+            return dark ? rgb(0.86, 0.73, 0.49) : rgb(0.56, 0.42, 0.20)
+        case .midnightSapphire:
+            return dark ? rgb(0.58, 0.80, 1.00) : rgb(0.10, 0.36, 0.66)
+        case .roseTitanium:
+            return dark ? rgb(0.90, 0.66, 0.68) : rgb(0.64, 0.26, 0.32)
+        case .emeraldSlate:
+            return dark ? rgb(0.50, 0.86, 0.68) : rgb(0.08, 0.44, 0.30)
+        }
+    })
     static let success = dynamic(dark: rgb(0.56, 0.78, 0.65), light: rgb(0.17, 0.45, 0.31))
     static let warning = dynamic(dark: rgb(0.85, 0.72, 0.48), light: rgb(0.56, 0.41, 0.13))
     static let danger = dynamic(dark: rgb(0.88, 0.58, 0.52), light: rgb(0.60, 0.23, 0.20))
@@ -551,8 +653,15 @@ struct GradientProgressBar: View {
                             )
                             .padding(.horizontal, 1)
                     )
+                    .overlay(alignment: .trailing) {
+                        Capsule()
+                            .fill(Color.white.opacity(0.55))
+                            .frame(width: max(1.5, height * 0.32))
+                            .padding(.vertical, 1.2)
+                            .blur(radius: 0.4)
+                    }
                     .frame(width: clamped > 0 ? max(height, geometry.size.width * clamped) : 0)
-                    .shadow(color: tint.opacity(0.60), radius: 6, x: 0, y: 1)
+                    .shadow(color: tint.opacity(0.55), radius: 6, x: 0, y: 1)
             }
         }
         .frame(height: height)

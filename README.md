@@ -2,7 +2,7 @@
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
 
-Sürüm: **0.12.0 (Performans optimizasyonu + İngilizce 1. dilim + Faz 1–6)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
+Sürüm: **0.13.0 (5 renk profili + keskin bar görünümü + performans + Faz 1–6)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
 Arayüz dili: **“Liquid Glass — Noir & Champagne” (iOS 26 esintili, asil)** — gece/grafit zemin + füme cam + şampanya altını vurgu; düşük doygunluklu mücevher tonları (safir, erik, adaçayı, yeşim, gül, lal, bronz). Dört sakin ışıltılı aurora, cam paneller (speküler + gradyan kenarlık + çift gölge), radyal gloss’lu metalik ikon karoları, yaylı gradyan/cam butonlar, `matchedGeometryEffect` ile kayan şampanya-altını seçim pill’i, sayfa geçiş animasyonları. Açık tema sıcak inci tonlarında; tema Ayarlar’dan seçilir; “Hareketi Azalt” tüm animasyonları durdurur.
 
@@ -22,7 +22,7 @@ swift run temizmac scan    # Temizlik CLI'ı (temizmac)
 
 QA/otomasyon için açılış sekmesi: `MACSUITE_SECTION=storage .build/debug/MacSuiteApp` (`overview`, `processes`, `startup`, `storage`, `hardware`, `security`, `dashboard`, `cache`, `logs`, `developer`, `trash`, `quarantine`, `uninstaller`, `duplicates`, `reports`, `history`, `settings`). Ek QA değişkenleri: `MACSUITE_HISTORY_TAB=system`, `MACSUITE_DUPLICATES_ROOT=<klasör>`, `MACSUITE_EXPORT_REPORT=<dosya>`, `MACSUITE_THEME_PROFILE=graphite|noir`.
 
-Renk profili Ayarlar › Görünüm › **Renk Profili**’nden seçilir: **Noir & Champagne** (füme + düşük doygunluklu mücevher tonları) veya **Pure Graphite** (yalnızca grafit/çelik/gümüş + tek şampanya vurgusu, nötr yan renkler). Seçim anında uygulanır ve `UserDefaults`’ta saklanır.
+Renk profili Ayarlar › Görünüm › **Renk Profili**’nden seçilir (5 profil): **Noir & Champagne**, **Pure Graphite**, **Midnight Sapphire**, **Rose Titanium**, **Emerald Slate**. Her profil kendi vurgu rengi, gradyanları, ikon tonları ve menü çubuğu görünümüyle gelir; seçim anında uygulanır ve `UserDefaults`’ta saklanır.
 
 ## Özellikler (v0.5.0)
 

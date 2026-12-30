@@ -1,5 +1,15 @@
 # Değişiklik Günlüğü
 
+## [0.13.0] — 2026-12-30 — "iOS temalı yeni profiller + keskin bar görünümü"
+### Eklendi
+- **3 yeni renk profili** (Ayarlar › Görünüm › Renk Profili, menü seçici):
+  - **Midnight Sapphire:** gece çeliği + buz mavisi safir vurgu (soğuk, keskin iOS görünümü)
+  - **Rose Titanium:** titanyum grisi + gül altını vurgu
+  - **Emerald Slate:** arduvaz + zümrüt/adaçayı vurgu
+- Her profil kendi `ThemeToneSpec` setine, gradyanlarına, sidebar ikon tonlarına, grafik/treemap renklerine ve `Palette.accent` vurgusuna sahip; tema değişimi anında tüm arayüz + menü çubuğu paneline yansır.
+- `GradientProgressBar` keskinleştirildi: dolgu ucunda parlak bitiş çizgisi (specular edge), üst gloss ve ince ray çerçevesi — tüm temalarda bar görünümü daha premium.
+- 60/60 test; sürüm 0.13.0 (build 26).
+
 ## [0.12.2] — 2026-12-30 — "Örnekleme yükü azaltma"
 ### Değişti
 - **ProcessManager `pathCache`:** 700+ PID için her örnekte `proc_pidpath` çağrısı yapılmıyor; yol PID başına önbelleğe alınır (1000 üzerinde bayat kayıt temizlenir).

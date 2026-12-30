@@ -1,4 +1,11 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.12.2)
+# MacSuite — Görev Durumu (30.12.2026, v0.13.0)
+
+## ✅ Tamamlananlar (v0.13.0 — Yeni temalar + bar görünümü)
+- [x] Midnight Sapphire, Rose Titanium, Emerald Slate profilleri (ThemeToneSpecs + ThemeProfile + Palette.accent profile-aware)
+- [x] Ayarlar › Renk Profili menü seçici (5 profil) + açıklama
+- [x] GradientProgressBar specular uç/gloss/ray keskinleştirmesi
+- [x] 60/60 test; sürüm 0.13.0 (build 26); dokümanlar; git commit
+
 
 ## ✅ Tamamlananlar (v0.12.2 — Örnekleme yükü)
 - [x] ProcessManager pathCache (proc_pidpath tekrarı kaldırıldı, bayat PID temizliği)

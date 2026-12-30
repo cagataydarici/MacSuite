@@ -99,9 +99,9 @@ struct SettingsView: View {
                         Text(profile.title).tag(profile)
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
                 .labelsHidden()
-                .frame(width: 230)
+                .frame(width: 190)
             }
             divider
             settingRow(
