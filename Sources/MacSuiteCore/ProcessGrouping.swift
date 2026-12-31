@@ -224,3 +224,56 @@ public enum ProcessTree {
         return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
     }
 }
+
+// MARK: - Per-process metric history
+
+public struct ProcessMetricPoint: Identifiable, Sendable, Hashable {
+    public let timestamp: Date
+    public let cpuPercent: Double
+    public let memoryBytes: Int64
+
+    public var id: Date { timestamp }
+
+    public init(timestamp: Date, cpuPercent: Double, memoryBytes: Int64) {
+        self.timestamp = timestamp
+        self.cpuPercent = cpuPercent
+        self.memoryBytes = memoryBytes
+    }
+}
+
+/// Keeps a small rolling CPU/memory history per PID, fed by the regular process scans.
+/// Dead PIDs are pruned on every record so memory stays bounded by the live process count.
+public struct ProcessHistory: Sendable {
+    public let maxPoints: Int
+    private var storage: [Int32: [ProcessMetricPoint]] = [:]
+
+    public init(maxPoints: Int = 24) {
+        self.maxPoints = max(1, maxPoints)
+    }
+
+    public mutating func record(processes: [RunningProcess], at timestamp: Date = Date()) {
+        let active = Set(processes.map(\.pid))
+        storage = storage.filter { active.contains($0.key) }
+        for process in processes {
+            var points = storage[process.pid] ?? []
+            let point = ProcessMetricPoint(timestamp: timestamp, cpuPercent: process.cpuPercent, memoryBytes: process.memoryBytes)
+            if let last = points.last, last.timestamp == timestamp {
+                points[points.count - 1] = point
+            } else {
+                points.append(point)
+            }
+            if points.count > maxPoints {
+                points.removeFirst(points.count - maxPoints)
+            }
+            storage[process.pid] = points
+        }
+    }
+
+    public func points(for pid: Int32) -> [ProcessMetricPoint] {
+        storage[pid] ?? []
+    }
+
+    public var snapshot: [Int32: [ProcessMetricPoint]] { storage }
+
+    public var trackedProcessCount: Int { storage.count }
+}

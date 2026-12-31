@@ -131,4 +131,31 @@ final class ProcessGroupingTests: XCTestCase {
         let collapseLeaf = ProcessTree.visibleItems(flat, collapsed: [30])
         XCTAssertEqual(Set(collapseLeaf.map(\.process.pid)), [10, 20, 30, 40, 50], "Collapsing a leaf changes nothing")
     }
+
+    func testProcessHistoryRecordsPrunesAndCaps() {
+        var history = ProcessHistory(maxPoints: 3)
+        let start = Date(timeIntervalSince1970: 1_000)
+        history.record(processes: [
+            process(pid: 1, name: "node", cpu: 10, memory: 100),
+            process(pid: 2, name: "node", cpu: 20, memory: 200)
+        ], at: start)
+        history.record(processes: [
+            process(pid: 1, name: "node", cpu: 15, memory: 150),
+            process(pid: 3, name: "swift", cpu: 5, memory: 50)
+        ], at: start.addingTimeInterval(5))
+
+        XCTAssertTrue(history.points(for: 2).isEmpty, "Dead PIDs are pruned on every record")
+        XCTAssertEqual(history.trackedProcessCount, 2)
+        XCTAssertEqual(history.points(for: 1).map(\.cpuPercent), [10, 15])
+
+        for index in 0..<5 {
+            history.record(
+                processes: [process(pid: 1, name: "node", cpu: Double(index), memory: 100)],
+                at: start.addingTimeInterval(Double(index + 2) * 5)
+            )
+        }
+        XCTAssertEqual(history.points(for: 1).count, 3, "History is capped at maxPoints")
+        XCTAssertEqual(history.points(for: 1).map(\.cpuPercent), [2, 3, 4])
+        XCTAssertEqual(history.snapshot.count, 1)
+    }
 }

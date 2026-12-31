@@ -83,6 +83,75 @@ final class DeveloperToolsTests: XCTestCase {
         XCTAssertTrue(fileManager.fileExists(atPath: root.appendingPathComponent("src/main.swift").path))
     }
 
+    func testOpenFileScannerParsesDeduplicatesAndSkipsDevices() {
+        let output = """
+        p77
+        f0
+        n/dev/null
+        f1
+        n/Users/dev/project/main.swift
+        f2
+        n/Users/dev/project/main.swift
+        f3
+        n/Users/dev/project/.env
+        f4
+        n/tmp
+        """
+        let entries = OpenFileScanner.parse(output, limit: 10)
+        XCTAssertEqual(entries.map(\.path), ["/Users/dev/project/main.swift", "/Users/dev/project/.env", "/tmp"])
+        XCTAssertEqual(OpenFileScanner.parse(output, limit: 1).map(\.path), ["/Users/dev/project/main.swift"])
+        XCTAssertTrue(OpenFileScanner.parse(nil).isEmpty)
+        XCTAssertTrue(OpenFileScanner.parse("p1\nnrelative/path\n").isEmpty)
+    }
+
+    func testCrashLogScannerQuarantineMovesOnlyUserReports() throws {
+        let home = fileManager.temporaryDirectory.appendingPathComponent("MacSuiteCrashCleanup-\(UUID().uuidString)", isDirectory: true)
+        let reports = home.appendingPathComponent("Library/Logs/DiagnosticReports", isDirectory: true)
+        let system = fileManager.temporaryDirectory.appendingPathComponent("MacSuiteSystemReports-\(UUID().uuidString)", isDirectory: true)
+        try fileManager.createDirectory(at: reports, withIntermediateDirectories: true)
+        try fileManager.createDirectory(at: system, withIntermediateDirectories: true)
+        defer {
+            try? fileManager.removeItem(at: home)
+            try? fileManager.removeItem(at: system)
+        }
+
+        let oldDate = Date(timeIntervalSinceNow: -40 * 86_400)
+        let oldURL = reports.appendingPathComponent("Old.ips")
+        let recentURL = reports.appendingPathComponent("Recent.crash")
+        let notesURL = reports.appendingPathComponent("notes.txt")
+        let systemURL = system.appendingPathComponent("System.ips")
+        try Data("old".utf8).write(to: oldURL)
+        try Data("recent".utf8).write(to: recentURL)
+        try Data("notes".utf8).write(to: notesURL)
+        try Data("system".utf8).write(to: systemURL)
+        try fileManager.setAttributes([.modificationDate: oldDate], ofItemAtPath: oldURL.path)
+
+        let scanner = CrashLogScanner(home: home, systemReportsURL: system)
+        let entries = scanner.scan(limit: 50)
+        XCTAssertEqual(Set(entries.map(\.name)), ["Old.ips", "Recent.crash", "System.ips"])
+        XCTAssertEqual(scanner.oldEntries(olderThan: 30, from: entries).map(\.name), ["Old.ips"], "Only old user reports are eligible for cleanup")
+
+        let outside = CrashLogEntry(id: systemURL.path, name: "System.ips", path: systemURL.path, modifiedAt: oldDate, bytes: 6)
+        let nestedPath = reports.appendingPathComponent("sub/Evil.ips").path
+        let nested = CrashLogEntry(id: nestedPath, name: "Evil.ips", path: nestedPath, modifiedAt: oldDate, bytes: 6)
+        let notes = CrashLogEntry(id: notesURL.path, name: "notes.txt", path: notesURL.path, modifiedAt: oldDate, bytes: 5)
+        let rejected = scanner.quarantine([outside, nested, notes])
+        XCTAssertTrue(rejected.moved.isEmpty)
+        XCTAssertEqual(rejected.failures.count, 3)
+        XCTAssertTrue(fileManager.fileExists(atPath: systemURL.path))
+
+        let outcome = scanner.quarantine(scanner.oldEntries(olderThan: 30, from: entries))
+        XCTAssertEqual(outcome.moved.map(\.name), ["Old.ips"])
+        XCTAssertTrue(outcome.failures.isEmpty)
+        XCTAssertEqual(outcome.movedBytes, 3)
+        XCTAssertFalse(fileManager.fileExists(atPath: oldURL.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: recentURL.path))
+        let archive = QuarantineStore(home: home).loadEntries()
+        XCTAssertEqual(archive.count, 1)
+        XCTAssertEqual(archive.first?.category, "Diagnostic")
+        XCTAssertEqual(archive.first?.source, "crash-log-cleanup")
+    }
+
     func testCrashLogScannerFiltersAndSortsReports() throws {
         let home = fileManager.temporaryDirectory.appendingPathComponent("MacSuiteCrash-\(UUID().uuidString)", isDirectory: true)
         let reports = home.appendingPathComponent("Library/Logs/DiagnosticReports", isDirectory: true)

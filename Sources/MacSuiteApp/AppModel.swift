@@ -135,6 +135,7 @@ final class AppModel: ObservableObject {
     @Published var persistedHistory: [MetricPoint] = []
     @Published var chartWindow: ChartWindow = .minute1
     @Published var processes: [RunningProcess] = []
+    @Published var processHistories: [Int32: [ProcessMetricPoint]] = [:]
     @Published var processSearchText = ""
     @Published var processSort: ProcessSortOrder = .cpu
     @Published var processToKill: RunningProcess?
@@ -293,6 +294,7 @@ final class AppModel: ObservableObject {
     @Published var showOperationMessage = false
 
     private var monitorTask: Task<Void, Never>?
+    private var processHistory = ProcessHistory(maxPoints: 24)
     private var duplicateTask: Task<Void, Never>?
     private var didStart = false
     private let auditLog = AuditLog()
@@ -543,6 +545,8 @@ final class AppModel: ObservableObject {
         self.snapshot = snapshot
         if processesUpdated {
             self.processes = processes
+            processHistory.record(processes: processes, at: now)
+            self.processHistories = processHistory.snapshot
         }
         self.diskTotalBytes = snapshot.disk.totalBytes
         self.diskFreeBytes = snapshot.disk.freeBytes
@@ -1114,7 +1118,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.16.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.17.0"
     }
 
     func refreshAuditLog() {

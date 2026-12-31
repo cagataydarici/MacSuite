@@ -1,6 +1,8 @@
-# MacSuite — Task Status (v0.16.0)
+# MacSuite — Task Status (v0.17.0)
 
 ## Done (latest)
+- [x] Selected process detail panel: per-process CPU/memory history (`ProcessHistory`), listening ports by PID and open files (`OpenFileScanner`, read-only lsof).
+- [x] Crash log cleanup: old/single user DiagnosticReports reports moved to Quarantine with confirmation and audit; system reports read-only.
 - [x] System Monitor process views: List / command-family Groups / parent–child Tree with collapse, safe orphan/cycle handling.
 - [x] Reports: Developer Environment section (toolchain, caches, ports, quarantine summary) in JSON/CSV/HTML; Markdown "Copy bug report" to clipboard.
 - [x] Developer Hub, CLI doctor/ports, safe git-aware project cache cleanup and crash report list (v0.15.0).
@@ -15,7 +17,7 @@
 - [x] Storage 2.0, App Manager 2.0, System Monitor hub, limited Privacy center (Phases 3–4).
 - [x] Settings 2.0, excluded folders, diagnostics (Phase 5).
 - [x] Maintenance checks, DMG, signing/notarization scripts, QA smoke (Phase 6).
-- [x] 70 unit tests.
+- [x] 73 unit tests.
 
 ## Open / known gaps
 - [ ] Full English localization of remaining UI text (currently Turkish primary + English beta).

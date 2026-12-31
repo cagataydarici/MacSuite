@@ -2,6 +2,12 @@
 
 All notable changes to MacSuite. Versions follow 0.x semantic versioning; detailed Turkish history is archived in [docs/tr/CHANGELOG.md](docs/tr/CHANGELOG.md).
 
+## [0.17.0] — 2026-12-31 — Process detail panel, crash-log Quarantine cleanup
+- **Process detail panel:** clicking a process row in List / Groups / Tree opens a panel with live CPU and memory mini-history charts (rolling 24 samples per PID from the regular process scans, dead PIDs pruned), listening TCP ports for that PID (`PortScanner.scan(pid:)`) and up to 12 open files (`OpenFileScanner`, read-only `lsof`, `/dev` excluded). Refresh button; panel hides when the process exits.
+- **Core:** `ProcessHistory` / `ProcessMetricPoint` in `ProcessGrouping.swift`; `PortScanner.scan(pid:)`; `OpenFileScanner.parse/scan`.
+- **Crash log cleanup:** Logs tab can move reports older than 30 days, or a single report, to MacSuite Quarantine after confirmation (category `Diagnostic`, audit `crashlog.quarantine`). Only regular `.ips/.crash/.diag/.spin/.hang` files directly inside `~/Library/Logs/DiagnosticReports` are accepted; system reports and other files are rejected read-only. Logs list limit raised to 50.
+- 3 new unit tests (`ProcessHistory`, `OpenFileScanner`, crash-log Quarantine validation) → **73 tests**; version 0.17.0 build 33.
+
 ## [0.16.0] — 2026-12-31 — Process groups & tree, Developer Environment reports, bug-report copy
 - **System Monitor process views:** new List / Groups / Tree switch. Groups aggregates processes by app/command family (Xcode/build tools, simulators, Node.js, Python, JVM, containers, databases, browsers, shells, macOS system) with total CPU/memory and collapse; Tree shows parent → child hierarchy with collapse. Orphans and parent cycles are handled safely so every process appears once.
 - **Core `ProcessGrouping`:** `ProcessGrouper` (name-based family classification, group aggregation/sorting) and `ProcessTree` (`flatten`, `visibleItems` for collapsed branches).

@@ -23,6 +23,10 @@ struct DeveloperHubPanel: View {
     @State private var showProjectConfirmation = false
     @State private var projectMessage: String?
     @State private var showProjectMessage = false
+    @State private var pendingCrashCleanup: [CrashLogEntry] = []
+    @State private var showCrashCleanupConfirmation = false
+    @State private var crashMessage: String?
+    @State private var showCrashMessage = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -76,6 +80,17 @@ struct DeveloperHubPanel: View {
             Button(L("Tamam", "OK"), role: .cancel) {}
         } message: {
             Text(projectMessage ?? "")
+        }
+        .alert(L("Eski çökme raporları Karantina'ya taşınsın mı?", "Move old crash reports to Quarantine?"), isPresented: $showCrashCleanupConfirmation) {
+            Button(L("Vazgeç", "Cancel"), role: .cancel) { pendingCrashCleanup = [] }
+            Button(L("Karantinaya Taşı", "Move to Quarantine")) { quarantineCrashLogs(pendingCrashCleanup) }
+        } message: {
+            Text(L("\(pendingCrashCleanup.count) rapor (\(ByteFormatter.string(pendingCrashBytes))) kullanıcı DiagnosticReports klasöründen MacSuite Karantinası'na taşınacak. Sistem raporlarına dokunulmaz.", "\(pendingCrashCleanup.count) report(s) (\(ByteFormatter.string(pendingCrashBytes))) will move from the user DiagnosticReports folder to MacSuite Quarantine. System reports are untouched."))
+        }
+        .alert(L("Çökme Raporları", "Crash Reports"), isPresented: $showCrashMessage) {
+            Button(L("Tamam", "OK"), role: .cancel) {}
+        } message: {
+            Text(crashMessage ?? "")
         }
     }
 
@@ -152,37 +167,71 @@ struct DeveloperHubPanel: View {
         case .projects:
             projectsContent
         case .logs:
-            if crashLogs.isEmpty {
-                StateView(icon: "doc.text.magnifyingglass", title: L("Çökme raporu yok", "No crash reports"), message: L("~/Library/Logs/DiagnosticReports ve /Library/Logs/DiagnosticReports içinde rapor bulunamadı.", "No reports found in DiagnosticReports folders."), tint: BrandPalette.steel, compact: true)
-            } else {
-                VStack(spacing: 4) {
-                    ForEach(crashLogs) { log in
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 9.5))
-                                .foregroundStyle(Palette.warning)
-                            Text(log.name)
-                                .font(.system(size: 11, weight: .medium))
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            Spacer()
-                            Text(ByteFormatter.string(log.bytes))
-                                .font(.system(size: 9.5).monospacedDigit())
-                                .foregroundStyle(.secondary)
-                            Button(L("Aç", "Open")) {
-                                NSWorkspace.shared.open(URL(fileURLWithPath: log.path))
+            let scanner = CrashLogScanner()
+            let oldLogs = scanner.oldEntries(olderThan: 30, from: crashLogs)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Text(L("Kullanıcı klasöründeki 30+ gün eski raporlar Karantina'ya taşınabilir; sistem raporları salt okunur listelenir.", "Reports older than 30 days in your user folder can move to Quarantine; system reports are listed read-only."))
+                        .font(.system(size: 9.5))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Button {
+                        pendingCrashCleanup = oldLogs
+                        showCrashCleanupConfirmation = true
+                    } label: {
+                        Label(L("30+ Gün Eskileri Karantinaya Taşı (\(oldLogs.count))", "Move 30+ Day Old to Quarantine (\(oldLogs.count))"), systemImage: "archivebox")
+                    }
+                    .buttonStyle(GlassButtonStyle(tint: BrandPalette.coral))
+                    .disabled(oldLogs.isEmpty)
+                }
+                if crashLogs.isEmpty {
+                    StateView(icon: "doc.text.magnifyingglass", title: L("Çökme raporu yok", "No crash reports"), message: L("~/Library/Logs/DiagnosticReports ve /Library/Logs/DiagnosticReports içinde rapor bulunamadı.", "No reports found in DiagnosticReports folders."), tint: BrandPalette.steel, compact: true)
+                } else {
+                    VStack(spacing: 4) {
+                        ForEach(crashLogs) { log in
+                            HStack(spacing: 8) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .font(.system(size: 9.5))
+                                    .foregroundStyle(Palette.warning)
+                                Text(log.name)
+                                    .font(.system(size: 11, weight: .medium))
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Spacer()
+                                Text(ByteFormatter.string(log.bytes))
+                                    .font(.system(size: 9.5).monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                Button(L("Aç", "Open")) {
+                                    NSWorkspace.shared.open(URL(fileURLWithPath: log.path))
+                                }
+                                .buttonStyle(GlassButtonStyle())
+                                Button {
+                                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: log.path)])
+                                } label: {
+                                    Image(systemName: "folder")
+                                }
+                                .buttonStyle(GlassButtonStyle())
+                                if scanner.isUserReport(log) {
+                                    Button {
+                                        pendingCrashCleanup = [log]
+                                        showCrashCleanupConfirmation = true
+                                    } label: {
+                                        Image(systemName: "trash")
+                                    }
+                                    .buttonStyle(GlassButtonStyle(tint: BrandPalette.coral))
+                                    .help(L("Bu raporu Karantina'ya taşı", "Move this report to Quarantine"))
+                                } else {
+                                    Image(systemName: "lock.fill")
+                                        .font(.system(size: 9.5))
+                                        .foregroundStyle(.secondary)
+                                        .help(L("Sistem raporu — kaldırmak için yönetici yetkisi gerekir", "System report — removing requires admin privileges"))
+                                }
                             }
-                            .buttonStyle(GlassButtonStyle())
-                            Button {
-                                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: log.path)])
-                            } label: {
-                                Image(systemName: "folder")
-                            }
-                            .buttonStyle(GlassButtonStyle())
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         }
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                     }
                 }
             }
@@ -345,7 +394,7 @@ struct DeveloperHubPanel: View {
             isLoading = false
         case .logs:
             Task {
-                let result = await Task.detached(priority: .utility) { CrashLogScanner().scan() }.value
+                let result = await Task.detached(priority: .utility) { CrashLogScanner().scan(limit: 50) }.value
                 crashLogs = result
                 isLoading = false
             }
@@ -417,6 +466,35 @@ struct DeveloperHubPanel: View {
                 : L("\(outcome.moved.count) taşındı, \(outcome.failures.count) hata: \(outcome.failures.prefix(2).joined(separator: " · "))", "\(outcome.moved.count) moved, \(outcome.failures.count) failed: \(outcome.failures.prefix(2).joined(separator: " · "))")
             showProjectMessage = true
             rescanProjects()
+        }
+    }
+
+    private var pendingCrashBytes: Int64 {
+        pendingCrashCleanup.reduce(0) { $0 + $1.bytes }
+    }
+
+    private func quarantineCrashLogs(_ entries: [CrashLogEntry]) {
+        pendingCrashCleanup = []
+        guard !entries.isEmpty else { return }
+        Task {
+            let outcome = await Task.detached(priority: .userInitiated) {
+                CrashLogScanner().quarantine(entries)
+            }.value
+            if !outcome.moved.isEmpty {
+                AuditLog().append(AuditRecord(
+                    operation: "crashlog.quarantine",
+                    detail: "\(outcome.moved.count) crash report(s) moved to Quarantine",
+                    success: outcome.failures.isEmpty,
+                    bytes: outcome.movedBytes
+                ))
+            }
+            model.refreshQuarantine()
+            crashMessage = outcome.failures.isEmpty
+                ? L("\(outcome.moved.count) rapor Karantina'ya taşındı (\(ByteFormatter.string(outcome.movedBytes))).", "\(outcome.moved.count) report(s) moved to Quarantine (\(ByteFormatter.string(outcome.movedBytes))).")
+                : L("\(outcome.moved.count) taşındı, \(outcome.failures.count) hata: \(outcome.failures.prefix(2).joined(separator: " · "))", "\(outcome.moved.count) moved, \(outcome.failures.count) failed: \(outcome.failures.prefix(2).joined(separator: " · "))")
+            showCrashMessage = true
+            let refreshed = await Task.detached(priority: .utility) { CrashLogScanner().scan(limit: 50) }.value
+            crashLogs = refreshed
         }
     }
 }

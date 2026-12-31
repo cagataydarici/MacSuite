@@ -233,6 +233,13 @@ public struct PortScanner {
         return Self.parseLsofOutput(output, ownPID: getpid())
     }
 
+    /// Listening TCP ports owned by a single process (read-only `lsof` call).
+    public func scan(pid: Int32) -> [PortBinding] {
+        guard pid > 0 else { return [] }
+        let output = DeveloperCommand.run("/usr/sbin/lsof", ["-nP", "-a", "-p", "\(pid)", "-iTCP", "-sTCP:LISTEN", "-Fpucn"], timeout: 2)
+        return Self.parseLsofOutput(output, ownPID: getpid())
+    }
+
     /// Parses `lsof -Fpucn` field output: p<PID>, c<command>, u<uid>, n<address:port>.
     public static func parseLsofOutput(_ output: String?, ownPID: Int32 = 0) -> [PortBinding] {
         guard let output else { return [] }
@@ -280,6 +287,45 @@ public struct PortScanner {
         if !name.isEmpty { emit(address: name) }
         let unique = Dictionary(grouping: bindings, by: { $0.id }).compactMap { $0.value.first }
         return unique.sorted { $0.port < $1.port }
+    }
+}
+
+// MARK: - Open files (read-only)
+
+public struct OpenFileEntry: Identifiable, Codable, Sendable, Hashable {
+    public let id: String
+    public let path: String
+
+    public init(id: String, path: String) {
+        self.id = id
+        self.path = path
+    }
+
+    public var displayPath: String { (path as NSString).abbreviatingWithTildeInPath }
+}
+
+/// Lists a process's open files via read-only `lsof`. Only absolute paths outside `/dev` are returned.
+public enum OpenFileScanner {
+    public static func parse(_ output: String?, limit: Int = 20) -> [OpenFileEntry] {
+        guard let output, limit > 0 else { return [] }
+        var seen = Set<String>()
+        var entries: [OpenFileEntry] = []
+        for rawLine in output.split(separator: "\n") {
+            let line = String(rawLine)
+            guard line.first == "n" else { continue }
+            let path = String(line.dropFirst())
+            guard path.hasPrefix("/"), !path.hasPrefix("/dev/"), !seen.contains(path) else { continue }
+            seen.insert(path)
+            entries.append(OpenFileEntry(id: path, path: path))
+            if entries.count >= limit { break }
+        }
+        return entries
+    }
+
+    public static func scan(pid: Int32, limit: Int = 20) -> [OpenFileEntry] {
+        guard pid > 0 else { return [] }
+        let output = DeveloperCommand.run("/usr/sbin/lsof", ["-nP", "-a", "-p", "\(pid)", "-Fn"], timeout: 2)
+        return parse(output, limit: limit)
     }
 }
 
@@ -416,25 +462,58 @@ public struct CrashLogEntry: Identifiable, Sendable, Hashable {
     public let bytes: Int64
 }
 
+public struct CrashLogCleanupOutcome: Sendable {
+    public let moved: [CrashLogEntry]
+    public let failures: [String]
+
+    public var movedBytes: Int64 { moved.reduce(0) { $0 + $1.bytes } }
+}
+
 public struct CrashLogScanner {
     public let home: URL
     public let systemReportsURL: URL?
+
+    private static let allowedExtensions: Set<String> = ["ips", "crash", "diag", "spin", "hang"]
 
     public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, systemReportsURL: URL? = URL(fileURLWithPath: "/Library/Logs/DiagnosticReports", isDirectory: true)) {
         self.home = home
         self.systemReportsURL = systemReportsURL
     }
 
+    public var userReportsURL: URL {
+        home.appendingPathComponent("Library/Logs/DiagnosticReports", isDirectory: true)
+    }
+
+    private var userReportsPrefix: String {
+        let path = userReportsURL.standardizedFileURL.path
+        return path.hasSuffix("/") ? path : path + "/"
+    }
+
+    /// True when the report lives directly in the current user's DiagnosticReports folder (system reports need admin).
+    public func isUserReport(_ entry: CrashLogEntry) -> Bool {
+        URL(fileURLWithPath: entry.path).standardizedFileURL.path.hasPrefix(userReportsPrefix)
+    }
+
+    /// User reports modified before `now - days`.
+    public func oldEntries(olderThan days: Int, from entries: [CrashLogEntry]? = nil, now: Date = Date()) -> [CrashLogEntry] {
+        let cutoff = now.addingTimeInterval(-Double(max(0, days)) * 86_400)
+        let source = entries ?? scan(limit: 500)
+        return source.filter { entry in
+            guard isUserReport(entry), let modified = entry.modifiedAt else { return false }
+            return modified < cutoff
+        }
+    }
+
     public func scan(limit: Int = 15) -> [CrashLogEntry] {
         let fileManager = FileManager.default
-        let folders = [home.appendingPathComponent("Library/Logs/DiagnosticReports", isDirectory: true), systemReportsURL].compactMap { $0 }
+        let folders = [userReportsURL, systemReportsURL].compactMap { $0 }
         let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]
         var entries: [CrashLogEntry] = []
         for folder in folders {
             guard let files = try? fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]) else { continue }
             for file in files {
                 let ext = file.pathExtension.lowercased()
-                guard ["ips", "crash", "diag", "spin", "hang"].contains(ext) else { continue }
+                guard Self.allowedExtensions.contains(ext) else { continue }
                 guard let values = try? file.resourceValues(forKeys: Set(keys)), values.isRegularFile == true else { continue }
                 entries.append(CrashLogEntry(
                     id: file.standardizedFileURL.path,
@@ -447,5 +526,44 @@ public struct CrashLogScanner {
         }
         let sorted = entries.sorted { ($0.modifiedAt ?? .distantPast) > ($1.modifiedAt ?? .distantPast) }
         return Array(sorted.prefix(max(0, limit)))
+    }
+
+    /// Moves selected user crash reports into MacSuite Quarantine (category "Diagnostic").
+    /// Only regular files directly inside `~/Library/Logs/DiagnosticReports` with a report extension are accepted;
+    /// system reports, nested paths, symlinks and other files are rejected.
+    public func quarantine(_ entries: [CrashLogEntry], source: String = "crash-log-cleanup") -> CrashLogCleanupOutcome {
+        let store = QuarantineStore(home: home)
+        let folder = userReportsURL.standardizedFileURL.path
+        let prefix = userReportsPrefix
+        var moved: [CrashLogEntry] = []
+        var failures: [String] = []
+        for entry in entries {
+            let path = URL(fileURLWithPath: entry.path).standardizedFileURL.path
+            guard path.hasPrefix(prefix) else {
+                failures.append("\(entry.name): outside user DiagnosticReports")
+                continue
+            }
+            let url = URL(fileURLWithPath: path)
+            guard url.deletingLastPathComponent().path == folder else {
+                failures.append("\(entry.name): nested path not allowed")
+                continue
+            }
+            guard Self.allowedExtensions.contains(url.pathExtension.lowercased()) else {
+                failures.append("\(entry.name): not a diagnostic report")
+                continue
+            }
+            var info = stat()
+            guard lstat(path, &info) == 0, (info.st_mode & 0o170000) == 0o100000 else {
+                failures.append("\(entry.name): not a regular file")
+                continue
+            }
+            let outcome = store.quarantine([QuarantineRequest(url: url, byteSize: entry.bytes, category: "Diagnostic")], source: source)
+            if outcome.moved.count == 1 {
+                moved.append(entry)
+            } else {
+                failures.append("\(entry.name): \(outcome.failures.first?.message ?? "could not move")")
+            }
+        }
+        return CrashLogCleanupOutcome(moved: moved, failures: failures)
     }
 }

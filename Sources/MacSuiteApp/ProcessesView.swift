@@ -20,6 +20,7 @@ struct ProcessesView: View {
     @State private var displayMode: ProcessDisplayMode = .list
     @State private var collapsedFamilies: Set<String> = []
     @State private var collapsedPIDs: Set<Int32> = []
+    @State private var selectedProcessPID: Int32?
 
     var body: some View {
         ScrollView {
@@ -27,6 +28,12 @@ struct ProcessesView: View {
                 header
                 if tab == .processes {
                     controls
+                    if let selectedPID = selectedProcessPID,
+                       let selectedProcess = model.processes.first(where: { $0.pid == selectedPID }) {
+                        ProcessDetailPanel(process: selectedProcess) {
+                            selectedProcessPID = nil
+                        }
+                    }
                     listCard
                 } else if tab == .memory {
                     MemoryMonitorPanel {
@@ -144,7 +151,11 @@ struct ProcessesView: View {
                 case .list:
                     LazyVStack(spacing: 0) {
                         ForEach(model.filteredProcesses) { process in
-                            ProcessRow(process: process)
+                            ProcessRow(
+                                process: process,
+                                isSelected: selectedProcessPID == process.pid,
+                                onSelect: { selectedProcessPID = process.pid }
+                            )
                             Divider().padding(.leading, 16)
                         }
                     }
@@ -155,7 +166,12 @@ struct ProcessesView: View {
                             groupHeader(group)
                             if !collapsedFamilies.contains(group.id) {
                                 ForEach(group.processes) { process in
-                                    ProcessRow(process: process, indent: 16)
+                                    ProcessRow(
+                                        process: process,
+                                        indent: 16,
+                                        isSelected: selectedProcessPID == process.pid,
+                                        onSelect: { selectedProcessPID = process.pid }
+                                    )
                                     Divider().padding(.leading, 32)
                                 }
                             }
@@ -174,7 +190,9 @@ struct ProcessesView: View {
                                 indent: CGFloat(item.depth) * 16,
                                 childCount: item.childCount,
                                 isCollapsed: collapsedPIDs.contains(item.process.pid),
-                                onToggleCollapse: item.childCount > 0 ? { togglePID(item.process.pid) } : nil
+                                onToggleCollapse: item.childCount > 0 ? { togglePID(item.process.pid) } : nil,
+                                isSelected: selectedProcessPID == item.process.pid,
+                                onSelect: { selectedProcessPID = item.process.pid }
                             )
                             Divider().padding(.leading, 16)
                         }
@@ -266,7 +284,30 @@ struct ProcessRow: View {
     var childCount: Int = 0
     var isCollapsed: Bool = false
     var onToggleCollapse: (() -> Void)? = nil
+    var isSelected: Bool = false
+    var onSelect: (() -> Void)? = nil
     @State private var isHovering = false
+
+    private var processInfo: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Text(process.name)
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .lineLimit(1)
+                if process.isProtected {
+                    Image(systemName: "lock.shield.fill")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .help(process.protectionReason ?? "Korumalı işlem")
+                }
+            }
+            Text("PID \(process.pid) · \(process.state)\(childCount > 0 ? " · " + L("\(childCount) alt süreç", "\(childCount) children") : "")\(process.path.isEmpty ? "" : " · " + process.path)")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+    }
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -286,23 +327,14 @@ struct ProcessRow: View {
             } else if indent > 0 {
                 Color.clear.frame(width: 16, height: 1)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(process.name)
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .lineLimit(1)
-                    if process.isProtected {
-                        Image(systemName: "lock.shield.fill")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .help(process.protectionReason ?? "Korumalı işlem")
-                    }
+            Group {
+                if let onSelect {
+                    Button(action: onSelect) { processInfo }
+                        .buttonStyle(.plain)
+                        .help(L("Süreç ayrıntılarını, portları ve açık dosyaları göster", "Show process details, ports and open files"))
+                } else {
+                    processInfo
                 }
-                Text("PID \(process.pid) · \(process.state)\(childCount > 0 ? " · " + L("\(childCount) alt süreç", "\(childCount) children") : "")\(process.path.isEmpty ? "" : " · " + process.path)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -354,11 +386,234 @@ struct ProcessRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(isHovering ? Color.primary.opacity(0.035) : Color.clear)
+        .background(isSelected ? Palette.accent.opacity(0.10) : (isHovering ? Color.primary.opacity(0.035) : Color.clear))
+        .overlay(alignment: .leading) {
+            if isSelected {
+                Rectangle()
+                    .fill(Palette.accent)
+                    .frame(width: 2)
+            }
+        }
         .onHover { isHovering = $0 }
     }
 }
 
+
+// MARK: - Seçili süreç ayrıntısı (geçmiş, portlar, açık dosyalar)
+
+struct ProcessHistoryChart: View {
+    let points: [ProcessMetricPoint]
+    let tint: Color
+    let isCPU: Bool
+
+    private var samples: [(timestamp: Date, value: Double)] {
+        points.map { point in
+            (timestamp: point.timestamp, value: isCPU ? point.cpuPercent : Double(point.memoryBytes) / 1_048_576)
+        }
+    }
+
+    var body: some View {
+        if points.count >= 2 {
+            Chart {
+                ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
+                    AreaMark(
+                        x: .value("Time", sample.timestamp),
+                        y: .value("Value", sample.value)
+                    )
+                    .interpolationMethod(.catmullRom)
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [tint.opacity(0.32), tint.opacity(0.02)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    LineMark(
+                        x: .value("Time", sample.timestamp),
+                        y: .value("Value", sample.value)
+                    )
+                    .interpolationMethod(.catmullRom)
+                    .foregroundStyle(tint)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
+                }
+            }
+            .chartXAxis(.hidden)
+            .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
+            .frame(height: 84)
+        } else {
+            Text(L("Örnekler toplanıyor…", "Collecting samples…"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 84, alignment: .center)
+        }
+    }
+}
+
+struct ProcessDetailPanel: View {
+    @EnvironmentObject private var model: AppModel
+    let process: RunningProcess
+    let onClose: () -> Void
+    @State private var ports: [PortBinding] = []
+    @State private var openFiles: [OpenFileEntry] = []
+    @State private var isLoadingDetails = true
+
+    private var history: [ProcessMetricPoint] {
+        model.processHistories[process.pid] ?? []
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            header
+            HStack(alignment: .top, spacing: 11) {
+                chartCard(
+                    title: L("CPU Geçmişi", "CPU History"),
+                    value: String(format: "%.1f%%", process.cpuPercent),
+                    tint: BrandPalette.teal,
+                    isCPU: true
+                )
+                chartCard(
+                    title: L("Bellek Geçmişi", "Memory History"),
+                    value: ByteFormatter.string(process.memoryBytes),
+                    tint: BrandPalette.violet,
+                    isCPU: false
+                )
+            }
+            HStack(alignment: .top, spacing: 11) {
+                portsCard
+                openFilesCard
+            }
+        }
+        .padding(14)
+        .glassCard(tint: BrandPalette.steel)
+        .task(id: process.pid) { loadDetails() }
+    }
+
+    private var header: some View {
+        HStack(spacing: 9) {
+            IconTile(systemName: "waveform.path.ecg.rectangle.fill", colors: BrandPalette.obsidian, size: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 6) {
+                    Text(process.name)
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                    Text("PID \(process.pid)")
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    if process.isProtected {
+                        Badge(text: L("Korumalı", "Protected"), systemImage: "lock.shield.fill", tint: .secondary)
+                    }
+                }
+                Text("\(process.user) · \(process.state)\(process.path.isEmpty ? "" : " · " + process.path)")
+                    .font(.system(size: 9.5, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            Spacer(minLength: 8)
+            Button {
+                loadDetails()
+            } label: {
+                Image(systemName: "arrow.clockwise")
+            }
+            .buttonStyle(GlassButtonStyle())
+            .disabled(isLoadingDetails)
+            .help(L("Portları ve açık dosyaları yenile", "Refresh ports and open files"))
+            Button(action: onClose) {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .help(L("Ayrıntıyı kapat", "Close details"))
+        }
+    }
+
+    private func chartCard(title: String, value: String, tint: Color, isCPU: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Text(title)
+                    .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                Spacer()
+                Text(value)
+                    .font(.system(size: 10.5, weight: .semibold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(tint)
+            }
+            ProcessHistoryChart(points: history, tint: tint, isCPU: isCPU)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
+    }
+
+    private var portsCard: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Label(L("Dinleyen Portlar", "Listening Ports"), systemImage: "network")
+                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+            if ports.isEmpty {
+                Text(isLoadingDetails ? L("Okunuyor…", "Loading…") : L("Bu süreç TCP portu dinlemiyor.", "This process is not listening on a TCP port."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(ports) { binding in
+                    HStack(spacing: 6) {
+                        Text(":\(binding.port)")
+                            .font(.system(size: 11, weight: .bold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(Palette.accent)
+                        Text(binding.address)
+                            .font(.system(size: 9.5, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, minHeight: 54, alignment: .topLeading)
+        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
+    }
+
+    private var openFilesCard: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Label(L("Açık Dosyalar (salt okunur)", "Open Files (read-only)"), systemImage: "doc.text")
+                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+            if openFiles.isEmpty {
+                Text(isLoadingDetails ? L("Okunuyor…", "Loading…") : L("Açık dosya bulunamadı veya erişim yok.", "No open files found or access denied."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(openFiles) { file in
+                    Text(file.displayPath)
+                        .font(.system(size: 9.5, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(file.path)
+                }
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, minHeight: 54, alignment: .topLeading)
+        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
+    }
+
+    private func loadDetails() {
+        isLoadingDetails = true
+        ports = []
+        openFiles = []
+        let pid = process.pid
+        Task {
+            let result = await Task.detached(priority: .utility) { () -> ([PortBinding], [OpenFileEntry]) in
+                (PortScanner().scan(pid: pid), OpenFileScanner.scan(pid: pid, limit: 12))
+            }.value
+            ports = result.0
+            openFiles = result.1
+            isLoadingDetails = false
+        }
+    }
+}
 
 // MARK: - Bellek sekmesi
 

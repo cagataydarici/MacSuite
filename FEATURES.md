@@ -64,11 +64,13 @@ Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 - Listening TCP ports (read-only `lsof`), protected-process flag, confirmed SIGTERM for non-protected — ✅
 - Safe project cache cleanup: user-selected roots, known cache dirs only, git dirty indicator, explicit selection, validated Quarantine move, audit — ✅
 - Crash report list (DiagnosticReports) with open/reveal — ✅
+- Confirmed Quarantine cleanup of old user crash reports (30+ days or single report; system reports read-only, audit `crashlog.quarantine`) — ✅
+- Selected process detail panel: CPU/memory mini history, listening ports (`lsof` by PID) and open files (read-only, limited) — ✅
 - CLI `doctor` and `ports` (human + JSON) — ✅
 - Process list views: List / command-family Groups / parent–child Tree with collapse — ✅
 - Report Developer Environment section (toolchain, caches, ports, quarantine summary) — ✅
 - "Copy bug report" Markdown summary to clipboard (no usernames or paths) — ✅
 
 ## Testing & distribution
-- 70 unit tests, `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke) — ✅
+- 73 unit tests, `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke) — ✅
 - Ad-hoc signed `.app` and `.dmg` build scripts; Developer ID/notarization scripts ready but require an Apple Developer certificate — 🟡
