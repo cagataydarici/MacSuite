@@ -1136,23 +1136,29 @@ struct HealthTickRing: View {
 
     var body: some View {
         Canvas(opaque: false, colorMode: .nonLinear, rendersAsynchronously: true) { context, canvasSize in
-            let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
-            let activeTicks = Int((Double(score) / 100.0 * 72).rounded())
-            for index in 0..<72 {
-                let angle = Double(index) / 72.0 * 360.0
-                let active = index < activeTicks
-                let length: CGFloat = index % 6 == 0 ? 8 : 5
-                let radius = canvasSize.width / 2 - length / 2 - 2
-                var path = Path()
-                let radians = (angle - 90) * .pi / 180
-                let inner = CGPoint(x: center.x + cos(radians) * (radius - length / 2), y: center.y + sin(radians) * (radius - length / 2))
-                let outer = CGPoint(x: center.x + cos(radians) * (radius + length / 2), y: center.y + sin(radians) * (radius + length / 2))
-                path.move(to: inner)
-                path.addLine(to: outer)
-                context.stroke(path, with: .color(active ? tint.opacity(0.82) : Color.white.opacity(0.11)), style: StrokeStyle(lineWidth: index % 6 == 0 ? 1.7 : 1.1, lineCap: .round))
-            }
+            drawTicks(&context, size: canvasSize)
         }
         .frame(width: size, height: size)
+    }
+
+    private func drawTicks(_ context: inout GraphicsContext, size canvasSize: CGSize) {
+        let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+        let activeTicks = Int((Double(score) / 100.0 * 72.0).rounded())
+        for index in 0..<72 {
+            let angle = Double(index) / 72.0 * 360.0
+            let active = index < activeTicks
+            let length: CGFloat = index % 6 == 0 ? 8 : 5
+            let radius: CGFloat = canvasSize.width / 2 - length / 2 - 2
+            let radians = (angle - 90) * .pi / 180
+            let inner = CGPoint(x: center.x + cos(radians) * (radius - length / 2), y: center.y + sin(radians) * (radius - length / 2))
+            let outer = CGPoint(x: center.x + cos(radians) * (radius + length / 2), y: center.y + sin(radians) * (radius + length / 2))
+            var path = Path()
+            path.move(to: inner)
+            path.addLine(to: outer)
+            let color: Color = active ? tint.opacity(0.82) : Color.white.opacity(0.11)
+            let lineWidth: CGFloat = index % 6 == 0 ? 1.7 : 1.1
+            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+        }
     }
 }
 
