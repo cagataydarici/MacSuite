@@ -59,6 +59,14 @@ Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 - English content localization across all screens — ⬜ (planned)
 - Accessibility labels/audit and XCUITest automation — ⬜
 
+## Developer Hub (v0.15.0)
+- Toolchain versions (fixed commands, 2.5 s timeout) — ✅
+- Listening TCP ports (read-only `lsof`), protected-process flag, confirmed SIGTERM for non-protected — ✅
+- Safe project cache cleanup: user-selected roots, known cache dirs only, git dirty indicator, explicit selection, validated Quarantine move, audit — ✅
+- Crash report list (DiagnosticReports) with open/reveal — ✅
+- CLI `doctor` and `ports` (human + JSON) — ✅
+- Process grouping / child process tree, report Developer section — ⬜
+
 ## Testing & distribution
 - 60 unit tests, `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke) — ✅
 - Ad-hoc signed `.app` and `.dmg` build scripts; Developer ID/notarization scripts ready but require an Apple Developer certificate — 🟡

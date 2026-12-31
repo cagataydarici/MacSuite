@@ -8,7 +8,7 @@
 
 MacSuite is a free, open-source, local-first system cleaning, monitoring and maintenance suite for macOS — a native alternative to tools like CleanMyMac, built with Swift, SwiftUI, Charts and AppKit with **zero third-party dependencies**, **no telemetry** and **no network access**.
 
-Current version: **0.14.2 (build 30)** · macOS 13+ (tested on macOS 15.7.5, Intel iMac20,2; Apple Silicon builds are supported by the codebase but not yet tested on hardware).
+Current version: **0.15.0 (build 31)** · macOS 13+ (tested on macOS 15.7.5, Intel iMac20,2; Apple Silicon builds are supported by the codebase but not yet tested on hardware).
 
 ## Features
 
@@ -27,6 +27,7 @@ Current version: **0.14.2 (build 30)** · macOS 13+ (tested on macOS 15.7.5, Int
 | **Hardware & Security** | CPU/GPU/RAM/disk (SMART)/battery/displays; read-only FileVault, Firewall, Gatekeeper, SIP audit |
 | **History, Reports & Menu Bar** | Cleanup history + 7-day system snapshot archive with Charts; JSON/CSV/HTML export (escaped, formula-injection safe); live menu bar metrics/panel; launch at login (`SMAppService`), menu-bar-only mode |
 | **Design** | Liquid Glass interface, 5 color profiles (Noir & Champagne, Pure Graphite, Midnight Sapphire, Rose Titanium, Emerald Slate) + custom accent color, light/dark/system appearance, reduce-motion support, 17-section sidebar |
+| **Developer Hub** | Toolchain versions, listening TCP ports with protected-process guard, git-aware project cache cleanup (dry-run list, per-item selection, validated Quarantine move), recent crash reports |
 | **Settings** | Appearance, language (Turkish + English beta), sampling interval (1/2/5 s, default 5 s), excluded folders, cleanup summary preference, quarantine toggles, diagnostics and data folder shortcuts |
 
 ## Safety & privacy principles
@@ -57,6 +58,8 @@ swift run temizmac scan
 swift run temizmac clean --category cache --min-size 100 --dry-run
 swift run temizmac clean --category developer --quarantine --yes
 swift run temizmac clean --category trash --permanent --yes
+swift run temizmac doctor --json
+swift run temizmac ports --json
 swift run temizmac history --limit 10
 ```
 

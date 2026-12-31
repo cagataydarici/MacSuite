@@ -26,6 +26,9 @@ struct DashboardView: View {
                         categoryTiles
                     } else {
                         categoryHero
+                        if section == .developer {
+                            DeveloperHubPanel()
+                        }
                     }
                     stats
                     if section == .dashboard {

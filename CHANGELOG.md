@@ -2,6 +2,12 @@
 
 All notable changes to MacSuite. Versions follow 0.x semantic versioning; detailed Turkish history is archived in [docs/tr/CHANGELOG.md](docs/tr/CHANGELOG.md).
 
+## [0.15.0] — 2026-12-31 — Developer Hub, CLI doctor/ports, safe project cleanup
+- **Core `DeveloperTools`:** `ToolchainScanner` (Xcode/Swift/Node/npm/pnpm/yarn/bun/Python/Homebrew/Git/Ruby/Go/Cargo/Java versions via fixed commands with timeout), `PortScanner` (read-only `lsof -Fpucn`, protected-process flags), `ProjectCleanupScanner` (git-aware candidates: node_modules/.next/.turbo/.nuxt/.svelte-kit/dist/build/.dart_tool/Pods/target/__pycache__/.pytest_cache; validated Quarantine move), `CrashLogScanner` (DiagnosticReports).
+- **Developer Hub** inside the Developer page: Toolchain / Ports / Projects / Logs tabs; port terminate with confirmation (non-protected only, audited); project cache selection + Quarantine with confirmation and audited `project.quarantine`; crash reports open/reveal.
+- **CLI:** `temizmac doctor [--json]` (toolchains + developer cache summary), `temizmac ports [--json]` (listening TCP ports with protection state).
+- 4 new unit tests (`DeveloperToolsTests`) → **64 tests**; build 31.
+
 ## [0.14.2] — 2026-12-31 — High CPU fix (monitoring & refresh)
 - Default live sampling interval changed from 2 s to **5 s** (app + menu bar; configurable 1/2/5 s). Process list sampled every second cycle (10 s at default); snapshot stays at 5 s.
 - Monitoring now pauses when the main window is closed and resumes on reopen; menu bar keeps its own lightweight model.

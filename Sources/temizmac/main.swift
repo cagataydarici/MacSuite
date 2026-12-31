@@ -77,7 +77,7 @@ func parseArguments(_ raw: [String]) -> CLIArguments {
             result.command = "help"
         case "version", "--version":
             result.command = "version"
-        case "scan", "clean", "history":
+        case "scan", "clean", "history", "doctor", "ports":
             result.command = arg
         case "--json":
             result.json = true
@@ -164,6 +164,8 @@ func printHelp() {
     KOMUTLAR
       scan       Bilinen temizlenebilir klasörleri tara ve raporla (salt okunur)
       clean      Seçili öğeleri Çöp Kutusu'na taşı (Çöp Kutusu için kalıcı siler; --quarantine ile geri yüklenebilir arşive taşır)
+      doctor     Developer environment, toolchains and cache roots (read-only; --json)
+      ports      Listening TCP ports with PID/process (read-only; --json)
       history    Son temizlik kayıtlarını göster
       version    Sürüm bilgisini yaz
       help       Bu yardımı göster
@@ -186,6 +188,8 @@ func printHelp() {
       temizmac clean --category cache --match lima --dry-run
       temizmac clean --category log --yes
       temizmac scan --category developer
+      temizmac doctor --json
+      temizmac ports
       temizmac clean --category developer --quarantine --dry-run
       temizmac clean --category trash --permanent --yes
       temizmac history --limit 10
@@ -387,6 +391,71 @@ func runHistory(_ args: CLIArguments) {
     }
 }
 
+// MARK: - Developer commands
+
+func runDoctor(_ args: CLIArguments) {
+    struct CacheEntry: Encodable { let name: String; let path: String; let bytes: Int64 }
+    struct DoctorReport: Encodable {
+        let generatedAt: Date
+        let toolchain: [ToolchainEntry]
+        let developerCaches: [CacheEntry]
+        let totalCacheBytes: Int64
+    }
+    let home = FileManager.default.homeDirectoryForCurrentUser
+    let roots: [(String, String)] = [
+        ("Xcode DerivedData", "Library/Developer/Xcode/DerivedData"),
+        ("npm cache", ".npm/_cacache"),
+        ("Gradle caches", ".gradle/caches"),
+        ("Maven repository", ".m2/repository"),
+        ("pub cache", ".pub-cache"),
+        ("Cargo registry cache", ".cargo/registry/cache"),
+        ("Bun install cache", ".bun/install/cache")
+    ]
+    let caches: [CacheEntry] = roots.map { name, rel in
+        let url = home.appendingPathComponent(rel, isDirectory: true)
+        let bytes = FileManager.default.fileExists(atPath: url.path) ? (DiskUsage.bytes(at: url) ?? 0) : 0
+        return CacheEntry(name: name, path: "~/" + rel, bytes: bytes)
+    }
+    let report = DoctorReport(
+        generatedAt: Date(),
+        toolchain: ToolchainScanner().scan(),
+        developerCaches: caches,
+        totalCacheBytes: caches.reduce(0) { $0 + $1.bytes }
+    )
+    if args.json {
+        printJSON(report)
+        return
+    }
+    print("MacSuite — Developer Environment\n")
+    print("Toolchains:")
+    for tool in report.toolchain {
+        let mark = tool.available ? "✔" : "·"
+        print("  \(mark) \(padded(tool.name, 20)) \(tool.version)")
+    }
+    print("\nDeveloper caches (read-only):")
+    for cache in caches.sorted(by: { $0.bytes > $1.bytes }) {
+        print("  \(padded(ByteFormatter.string(cache.bytes), 10))  \(padded(cache.name, 22)) \(cache.path)")
+    }
+    print("\nToplam: \(ByteFormatter.string(report.totalCacheBytes)) — temizlik için: temizmac clean --category developer --quarantine --dry-run")
+}
+
+func runPorts(_ args: CLIArguments) {
+    let bindings = PortScanner().scan()
+    if args.json {
+        printJSON(bindings)
+        return
+    }
+    guard !bindings.isEmpty else {
+        print("Dinleyen TCP portu bulunamadı.")
+        return
+    }
+    print("Port   PID     Süreç                       Adres                 Koruma")
+    print("─────  ──────  ──────────────────────────  ────────────────────  ──────")
+    for binding in bindings {
+        print("\(padded("\(binding.port)", 5))  \(padded("\(binding.pid)", 6))  \(padded(binding.processName, 26))  \(padded(binding.address, 20))  \(binding.isProtected ? "korumalı" : "-")")
+    }
+}
+
 // MARK: - Giriş noktası
 
 let args = parseArguments(Array(CommandLine.arguments.dropFirst()))
@@ -396,6 +465,10 @@ case "scan":
     runScan(args)
 case "clean":
     runClean(args)
+case "doctor":
+    runDoctor(args)
+case "ports":
+    runPorts(args)
 case "history":
     runHistory(args)
 case "version":
