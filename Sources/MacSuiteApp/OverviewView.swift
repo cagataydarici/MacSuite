@@ -1054,114 +1054,105 @@ struct HealthOrb: View {
 
     var body: some View {
         ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [tint.opacity(0.26), tint.opacity(0.05), .clear],
-                        center: .center,
-                        startRadius: 10,
-                        endRadius: orbSize * 0.55
-                    )
-                )
-                .frame(width: orbSize + 28, height: orbSize + 28)
+            glowLayer
+            HealthTickRing(score: score, tint: tint, size: orbSize)
+            dashedRing
+            arcLayer
+            orbitDot
+            innerDisc
+            scoreLabel
+        }
+        .frame(width: orbSize, height: orbSize)
+    }
 
-            // Dış tik halkası (72 tik) — skor oranı kadar aktif
-            Canvas(opaque: false, colorMode: .nonLinear, rendersAsynchronously: true) { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                let activeTicks = Int((Double(score) / 100.0 * 72).rounded())
-                for index in 0..<72 {
-                    let angle = Double(index) / 72.0 * 360.0
-                    let active = index < activeTicks
-                    let length: CGFloat = index % 6 == 0 ? 8 : 5
-                    let radius = size.width / 2 - length / 2 - 2
-                    var path = Path()
-                    let radians = (angle - 90) * .pi / 180
-                    let inner = CGPoint(x: center.x + cos(radians) * (radius - length / 2), y: center.y + sin(radians) * (radius - length / 2))
-                    let outer = CGPoint(x: center.x + cos(radians) * (radius + length / 2), y: center.y + sin(radians) * (radius + length / 2))
-                    path.move(to: inner)
-                    path.addLine(to: outer)
-                    context.stroke(
-                        path,
-                        with: .color(active ? tint.opacity(0.82) : Color.white.opacity(0.11)),
-                        style: StrokeStyle(lineWidth: index % 6 == 0 ? 1.7 : 1.1, lineCap: .round)
-                    )
-                }
-            }
-            .frame(width: orbSize, height: orbSize)
+    private var glowLayer: some View {
+        Circle()
+            .fill(RadialGradient(colors: [tint.opacity(0.26), tint.opacity(0.05), .clear], center: .center, startRadius: 10, endRadius: orbSize * 0.55))
+            .frame(width: orbSize + 28, height: orbSize + 28)
+    }
 
-            // Kesikli dış çember (statik — sürekli animasyon yerine düşük CPU)
-            Circle()
-                .stroke(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 1.1, dash: [2, 8]))
-                .frame(width: orbSize - 34, height: orbSize - 34)
+    private var dashedRing: some View {
+        Circle()
+            .stroke(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 1.1, dash: [2, 8]))
+            .frame(width: orbSize - 34, height: orbSize - 34)
+    }
 
-            // Alt halka
+    private var arcLayer: some View {
+        ZStack {
             Circle()
                 .stroke(Color.white.opacity(0.08), lineWidth: 12)
-                .frame(width: 156, height: 156)
-
-            // Sağlık yayı
             Circle()
                 .trim(from: 0, to: CGFloat(score) / 100)
                 .stroke(
-                    AngularGradient(
-                        colors: [tint.opacity(0.48), tint, Color.white.opacity(0.95), tint],
-                        center: .center,
-                        startAngle: .degrees(0),
-                        endAngle: .degrees(360)
-                    ),
+                    AngularGradient(colors: [tint.opacity(0.48), tint, Color.white.opacity(0.95), tint], center: .center, startAngle: .degrees(0), endAngle: .degrees(360)),
                     style: StrokeStyle(lineWidth: 12, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-                .frame(width: 156, height: 156)
                 .shadow(color: tint.opacity(0.60), radius: 11, x: 0, y: 0)
                 .animation(.easeOut(duration: 0.8), value: score)
+        }
+        .frame(width: 156, height: 156)
+    }
 
-            // Yay ucundaki ışıklı nokta
-            Circle()
-                .fill(Color.white)
-                .frame(width: 7, height: 7)
-                .shadow(color: tint.opacity(0.9), radius: 5)
-                .offset(y: -78)
-                .rotationEffect(.degrees(Double(score) / 100 * 360))
-                .opacity(score > 0 ? 1 : 0)
-                .animation(.easeOut(duration: 0.8), value: score)
+    private var orbitDot: some View {
+        Circle()
+            .fill(Color.white)
+            .frame(width: 7, height: 7)
+            .shadow(color: tint.opacity(0.9), radius: 5)
+            .offset(y: -78)
+            .rotationEffect(.degrees(Double(score) / 100 * 360))
+            .opacity(score > 0 ? 1 : 0)
+            .animation(.easeOut(duration: 0.8), value: score)
+    }
 
-            // İç cam disk
-            ZStack {
-                Circle()
-                    .fill(.ultraThinMaterial)
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.13), Color.white.opacity(0.02)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                Circle()
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.42), Color.white.opacity(0.06)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-            }
-            .frame(width: 122, height: 122)
-            .shadow(color: Color.black.opacity(0.25), radius: 12, x: 0, y: 6)
+    private var innerDisc: some View {
+        ZStack {
+            Circle().fill(.ultraThinMaterial)
+            Circle().fill(LinearGradient(colors: [Color.white.opacity(0.13), Color.white.opacity(0.02)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            Circle().strokeBorder(LinearGradient(colors: [Color.white.opacity(0.42), Color.white.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+        }
+        .frame(width: 122, height: 122)
+        .shadow(color: Color.black.opacity(0.25), radius: 12, x: 0, y: 6)
+    }
 
-            VStack(spacing: -3) {
-                Text("\(score)")
-                    .font(.system(size: 47, weight: .heavy, design: .rounded).monospacedDigit())
-                    .shadow(color: Color.black.opacity(0.22), radius: 3, x: 0, y: 2)
-                Text("/ 100")
-                    .font(.system(size: 9.5, weight: .heavy, design: .rounded).monospacedDigit())
-                    .tracking(1.0)
-                    .foregroundStyle(.secondary)
+    private var scoreLabel: some View {
+        VStack(spacing: -3) {
+            Text("\(score)")
+                .font(.system(size: 47, weight: .heavy, design: .rounded).monospacedDigit())
+                .shadow(color: Color.black.opacity(0.22), radius: 3, x: 0, y: 2)
+            Text("/ 100")
+                .font(.system(size: 9.5, weight: .heavy, design: .rounded).monospacedDigit())
+                .tracking(1.0)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Dış tik halkası (72 tik) — ayrı yapı: SwiftUI gövdesini tip denetleyici için sade tutar.
+struct HealthTickRing: View {
+    let score: Int
+    let tint: Color
+    let size: CGFloat
+
+    var body: some View {
+        Canvas(opaque: false, colorMode: .nonLinear, rendersAsynchronously: true) { context, canvasSize in
+            let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+            let activeTicks = Int((Double(score) / 100.0 * 72).rounded())
+            for index in 0..<72 {
+                let angle = Double(index) / 72.0 * 360.0
+                let active = index < activeTicks
+                let length: CGFloat = index % 6 == 0 ? 8 : 5
+                let radius = canvasSize.width / 2 - length / 2 - 2
+                var path = Path()
+                let radians = (angle - 90) * .pi / 180
+                let inner = CGPoint(x: center.x + cos(radians) * (radius - length / 2), y: center.y + sin(radians) * (radius - length / 2))
+                let outer = CGPoint(x: center.x + cos(radians) * (radius + length / 2), y: center.y + sin(radians) * (radius + length / 2))
+                path.move(to: inner)
+                path.addLine(to: outer)
+                context.stroke(path, with: .color(active ? tint.opacity(0.82) : Color.white.opacity(0.11)), style: StrokeStyle(lineWidth: index % 6 == 0 ? 1.7 : 1.1, lineCap: .round))
             }
         }
-        .frame(width: orbSize, height: orbSize)
+        .frame(width: size, height: size)
     }
 }
 
