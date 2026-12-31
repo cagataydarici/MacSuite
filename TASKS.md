@@ -1,4 +1,10 @@
-# MacSuite — Görev Durumu (30.12.2026, v0.14.1)
+# MacSuite — Görev Durumu (31.12.2026, v0.14.2)
+
+## ✅ Tamamlananlar (v0.14.2 — CPU düzeltmesi)
+- [x] Varsayılan izleme aralığı 5 sn (ana uygulama + menü çubuğu); süreç taraması 10 sn'de bir
+- [x] Pencere kapanınca izleme duraklar (pause/resumeMonitoring); LivePulseDot statik; başlangıç taraması .utility
+- [x] Release ölçümü: ps ortalaması ~%1,6; top tek hane + kısa tepe; 60/60 test; sürüm 0.14.2 (build 30)
+
 
 ## ✅ Tamamlananlar (v0.14.1 — Vurgu rengi seçici)
 - [x] AccentChoice (Profil Vurgusu / Şampanya / Safir / Gül / Zümrüt), `customAccent` kalıcı ayar

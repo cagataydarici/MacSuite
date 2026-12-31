@@ -1454,25 +1454,11 @@ struct TopProcessRow: View {
 
 /// 30 fps TimelineView yerine tek katmanlı, hafif nabız noktası (reduce-motion uyumlu).
 struct LivePulseDot: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var pulse = false
-
     var body: some View {
         ZStack {
-            Circle()
-                .fill(Palette.accent.opacity(pulse ? 0.16 : 0.36))
-                .frame(width: 13, height: 13)
-                .scaleEffect(pulse ? 1.25 : 0.82)
-            Circle()
-                .fill(Palette.accent)
-                .frame(width: 5.5, height: 5.5)
+            Circle().fill(Palette.accent.opacity(0.30)).frame(width: 12, height: 12)
+            Circle().fill(Palette.accent).frame(width: 5.5, height: 5.5)
         }
         .frame(width: 14, height: 14)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-        }
     }
 }

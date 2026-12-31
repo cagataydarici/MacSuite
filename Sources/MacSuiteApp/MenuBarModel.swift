@@ -31,7 +31,7 @@ final class MenuBarModel: ObservableObject {
             ?? [MenuBarMetric.cpu.rawValue, MenuBarMetric.memory.rawValue]
         self.metrics = MenuBarMetric.allCases.filter { savedMetrics.contains($0.rawValue) }
         let savedInterval = defaults.integer(forKey: Self.intervalKey)
-        self.refreshInterval = Self.intervalOptions.contains(savedInterval) ? savedInterval : 2
+        self.refreshInterval = Self.intervalOptions.contains(savedInterval) ? savedInterval : 5
         startSampling()
     }
 

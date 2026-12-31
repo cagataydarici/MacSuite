@@ -190,7 +190,7 @@ final class AppSettings: ObservableObject {
         // QA: MACSUITE_THEME_PROFILE=graphite|noir uygulama açılışında profili zorlar (kalıcı yazmaz).
         let envProfile = ProcessInfo.processInfo.environment["MACSUITE_THEME_PROFILE"].flatMap(ThemeProfile.init(rawValue:))
         let savedInterval = defaults.integer(forKey: Keys.sampleInterval)
-        let interval = Self.intervalOptions.contains(savedInterval) ? savedInterval : 2
+        let interval = Self.intervalOptions.contains(savedInterval) ? savedInterval : 5
         self.language = language
         self.viewMode = viewMode
         self.appearance = appearance

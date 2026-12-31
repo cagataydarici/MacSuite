@@ -501,6 +501,16 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func pauseMonitoring() {
+        monitorTask?.cancel()
+        monitorTask = nil
+    }
+
+    func resumeMonitoring() {
+        guard monitorTask == nil else { return }
+        startMonitoring()
+    }
+
     private func startMonitoring() {
         guard monitorTask == nil else { return }
         monitorTask = Task.detached(priority: .utility) { [weak self] in
@@ -522,7 +532,7 @@ final class AppModel: ObservableObject {
                     self?.ingest(snapshot: snapshot, processes: lastProcesses, processesUpdated: processesUpdated, now: now, store: store)
                 }
                 let saved = UserDefaults.standard.integer(forKey: AppSettings.Keys.sampleInterval)
-                let interval = AppSettings.intervalOptions.contains(saved) ? saved : 2
+                let interval = AppSettings.intervalOptions.contains(saved) ? saved : 5
                 try? await Task.sleep(nanoseconds: UInt64(max(1, interval)) * 1_000_000_000)
             }
         }
@@ -643,7 +653,7 @@ final class AppModel: ObservableObject {
         isScanning = true
         let home = FileManager.default.homeDirectoryForCurrentUser
 
-        Task.detached(priority: .userInitiated) { [weak self] in
+        Task.detached(priority: .utility) { [weak self] in
             let newReport = SystemScanner(home: home).scan()
             await MainActor.run { [weak self] in
                 guard let self else { return }
@@ -1103,7 +1113,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.14.1"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.14.2"
     }
 
     func refreshAuditLog() {

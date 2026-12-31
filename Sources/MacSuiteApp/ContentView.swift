@@ -21,6 +21,8 @@ struct ContentView: View {
             model.start()
             settings.applyActivationPolicy()
         }
+        .onAppear { model.resumeMonitoring() }
+        .onDisappear { model.pauseMonitoring() }
         .alert("Temizlik onayı", isPresented: $model.showCleanConfirmation) {
             Button("Vazgeç", role: .cancel) {}
             Button(

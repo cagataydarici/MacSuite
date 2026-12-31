@@ -1,5 +1,14 @@
 # Değişiklik Günlüğü
 
+## [0.14.2] — 2026-12-31 — "Yüksek CPU düzeltmesi (izleme & yenileme)"
+### Düzeltildi
+- **Varsayılan canlı izleme aralığı 2 sn → 5 sn** (ana uygulama + menü çubuğu; Ayarlar'dan 1/2/5 seçilebilir). Süreç listesi her 2 turda bir (10 sn) örneklenir/yayınlanır; anlık CPU/bellek/disk/ağ 5 sn'de kalır.
+- **Pencere kapanınca izleme duraklar:** `ContentView.onDisappear → AppModel.pauseMonitoring()`; pencere yeniden açılınca `resumeMonitoring()`. Menü çubuğu kendi hafif modeliyle çalışmaya devam eder.
+- **Kalan sürekli animasyon kaldırıldı:** `LivePulseDot` artık statik (repeatForever yok); tüm arayüzde sürekli animasyon döngüsü bulunmuyor.
+- **Başlangıç taraması düşük önceliğe alındı** (`Task.detached(priority: .utility)`), açılışta UI/CPU rekabeti azaltıldı.
+- Ölçüm (release, Genel Bakış): `ps` kümülatif ortalaması ~%1,6; `top` örnekleri çoğunlukla tek hane, süreç örnekleme turunda kısa süreli tepe. Önceki sürümde kararlı ~%25–34 (eski instance 45%) idi.
+- 60/60 test; sürüm 0.14.2 (build 30).
+
 ## [0.14.1] — 2026-12-30 — "Vurgu rengi seçici"
 ### Eklendi
 - **Vurgu Rengi** (Ayarlar › Görünüm): Profil Vurgusu (varsayılan) / Şampanya / Safir / Gül / Zümrüt. `AccentChoice` + `settings.customAccent`; seçim anında `Palette.accent` (noktalar, seçimler, vurgu çizgileri, odak/aksiyon vurguları) değişir; `ContentView` kimliği vurgu rengini içerir, `UserDefaults`'ta kalıcı. Profilin gradyanları ve yüzeyleri korunur.
