@@ -85,7 +85,7 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 300)
+                .frame(width: 440)
             }
             divider
             settingRow(
@@ -143,7 +143,7 @@ struct SettingsView: View {
                 icon: "globe",
                 colors: BrandPalette.aqua,
                 title: L("Dil", "Language"),
-                caption: L("Türkçe, English veya Deutsch arayüz. Dil değişikliği anında uygulanır; tarayıcı etiketleri ve rapor içeriği şimdilik Türkçe kalır.", "Turkish, English or German interface. The change applies immediately; scanner labels and report content remain Turkish for now.")
+                caption: L("Türkçe, English, Deutsch, Español veya 日本語 arayüz. Dil değişikliği anında uygulanır; tarayıcı etiketleri ve rapor içeriği şimdilik Türkçe kalır.", "Turkish, English, German, Spanish or Japanese interface. The change applies immediately; scanner labels and report content remain Turkish for now.")
             ) {
                 Picker(L("Dil", "Language"), selection: $settings.language) {
                     ForEach(AppLanguage.allCases) { option in

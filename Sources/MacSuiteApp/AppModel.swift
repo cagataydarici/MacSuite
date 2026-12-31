@@ -1116,7 +1116,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.19.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.20.0"
     }
 
     func refreshAuditLog() {

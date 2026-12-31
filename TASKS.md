@@ -1,6 +1,9 @@
-# MacSuite — Task Status (v0.19.0)
+# MacSuite — Task Status (v0.20.0)
 
 ## Done (latest)
+- [x] Spanish (Español) and Japanese (日本語) UI catalogs: 656 entries each covering every `L`/`LF` call site, key-set equality and placeholder parity verified with the German catalog.
+- [x] `AppLanguage` extended to `es`/`ja` with `es_ES`/`ja_JP` locales and `TranslationCatalog` lookups; Settings language picker now offers Türkçe · English · Deutsch · Español · 日本語.
+- [x] Localization tests extended to all catalogs (metadata, lookup/fallback, template formatting, placeholder parity, key-set equality); `MACSUITE_LANGUAGE` and `qa-smoke.sh` cover German, Spanish and Japanese launches.
 - [x] Multilingual infrastructure: `AppLanguage` (tr/en/de) moved to Core, `TranslationCatalog` with English-keyed catalogs, `LF` template helper with positional placeholders, locale-aware UI date formatting (`appLocale`), `MACSUITE_LANGUAGE` QA override.
 - [x] German (Deutsch) UI catalog: 656 entries covering every `L`/`LF` call site; language picker now offers Türkçe · English · Deutsch.
 - [x] Localization tests: catalog lookup/fallbacks, template formatting (positional and literal percent), and placeholder parity across all 656 German entries.
@@ -25,8 +28,8 @@
 - [x] 78 unit tests.
 
 ## Open / known gaps
-- [~] Localization: all view-level UI strings are trilingual (Turkish, English, German); scanner-generated labels (category names, security details, recommendations, reports) are still Turkish.
-- [ ] Spanish and Japanese catalogs (infrastructure ready; add JSON catalog + `AppLanguage` case).
+- [~] Localization: all view-level UI strings are multilingual (Turkish, English, German, Spanish, Japanese); scanner-generated labels (category names, security details, recommendations, reports) are still Turkish.
+- [ ] Further language catalogs (infrastructure ready; add JSON catalog + `AppLanguage` case).
 - [ ] Developer ID signing + notarization (needs certificate + `notarytool` profile).
 - [ ] XCUITest / accessibility automation, Instruments profiling.
 - [ ] Apple Silicon and external disk testing.

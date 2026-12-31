@@ -3,23 +3,37 @@ import XCTest
 
 final class LocalizationTests: XCTestCase {
     func testLanguageMetadata() {
-        XCTAssertEqual(AppLanguage.allCases.map(\.rawValue), ["tr", "en", "de"])
+        XCTAssertEqual(AppLanguage.allCases.map(\.rawValue), ["tr", "en", "de", "es", "ja"])
         XCTAssertEqual(AppLanguage.turkish.title, "Türkçe")
         XCTAssertEqual(AppLanguage.english.title, "English")
         XCTAssertEqual(AppLanguage.german.title, "Deutsch")
+        XCTAssertEqual(AppLanguage.spanish.title, "Español")
+        XCTAssertEqual(AppLanguage.japanese.title, "日本語")
         XCTAssertEqual(AppLanguage.turkish.localeIdentifier, "tr_TR")
         XCTAssertEqual(AppLanguage.english.localeIdentifier, "en_US")
         XCTAssertEqual(AppLanguage.german.localeIdentifier, "de_DE")
+        XCTAssertEqual(AppLanguage.spanish.localeIdentifier, "es_ES")
+        XCTAssertEqual(AppLanguage.japanese.localeIdentifier, "ja_JP")
     }
 
-    func testGermanCatalogLookupAndFallbacks() {
+    func testCatalogLookupAndFallbacks() {
         XCTAssertEqual(TranslationCatalog.lookup(english: "Cancel", language: .german), "Abbrechen")
+        XCTAssertEqual(TranslationCatalog.lookup(english: "Cancel", language: .spanish), "Cancelar")
+        XCTAssertEqual(TranslationCatalog.lookup(english: "Cancel", language: .japanese), "キャンセル")
         XCTAssertEqual(TranslationCatalog.lookup(english: "%@ item(s)", language: .german), "%@ Element(e)")
+        XCTAssertEqual(TranslationCatalog.lookup(english: "%@ item(s)", language: .spanish), "%@ elemento(s)")
+        XCTAssertEqual(TranslationCatalog.lookup(english: "%@ item(s)", language: .japanese), "%@ 件")
         XCTAssertNil(TranslationCatalog.lookup(english: "Cancel", language: .turkish))
         XCTAssertNil(TranslationCatalog.lookup(english: "Cancel", language: .english))
         XCTAssertNil(TranslationCatalog.lookup(english: "This key does not exist", language: .german))
+        XCTAssertNil(TranslationCatalog.lookup(english: "This key does not exist", language: .spanish))
+        XCTAssertNil(TranslationCatalog.lookup(english: "This key does not exist", language: .japanese))
         XCTAssertEqual(TranslationCatalog.germanEntryCount, 656)
+        XCTAssertEqual(TranslationCatalog.spanishEntryCount, 656)
+        XCTAssertEqual(TranslationCatalog.japaneseEntryCount, 656)
         XCTAssertEqual(TranslationCatalog.germanTable.count, 656)
+        XCTAssertEqual(TranslationCatalog.spanishTable.count, 656)
+        XCTAssertEqual(TranslationCatalog.japaneseTable.count, 656)
     }
 
     func testTemplateFormattingSupportsSequentialPositionalAndLiteralPercent() {
@@ -31,14 +45,25 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(TranslationCatalog.format("Top %@", arguments: ["15"]), "Top 15")
     }
 
-    func testGermanPlaceholdersMatchEnglishSources() {
-        for (english, german) in TranslationCatalog.germanTable {
-            XCTAssertEqual(
-                placeholders(in: english),
-                placeholders(in: german),
-                "Placeholder mismatch for: \(english) => \(german)"
-            )
+    func testAllCatalogsMatchEnglishSourcesAndPlaceholders() {
+        let tables: [(String, [String: String])] = [
+            ("German", TranslationCatalog.germanTable),
+            ("Spanish", TranslationCatalog.spanishTable),
+            ("Japanese", TranslationCatalog.japaneseTable)
+        ]
+        for (name, table) in tables {
+            XCTAssertEqual(table.count, 656, "\(name) catalog should cover every English source key")
+            for (english, translated) in table {
+                XCTAssertFalse(translated.isEmpty, "Empty \(name) translation for: \(english)")
+                XCTAssertEqual(
+                    placeholders(in: english),
+                    placeholders(in: translated),
+                    "\(name) placeholder mismatch for: \(english) => \(translated)"
+                )
+            }
         }
+        XCTAssertEqual(Set(TranslationCatalog.germanTable.keys), Set(TranslationCatalog.spanishTable.keys))
+        XCTAssertEqual(Set(TranslationCatalog.germanTable.keys), Set(TranslationCatalog.japaneseTable.keys))
     }
 
     /// Normalizes `%%`, `%@` and positional `%1$@` tokens so translations may reorder arguments.

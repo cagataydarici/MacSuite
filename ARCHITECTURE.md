@@ -17,7 +17,7 @@ Package.swift (swift-tools-version 5.9, macOS 13+)
 - **Developer tools:** `DeveloperTools` (`ToolchainScanner`, `PortScanner`, `ProjectCleanupScanner`, `CrashLogScanner`, `DeveloperCacheCatalog`, `DeveloperEnvironment`), `ProcessGrouping` (`ProcessGrouper`, `ProcessTree`, `ProcessHistory`).
 - **Analysis:** `StorageAnalyzer` (cancellable, progress callbacks, batches of four categories, large files), `StorageAnalyzer.detail(for:)` (direct children with real sizes), `TreemapLayout` (squarify geometry), `DuplicateFinder` (SHA-256 + 64-bit dHash similar photos, hard-link inode detection, multi-root, cancelable), `DuplicateTrasher` (Trash or Quarantine).
 - **Workflow:** `RecommendationEngine` (real scan/large-file/duplicate/quarantine data → prioritized recommendations), `SmartScanCoordinator` (7 real, cancellable stages), `MaintenanceEngine` (read-only Spotlight + local APFS snapshot checks; admin-required actions marked manual).
-- **Localization:** `AppLanguage` (`tr`, `en`, `de` with locale identifiers), `TranslationCatalog` (lookup by English source string, missing entries fall back to English; `%@` and positional `%1$@` template formatting), `GermanTranslations` (JSON catalog compiled as a raw string literal to keep type-check time flat).
+- **Localization:** `AppLanguage` (`tr`, `en`, `de`, `es`, `ja` with locale identifiers), `TranslationCatalog` (lookup by English source string, missing entries fall back to English; `%@` and positional `%1$@` template formatting), `GermanTranslations`, `SpanishTranslations` and `JapaneseTranslations` (JSON catalogs compiled as raw string literals to keep type-check time flat).
 - **Other services:** `StartupManager` (LaunchAgents/Daemons, BTM, `codesign` analysis, reversible toggle, command timeouts), `AppUninstaller` (plan + Trash/Quarantine), `SecurityAuditor`, `HardwareDiagnostics`, `PrivacyScanner` (limited to six browser cache folders), `AuditLog`, `HistoryStore`, `MetricsHistory`, `SystemHistoryStore` (2-minute snapshots, 7 days), `ReportBuilder`/`ReportExporter` (JSON/CSV/HTML with escaping), `MenuBarSummary`.
 
 ## MacSuiteApp
@@ -30,11 +30,12 @@ Package.swift (swift-tools-version 5.9, macOS 13+)
 ## Localization
 
 - `L("Türkçe", "English")` is used for static strings and `LF("Türkçe %@", "English %@", [args])` for interpolated strings; both live in `Sources/MacSuiteApp/AppSettings.swift`.
-- Turkish is the source language; English is the pivot for additional languages. For German (and future languages), `L`/`LF` look up the English source string or `%@` template in `TranslationCatalog`. Missing entries fall back to English at the call site.
+- Turkish is the source language; English is the pivot for additional languages. For German, Spanish, Japanese (and future languages), `L`/`LF` look up the English source string or `%@` template in `TranslationCatalog`. Missing entries fall back to English at the call site.
 - Translations may reorder arguments with positional placeholders (e.g. `%2$@ … %1$@`); literal percent signs are escaped as `%%`.
-- UI date formatters use `appLocale` (derived from the selected language: `tr_TR`, `en_US`, `de_DE`). Exported report content and scanner-generated labels remain Turkish for now.
+- UI date formatters use `appLocale` (derived from the selected language: `tr_TR`, `en_US`, `de_DE`, `es_ES`, `ja_JP`). Exported report content and scanner-generated labels remain Turkish for now.
+- Current catalogs: German, Spanish and Japanese each contain 656 entries (one per English source key/template), verified for key-set equality, non-empty values and placeholder parity by `LocalizationTests`.
 - Adding a language: add a case to `AppLanguage` with its title/locale, add a catalog JSON file (`Translations+<Language>.swift`), extend `TranslationCatalog.lookup`, and add tests; every existing `L`/`LF` call site is picked up automatically.
-- QA override: `MACSUITE_LANGUAGE=tr|en|de` forces the UI language for one launch without persisting it (`qa-smoke.sh` uses it for German launch checks).
+- QA override: `MACSUITE_LANGUAGE=tr|en|de|es|ja` forces the UI language for one launch without persisting it (`qa-smoke.sh` uses it for German, Spanish and Japanese launch checks).
 
 ## Persistent data
 

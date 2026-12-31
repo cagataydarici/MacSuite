@@ -2,7 +2,7 @@
 
 ## Automated tests
 
-`swift test` · 78 tests, 0 failures (last run: 2026-12-31, macOS 15.7.5 x86_64).
+`swift test` · 78 tests, 0 failures (last run: 2027-01-01, macOS 15.7.5 x86_64).
 
 - **Cleaner (8):** scanner, filters, safety policy, symlink/root rejection, Trash mover, permanent Trash gating, forged item rejection.
 - **Core modules (9):** SystemMonitor real metrics, HardwareDiagnostics, HealthScore, ProcessManager protections, StorageAnalyzer, AppUninstaller (injected Trash), SecurityAuditor, MetricsHistory, AuditLog.
@@ -29,8 +29,8 @@ Screens have been verified with real data across phases: Overview (health ring, 
 - Detailed Instruments profiling and long-running soak tests are not automated.
 - Apple Silicon and external disk scenarios are untested.
 - UI interaction automation (XCUITest) is not implemented; `scripts/qa-smoke.sh` covers launch liveness only.
-- English and German are beta at this time: all view-level UI strings are trilingual (Turkish, English, German), while scanner-generated technical labels and report content remain Turkish.
-- `scripts/qa-smoke.sh` launches the key sections in the default language and with `MACSUITE_LANGUAGE=de` (10 launches) and verifies the process stays alive.
+- English, German, Spanish and Japanese are beta at this time: all view-level UI strings are multilingual (Turkish, English, German, Spanish, Japanese), while scanner-generated technical labels and report content remain Turkish.
+- `scripts/qa-smoke.sh` launches the key sections in the default language and with `MACSUITE_LANGUAGE=de|es|ja` (20 launches) and verifies the process stays alive.
 
 ## Commands
 

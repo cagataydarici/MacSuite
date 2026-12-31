@@ -6,6 +6,8 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case turkish = "tr"
     case english = "en"
     case german = "de"
+    case spanish = "es"
+    case japanese = "ja"
 
     public var id: String { rawValue }
 
@@ -14,6 +16,8 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .turkish: return "Türkçe"
         case .english: return "English"
         case .german: return "Deutsch"
+        case .spanish: return "Español"
+        case .japanese: return "日本語"
         }
     }
 
@@ -23,6 +27,8 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .turkish: return "tr_TR"
         case .english: return "en_US"
         case .german: return "de_DE"
+        case .spanish: return "es_ES"
+        case .japanese: return "ja_JP"
         }
     }
 }
@@ -39,6 +45,10 @@ public enum TranslationCatalog {
             return nil
         case .german:
             return german[english]
+        case .spanish:
+            return spanish[english]
+        case .japanese:
+            return japanese[english]
         }
     }
 
@@ -51,17 +61,25 @@ public enum TranslationCatalog {
         return String(format: template, arguments: arguments.map { $0 as CVarArg })
     }
 
-    /// Number of German entries loaded at runtime.
+    /// Number of entries loaded at runtime for each additional language.
     public static var germanEntryCount: Int { german.count }
+    public static var spanishEntryCount: Int { spanish.count }
+    public static var japaneseEntryCount: Int { japanese.count }
 
-    /// Loaded German table, exposed for completeness tests.
+    /// Loaded tables, exposed for completeness tests.
     static var germanTable: [String: String] { german }
+    static var spanishTable: [String: String] { spanish }
+    static var japaneseTable: [String: String] { japanese }
 
-    private static let german: [String: String] = {
-        guard let data = GermanTranslations.json.data(using: .utf8),
+    private static let german = load(GermanTranslations.json)
+    private static let spanish = load(SpanishTranslations.json)
+    private static let japanese = load(JapaneseTranslations.json)
+
+    private static func load(_ json: String) -> [String: String] {
+        guard let data = json.data(using: .utf8),
               let table = try? JSONSerialization.jsonObject(with: data) as? [String: String] else {
             return [:]
         }
         return table
-    }()
+    }
 }

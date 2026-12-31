@@ -611,7 +611,6 @@ enum GermanTranslations {
 "Trash items will be deleted PERMANENTLY.": "Papierkorb-Elemente werden ENDGÜLTIG gelöscht.",
 "Tree": "Baum",
 "Try changing the search text or filters.": "Versuche, den Suchtext oder die Filter zu ändern.",
-"Turkish, English or German interface. The change applies immediately; scanner labels and report content remain Turkish for now.": "Türkisch, Englisch oder Deutsch – die Oberfläche. Die Änderung wird sofort wirksam; Scanner-Beschriftungen und Berichtsinhalte bleiben vorerst Türkisch.",
 "Uninstall": "Deinstallieren",
 "Uninstall application?": "Anwendung deinstallieren?",
 "Uninstall Complete": "Deinstallation abgeschlossen",
@@ -660,7 +659,8 @@ enum GermanTranslations {
 "Yes": "Ja",
 "Your disk is almost full. Cleaning caches and emptying the Trash is a good start.": "Deine Festplatte ist fast voll. Caches zu bereinigen und den Papierkorb zu leeren ist ein guter Anfang.",
 "Your system is in excellent shape": "Dein System ist in ausgezeichneter Verfassung",
-"Your system is in good shape": "Dein System ist in guter Verfassung"
+"Your system is in good shape": "Dein System ist in guter Verfassung",
+"Turkish, English, German, Spanish or Japanese interface. The change applies immediately; scanner labels and report content remain Turkish for now.": "Türkisch, Englisch oder Deutsch – die Oberfläche. Die Änderung wird sofort wirksam; Scanner-Beschriftungen und Berichtsinhalte bleiben vorerst Türkisch."
 }
 """#
 }

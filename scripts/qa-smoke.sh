@@ -17,7 +17,7 @@ fi
 
 OUT="${TMPDIR:-/tmp}/macsuite-qa"
 mkdir -p "$OUT"
-for lang in "" de; do
+for lang in "" de es ja; do
   LABEL="${lang:-default}"
   for section in overview settings privacy processes storage; do
     LOG="$OUT/${LABEL}-$section.log"

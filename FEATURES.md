@@ -1,4 +1,4 @@
-# MacSuite — Feature Matrix (v0.19.0)
+# MacSuite — Feature Matrix (v0.20.0)
 
 Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 
@@ -56,10 +56,10 @@ Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 ## UI / UX
 - Five color profiles (Noir & Champagne, Pure Graphite, Midnight Sapphire, Rose Titanium, Emerald Slate) + accent color picker; light/dark/system themes — ✅
 - Liquid Glass panels, floating glass page headers, sharp progress bars, sparklines, glass segmented controls, state views — ✅
-- Multilingual infrastructure: Turkish source, English pivot, German catalog (`L(tr, en)`, `LF(trFmt, enFmt, [args])`, `TranslationCatalog`) with locale-aware UI date/number formatting — ✅
-- All view-level UI strings (labels, buttons, alerts, confirmations, dialogs, help texts, operation messages) across every screen in Turkish, English and German — ✅
-- Scanner-generated technical labels (category names, security check details, recommendation summaries, startup factor text) and report file content — 🟡 (Turkish; English/German planned)
-- Additional language catalogs (Spanish, Japanese, …) — ⬜ (infrastructure ready; add a catalog keyed by English source strings)
+- Multilingual infrastructure: Turkish source, English pivot, German, Spanish and Japanese catalogs (`L(tr, en)`, `LF(trFmt, enFmt, [args])`, `TranslationCatalog`) with locale-aware UI date/number formatting — ✅
+- All view-level UI strings (labels, buttons, alerts, confirmations, dialogs, help texts, operation messages) across every screen in Turkish, English, German, Spanish and Japanese — ✅
+- Scanner-generated technical labels (category names, security check details, recommendation summaries, startup factor text) and report file content — 🟡 (Turkish; other languages planned)
+- Further language catalogs — ⬜ (infrastructure ready; add a catalog keyed by English source strings)
 - Accessibility labels/audit and XCUITest automation — ⬜
 
 ## Developer Hub (v0.15.0)
@@ -75,5 +75,5 @@ Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 - "Copy bug report" Markdown summary to clipboard (no usernames or paths) — ✅
 
 ## Testing & distribution
-- 78 unit tests (including German catalog completeness, placeholder parity and template formatting), `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke in the default language and in German) — ✅
+- 78 unit tests (including German, Spanish and Japanese catalog completeness, placeholder parity and template formatting), `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke in the default language, German, Spanish and Japanese) — ✅
 - Ad-hoc signed `.app` and `.dmg` build scripts; Developer ID/notarization scripts ready but require an Apple Developer certificate — 🟡

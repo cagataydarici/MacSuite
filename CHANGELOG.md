@@ -2,6 +2,14 @@
 
 All notable changes to MacSuite. Versions follow 0.x semantic versioning; detailed Turkish history is archived in [docs/tr/CHANGELOG.md](docs/tr/CHANGELOG.md).
 
+## [0.20.0] — 2027-01-01 — Spanish (Español) & Japanese (日本語)
+- **Two more UI languages:** `AppLanguage` now supports `es` (Español, `es_ES`) and `ja` (日本語, `ja_JP`); Settings offers Türkçe · English · Deutsch · Español · 日本語 and switching applies immediately.
+- **Spanish catalog:** 656 entries keyed by the English source strings, stored as a JSON raw string literal (`Translations+Spanish.swift`); missing entries fall back to English.
+- **Japanese catalog:** 656 entries keyed by the English source strings (`Translations+Japanese.swift`) with natural Japanese UI wording (e.g. `%@ 件`, `キャンセル`, `隔離領域`, `ゴミ箱`, `ツールチェーン`).
+- **Catalog loading:** `TranslationCatalog` now shares one JSON loader for German, Spanish and Japanese and exposes per-language entry counts/tables for tests.
+- **QA:** `MACSUITE_LANGUAGE=tr|en|de|es|ja` selects the language for one launch; `qa-smoke.sh` launches the key sections in the default language plus German, Spanish and Japanese (20 launches).
+- **Tests:** `LocalizationTests` extended to all five languages — metadata/locales, lookup and English fallback for each catalog, template formatting (positional and literal percent), non-empty values, placeholder parity and identical key sets across all 656 entries → **78 tests**; version 0.20.0 build 36.
+
 ## [0.19.0] — 2026-12-31 — Multilingual infrastructure & German (Deutsch)
 - **Multilingual architecture:** `AppLanguage` (Türkçe · English · Deutsch) now lives in `MacSuiteCore`; `TranslationCatalog` resolves additional languages from catalogs keyed by the English source strings with English fallback; `L(tr, en)` keeps working for static strings.
 - **Template helper:** 111 interpolated `L` calls were converted to `LF(trFormat, enFormat, [args])` using `%@` placeholders; translations can reorder arguments with positional placeholders (`%1$@`) and literal percent signs are escaped as `%%`.
