@@ -106,6 +106,101 @@ public struct ToolchainScanner {
     }
 }
 
+// MARK: - Developer caches
+
+public struct DeveloperCacheEntry: Codable, Sendable, Hashable, Identifiable {
+    public var id: String { path }
+    public let name: String
+    public let path: String
+    public let bytes: Int64
+
+    public init(name: String, path: String, bytes: Int64) {
+        self.name = name
+        self.path = path
+        self.bytes = bytes
+    }
+}
+
+/// Read-only catalog of well-known developer caches. Paths are relative to the user's home directory;
+/// sizes are measured with `DiskUsage` (allocated bytes).
+public enum DeveloperCacheCatalog {
+    public static let items: [(name: String, relativePath: String)] = [
+        ("Xcode DerivedData", "Library/Developer/Xcode/DerivedData"),
+        ("npm cache", ".npm/_cacache"),
+        ("Gradle caches", ".gradle/caches"),
+        ("Maven repository", ".m2/repository"),
+        ("pub cache", ".pub-cache"),
+        ("Cargo registry cache", ".cargo/registry/cache"),
+        ("Bun install cache", ".bun/install/cache")
+    ]
+
+    public static func scan(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [DeveloperCacheEntry] {
+        items.map { item in
+            let url = home.appendingPathComponent(item.relativePath, isDirectory: true)
+            let exists = FileManager.default.fileExists(atPath: url.path)
+            let bytes = exists ? (DiskUsage.bytes(at: url) ?? 0) : 0
+            return DeveloperCacheEntry(name: item.name, path: "~/" + item.relativePath, bytes: bytes)
+        }
+    }
+}
+
+// MARK: - Quarantine & environment summary (no file names)
+
+public struct QuarantineSummary: Codable, Sendable, Hashable {
+    public let itemCount: Int
+    public let totalBytes: Int64
+    /// Category → item count. Never contains file names, original paths or credentials.
+    public let categories: [String: Int]
+
+    public static let empty = QuarantineSummary(itemCount: 0, totalBytes: 0, categories: [:])
+
+    public init(itemCount: Int, totalBytes: Int64, categories: [String: Int]) {
+        self.itemCount = itemCount
+        self.totalBytes = totalBytes
+        self.categories = categories
+    }
+
+    public init(entries: [QuarantineEntry]) {
+        self.itemCount = entries.count
+        self.totalBytes = entries.reduce(0) { $0 + $1.byteSize }
+        var counts: [String: Int] = [:]
+        for entry in entries { counts[entry.category, default: 0] += 1 }
+        self.categories = counts
+    }
+}
+
+/// Everything needed to describe a developer environment in reports and bug reports.
+public struct DeveloperEnvironment: Sendable {
+    public let toolchain: [ToolchainEntry]
+    public let caches: [DeveloperCacheEntry]
+    public let listeningPorts: [PortBinding]
+    public let quarantine: QuarantineSummary
+
+    public var totalCacheBytes: Int64 { caches.reduce(0) { $0 + $1.bytes } }
+
+    public init(
+        toolchain: [ToolchainEntry] = [],
+        caches: [DeveloperCacheEntry] = [],
+        listeningPorts: [PortBinding] = [],
+        quarantine: QuarantineSummary = .empty
+    ) {
+        self.toolchain = toolchain
+        self.caches = caches
+        self.listeningPorts = listeningPorts
+        self.quarantine = quarantine
+    }
+
+    /// Collects the environment with read-only system commands. Safe to call off the main thread.
+    public static func collect(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> DeveloperEnvironment {
+        DeveloperEnvironment(
+            toolchain: ToolchainScanner().scan(),
+            caches: DeveloperCacheCatalog.scan(home: home),
+            listeningPorts: PortScanner().scan(),
+            quarantine: QuarantineSummary(entries: QuarantineStore(home: home).loadEntries())
+        )
+    }
+}
+
 // MARK: - Listening ports
 
 public struct PortBinding: Identifiable, Codable, Sendable, Hashable {

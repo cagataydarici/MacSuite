@@ -15,7 +15,7 @@ Requirements: macOS 13+, Xcode 15+ / Swift 5.9+ (tested with Swift 6.2.4, Xcode 
 
 ```bash
 swift build          # debug build
-swift test           # 60 unit tests
+swift test           # 70 unit tests
 ./scripts/qa-smoke.sh   # tests + CLI smoke + launch smoke
 ./scripts/make-app.sh   # dist/MacSuite.app (ad-hoc signed)
 ./scripts/make-dmg.sh   # dist/MacSuite-<version>.dmg

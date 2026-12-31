@@ -2,7 +2,7 @@
 
 ## Automated tests
 
-`swift test` · 60 tests, 0 failures (last run: 2026-12-31, macOS 15.7.5 x86_64).
+`swift test` · 70 tests, 0 failures (last run: 2026-12-31, macOS 15.7.5 x86_64).
 
 - **Cleaner (8):** scanner, filters, safety policy, symlink/root rejection, Trash mover, permanent Trash gating, forged item rejection.
 - **Core modules (9):** SystemMonitor real metrics, HardwareDiagnostics, HealthScore, ProcessManager protections, StorageAnalyzer, AppUninstaller (injected Trash), SecurityAuditor, MetricsHistory, AuditLog.

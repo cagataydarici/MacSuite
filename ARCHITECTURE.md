@@ -7,13 +7,14 @@ Package.swift (swift-tools-version 5.9, macOS 13+)
 ├── MacSuiteCore  — business logic, system APIs, testable (no UI)
 ├── temizmac      — CLI (scan / clean / history)
 ├── MacSuiteApp   — native SwiftUI + AppKit app
-└── MacSuiteCoreTests — 60 unit tests
+└── MacSuiteCoreTests — 70 unit tests
 ```
 
 ## MacSuiteCore
 
 - **Scanning & cleanup:** `SystemScanner`, `SafetyPolicy` (whitelist, symlink/root rejection), `Cleaner` (Trash / Quarantine / permanent Trash with explicit option), `Models`, `QuarantineStore`.
 - **Monitoring:** `SystemMonitor` (CPU via `host_processor_info`, memory via `host_statistics64`, disk I/O via IOKit, network via `getifaddrs`, cached GPU name), `ProcessManager` (libproc; user/path caches; protected critical/root/own processes), `HealthScore`.
+- **Developer tools:** `DeveloperTools` (`ToolchainScanner`, `PortScanner`, `ProjectCleanupScanner`, `CrashLogScanner`, `DeveloperCacheCatalog`, `DeveloperEnvironment`), `ProcessGrouping` (`ProcessGrouper`, `ProcessTree`).
 - **Analysis:** `StorageAnalyzer` (cancellable, progress callbacks, batches of four categories, large files), `StorageAnalyzer.detail(for:)` (direct children with real sizes), `TreemapLayout` (squarify geometry), `DuplicateFinder` (SHA-256 + 64-bit dHash similar photos, hard-link inode detection, multi-root, cancelable), `DuplicateTrasher` (Trash or Quarantine).
 - **Workflow:** `RecommendationEngine` (real scan/large-file/duplicate/quarantine data → prioritized recommendations), `SmartScanCoordinator` (7 real, cancellable stages), `MaintenanceEngine` (read-only Spotlight + local APFS snapshot checks; admin-required actions marked manual).
 - **Other services:** `StartupManager` (LaunchAgents/Daemons, BTM, `codesign` analysis, reversible toggle, command timeouts), `AppUninstaller` (plan + Trash/Quarantine), `SecurityAuditor`, `HardwareDiagnostics`, `PrivacyScanner` (limited to six browser cache folders), `AuditLog`, `HistoryStore`, `MetricsHistory`, `SystemHistoryStore` (2-minute snapshots, 7 days), `ReportBuilder`/`ReportExporter` (JSON/CSV/HTML with escaping), `MenuBarSummary`.

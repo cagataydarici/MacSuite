@@ -31,6 +31,7 @@ public struct ReportInput: Sendable {
     public var processes: [RunningProcess]
     public var cleanupHistory: [HistoryEntry]
     public var auditLog: [AuditRecord]
+    public var developerEnvironment: DeveloperEnvironment?
 
     public init(
         appVersion: String,
@@ -43,7 +44,8 @@ public struct ReportInput: Sendable {
         startupItems: [StartupItem]? = nil,
         processes: [RunningProcess] = [],
         cleanupHistory: [HistoryEntry] = [],
-        auditLog: [AuditRecord] = []
+        auditLog: [AuditRecord] = [],
+        developerEnvironment: DeveloperEnvironment? = nil
     ) {
         self.appVersion = appVersion
         self.system = system
@@ -56,6 +58,7 @@ public struct ReportInput: Sendable {
         self.processes = processes
         self.cleanupHistory = cleanupHistory
         self.auditLog = auditLog
+        self.developerEnvironment = developerEnvironment
     }
 }
 
@@ -230,6 +233,41 @@ public struct ReportAuditEntry: Codable, Sendable {
     public let bytes: Int64?
 }
 
+public struct ReportToolchainEntry: Codable, Sendable {
+    public let id: String
+    public let name: String
+    public let available: Bool
+    public let version: String
+}
+
+public struct ReportDeveloperCache: Codable, Sendable {
+    public let name: String
+    public let path: String
+    public let bytes: Int64
+}
+
+public struct ReportDeveloperPort: Codable, Sendable {
+    public let port: Int
+    public let pid: Int32
+    public let processName: String
+    public let address: String
+    public let isProtected: Bool
+}
+
+public struct ReportQuarantineSummary: Codable, Sendable {
+    public let itemCount: Int
+    public let totalBytes: Int64
+    public let categories: [String: Int]
+}
+
+public struct ReportDeveloperEnvironment: Codable, Sendable {
+    public let toolchain: [ReportToolchainEntry]
+    public let caches: [ReportDeveloperCache]
+    public let totalCacheBytes: Int64
+    public let listeningPorts: [ReportDeveloperPort]
+    public let quarantine: ReportQuarantineSummary
+}
+
 public struct ReportDocument: Codable, Sendable {
     public let schemaVersion: String
     public let generatedAt: Date
@@ -242,6 +280,7 @@ public struct ReportDocument: Codable, Sendable {
     public let storage: ReportStorage?
     public let startup: [ReportStartupItem]?
     public let topProcesses: [ReportProcess]
+    public let developer: ReportDeveloperEnvironment?
     public let cleanupHistory: [ReportCleanupEntry]
     public let auditLog: [ReportAuditEntry]
 }
@@ -407,6 +446,32 @@ public enum ReportBuilder {
             ReportAuditEntry(date: $0.date, operation: $0.operation, detail: $0.detail, success: $0.success, bytes: $0.bytes)
         }
 
+        let developer = input.developerEnvironment.map { environment in
+            ReportDeveloperEnvironment(
+                toolchain: environment.toolchain.map {
+                    ReportToolchainEntry(id: $0.id, name: $0.name, available: $0.available, version: $0.version)
+                },
+                caches: environment.caches.map {
+                    ReportDeveloperCache(name: $0.name, path: $0.path, bytes: $0.bytes)
+                },
+                totalCacheBytes: environment.totalCacheBytes,
+                listeningPorts: environment.listeningPorts.map {
+                    ReportDeveloperPort(
+                        port: $0.port,
+                        pid: $0.pid,
+                        processName: $0.processName,
+                        address: $0.address,
+                        isProtected: $0.isProtected
+                    )
+                },
+                quarantine: ReportQuarantineSummary(
+                    itemCount: environment.quarantine.itemCount,
+                    totalBytes: environment.quarantine.totalBytes,
+                    categories: environment.quarantine.categories
+                )
+            )
+        }
+
         return ReportDocument(
             schemaVersion: "1.0",
             generatedAt: now,
@@ -419,6 +484,7 @@ public enum ReportBuilder {
             storage: storage,
             startup: startup,
             topProcesses: topProcesses,
+            developer: developer,
             cleanupHistory: cleanup,
             auditLog: audit
         )
@@ -544,6 +610,29 @@ public enum ReportExporter {
         // Süreçler
         for process in document.topProcesses {
             add("Süreçler", "\(process.name) (PID \(process.pid))", String(format: "%.1f%% CPU", process.cpuPercent), "\(bytes(process.memoryBytes)) · \(process.threads) iş parçacığı · \(process.user)")
+        }
+
+        // Geliştirici ortamı
+        if let developer = document.developer {
+            for tool in developer.toolchain {
+                add("Geliştirici Ortamı", tool.name, tool.available ? tool.version : "yüklü değil")
+            }
+            add("Geliştirici Önbellekleri", "Toplam", bytes(developer.totalCacheBytes))
+            for cache in developer.caches {
+                add("Geliştirici Önbellekleri", cache.name, bytes(cache.bytes), cache.path)
+            }
+            for port in developer.listeningPorts {
+                add("Dinleyen Portlar", ":\(port.port)", "\(port.processName) (PID \(port.pid))", "\(port.address)\(port.isProtected ? " · korumalı" : "")")
+            }
+            let quarantineCategories = developer.quarantine.categories.keys.sorted()
+                .map { "\($0): \(developer.quarantine.categories[$0] ?? 0)" }
+                .joined(separator: " · ")
+            add(
+                "Karantina",
+                "Özet",
+                "\(developer.quarantine.itemCount) öğe",
+                "\(bytes(developer.quarantine.totalBytes))\(quarantineCategories.isEmpty ? "" : " · " + quarantineCategories)"
+            )
         }
 
         // Temizlik geçmişi
@@ -789,6 +878,33 @@ public enum ReportExporter {
             html += "<section><h2>En Yoğun İşlemler (CPU)</h2>" + table(headers: ["İşlem", "CPU", "Bellek", "İş Parçacığı", "Kullanıcı"], rows: rows) + "</section>"
         }
 
+        // Geliştirici ortamı
+        if let developer = document.developer {
+            html += "<section><h2>Geliştirici Ortamı</h2>"
+            var toolRows: [[String]] = []
+            for tool in developer.toolchain {
+                toolRows.append([tool.name, tool.available ? tool.version : "yüklü değil"])
+            }
+            html += table(headers: ["Araç", "Sürüm"], rows: toolRows, emptyText: "Toolchain bilgisi yok.")
+            html += "<h3 style=\"font-size:14px;margin:14px 0 8px\">Geliştirici Önbellekleri · Toplam \(esc(bytes(developer.totalCacheBytes)))</h3>"
+            var cacheRows: [[String]] = []
+            for cache in developer.caches {
+                cacheRows.append([cache.name, bytes(cache.bytes), cache.path])
+            }
+            html += table(headers: ["Önbellek", "Boyut", "Yol"], rows: cacheRows)
+            var portRows: [[String]] = []
+            for port in developer.listeningPorts {
+                portRows.append([":\(port.port)", "\(port.processName) (PID \(port.pid))", port.address, port.isProtected ? "korumalı" : "—"])
+            }
+            html += "<h3 style=\"font-size:14px;margin:14px 0 8px\">Dinleyen Portlar</h3>"
+            html += table(headers: ["Port", "Süreç", "Adres", "Koruma"], rows: portRows, emptyText: "Dinleyen TCP portu yok.")
+            let categoryText = developer.quarantine.categories.keys.sorted()
+                .map { "\($0): \(developer.quarantine.categories[$0] ?? 0)" }
+                .joined(separator: " · ")
+            html += "<p class=\"muted\">Karantina: \(developer.quarantine.itemCount) öğe · \(esc(bytes(developer.quarantine.totalBytes)))\(categoryText.isEmpty ? "" : " · " + esc(categoryText))</p>"
+            html += "</section>"
+        }
+
         // Temizlik geçmişi
         if !document.cleanupHistory.isEmpty {
             var rows: [[String]] = []
@@ -819,5 +935,86 @@ public enum ReportExporter {
         if days > 0 { return "\(days) gün \(hours) sa \(minutes) dk" }
         if hours > 0 { return "\(hours) sa \(minutes) dk" }
         return "\(minutes) dk"
+    }
+}
+
+// MARK: - Bug report summary (Markdown)
+
+/// Builds a compact Markdown summary intended to be pasted into a GitHub issue. It intentionally excludes
+/// user names, file paths, cleanup/audit details and other data that is not needed to triage a problem.
+public enum BugReportFormatter {
+    public static func markdown(for document: ReportDocument) -> String {
+        func bytes(_ value: Int64) -> String { ByteFormatter.string(value) }
+        let dateFormatter = ISO8601DateFormatter()
+        dateFormatter.formatOptions = [.withInternetDateTime]
+
+        var lines: [String] = []
+        lines.append("## MacSuite bug report")
+        lines.append("")
+        lines.append("- **App:** \(document.app.name) \(document.app.version)")
+        lines.append("- **Generated:** \(dateFormatter.string(from: document.generatedAt))")
+        let system = document.system
+        lines.append("- **System:** \(system.hardwareModel) · macOS \(system.macOSVersion) (\(system.buildNumber)) · \(system.architecture)")
+        lines.append("- **CPU:** \(system.cpuModel) (\(system.physicalCores) physical / \(system.logicalCores) logical) · \(bytes(system.totalMemoryBytes)) RAM")
+        if let health = document.health {
+            lines.append("- **Health:** \(health.score) / 100 (\(health.grade))")
+        }
+
+        if let developer = document.developer {
+            lines.append("")
+            lines.append("### Developer environment")
+            lines.append("")
+            lines.append("| Tool | Version |")
+            lines.append("|---|---|")
+            for tool in developer.toolchain {
+                lines.append("| \(tableCell(tool.name)) | \(tableCell(tool.available ? tool.version : "not installed")) |")
+            }
+            let caches = developer.caches.sorted { $0.bytes > $1.bytes }
+                .map { "\($0.name) \(bytes($0.bytes))" }
+                .joined(separator: ", ")
+            lines.append("")
+            lines.append("**Developer caches:** \(bytes(developer.totalCacheBytes)) total\(caches.isEmpty ? "" : " — " + caches)")
+            if developer.listeningPorts.isEmpty {
+                lines.append("**Listening ports:** none")
+            } else {
+                let ports = developer.listeningPorts
+                    .map { ":\($0.port) \($0.processName) (PID \($0.pid))\($0.isProtected ? " [protected]" : "")" }
+                    .joined(separator: " · ")
+                lines.append("**Listening ports:** \(ports)")
+            }
+            let categories = developer.quarantine.categories.keys.sorted()
+                .map { "\($0): \(developer.quarantine.categories[$0] ?? 0)" }
+                .joined(separator: ", ")
+            lines.append("**Quarantine:** \(developer.quarantine.itemCount) item(s) · \(bytes(developer.quarantine.totalBytes))\(categories.isEmpty ? "" : " — " + categories)")
+        }
+
+        if !document.topProcesses.isEmpty {
+            lines.append("")
+            lines.append("### Top processes")
+            lines.append("")
+            lines.append("| Process | CPU | Memory |")
+            lines.append("|---|---|---|")
+            for process in document.topProcesses.prefix(5) {
+                lines.append("| \(tableCell(process.name)) (PID \(process.pid)) | \(String(format: "%.1f%%", process.cpuPercent)) | \(bytes(process.memoryBytes)) |")
+            }
+        }
+
+        let warnings = document.security.filter { $0.status != SecurityCheckStatus.ok.rawValue }
+        if !warnings.isEmpty {
+            lines.append("")
+            lines.append("### Security warnings")
+            lines.append("")
+            for check in warnings {
+                lines.append("- \(check.title): \(check.statusTitle)")
+            }
+        }
+
+        lines.append("")
+        lines.append("_Generated locally by MacSuite. No network data was sent._")
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    private static func tableCell(_ value: String) -> String {
+        value.replacingOccurrences(of: "|", with: "\\|").replacingOccurrences(of: "\n", with: " ")
     }
 }

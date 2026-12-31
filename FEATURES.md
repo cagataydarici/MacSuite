@@ -65,8 +65,10 @@ Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 - Safe project cache cleanup: user-selected roots, known cache dirs only, git dirty indicator, explicit selection, validated Quarantine move, audit — ✅
 - Crash report list (DiagnosticReports) with open/reveal — ✅
 - CLI `doctor` and `ports` (human + JSON) — ✅
-- Process grouping / child process tree, report Developer section — ⬜
+- Process list views: List / command-family Groups / parent–child Tree with collapse — ✅
+- Report Developer Environment section (toolchain, caches, ports, quarantine summary) — ✅
+- "Copy bug report" Markdown summary to clipboard (no usernames or paths) — ✅
 
 ## Testing & distribution
-- 60 unit tests, `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke) — ✅
+- 70 unit tests, `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke) — ✅
 - Ad-hoc signed `.app` and `.dmg` build scripts; Developer ID/notarization scripts ready but require an Apple Developer certificate — 🟡

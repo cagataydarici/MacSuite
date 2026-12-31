@@ -2,6 +2,14 @@
 
 All notable changes to MacSuite. Versions follow 0.x semantic versioning; detailed Turkish history is archived in [docs/tr/CHANGELOG.md](docs/tr/CHANGELOG.md).
 
+## [0.16.0] — 2026-12-31 — Process groups & tree, Developer Environment reports, bug-report copy
+- **System Monitor process views:** new List / Groups / Tree switch. Groups aggregates processes by app/command family (Xcode/build tools, simulators, Node.js, Python, JVM, containers, databases, browsers, shells, macOS system) with total CPU/memory and collapse; Tree shows parent → child hierarchy with collapse. Orphans and parent cycles are handled safely so every process appears once.
+- **Core `ProcessGrouping`:** `ProcessGrouper` (name-based family classification, group aggregation/sorting) and `ProcessTree` (`flatten`, `visibleItems` for collapsed branches).
+- **Reports — Developer Environment section:** JSON/CSV/HTML now include toolchain versions, developer cache sizes (via shared `DeveloperCacheCatalog`), listening TCP ports with protection flag and a quarantine summary (counts/bytes/categories only — no file names or paths). Collected at export time off the main thread.
+- **Copy bug report:** new button on Reports builds a compact Markdown summary (system, health, developer environment, top processes, security warnings) for GitHub issues and copies it to the clipboard; excludes usernames, file paths and cleanup/audit details.
+- CLI `doctor` now uses the shared `DeveloperCacheCatalog`.
+- 6 new unit tests (`ProcessGroupingTests`, report developer/bug-report tests) → **70 tests**; version 0.16.0 build 32.
+
 ## [0.15.0] — 2026-12-31 — Developer Hub, CLI doctor/ports, safe project cleanup
 - **Core `DeveloperTools`:** `ToolchainScanner` (Xcode/Swift/Node/npm/pnpm/yarn/bun/Python/Homebrew/Git/Ruby/Go/Cargo/Java versions via fixed commands with timeout), `PortScanner` (read-only `lsof -Fpucn`, protected-process flags), `ProjectCleanupScanner` (git-aware candidates: node_modules/.next/.turbo/.nuxt/.svelte-kit/dist/build/.dart_tool/Pods/target/__pycache__/.pytest_cache; validated Quarantine move), `CrashLogScanner` (DiagnosticReports).
 - **Developer Hub** inside the Developer page: Toolchain / Ports / Projects / Logs tabs; port terminate with confirmation (non-protected only, audited); project cache selection + Quarantine with confirmation and audited `project.quarantine`; crash reports open/reveal.

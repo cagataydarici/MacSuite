@@ -8,9 +8,18 @@ private enum MonitorTab: String, Hashable {
     case maintenance
 }
 
+private enum ProcessDisplayMode: String, Hashable {
+    case list
+    case groups
+    case tree
+}
+
 struct ProcessesView: View {
     @EnvironmentObject private var model: AppModel
     @State private var tab: MonitorTab = .processes
+    @State private var displayMode: ProcessDisplayMode = .list
+    @State private var collapsedFamilies: Set<String> = []
+    @State private var collapsedPIDs: Set<Int32> = []
 
     var body: some View {
         ScrollView {
@@ -86,6 +95,17 @@ struct ProcessesView: View {
             .padding(.vertical, 7)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
 
+            GlassSegmentedControl(
+                options: [
+                    (L("Liste", "List"), ProcessDisplayMode.list),
+                    (L("Gruplar", "Groups"), ProcessDisplayMode.groups),
+                    (L("Ağaç", "Tree"), ProcessDisplayMode.tree)
+                ],
+                selection: $displayMode,
+                tint: BrandPalette.cool
+            )
+            .help(L("Liste, komut ailesine göre gruplar veya ebeveyn/alt süreç ağacı", "List, grouped by command family, or parent/child process tree"))
+
             Picker("Sırala", selection: $model.processSort) {
                 ForEach(ProcessSortOrder.allCases) { order in
                     Text(order.title).tag(order)
@@ -120,25 +140,152 @@ struct ProcessesView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 40)
             } else {
-                LazyVStack(spacing: 0) {
-                    ForEach(model.filteredProcesses) { process in
-                        ProcessRow(process: process)
-                        Divider().padding(.leading, 16)
+                switch displayMode {
+                case .list:
+                    LazyVStack(spacing: 0) {
+                        ForEach(model.filteredProcesses) { process in
+                            ProcessRow(process: process)
+                            Divider().padding(.leading, 16)
+                        }
+                    }
+                case .groups:
+                    let groups = ProcessGrouper.groups(from: model.filteredProcesses)
+                    LazyVStack(spacing: 0) {
+                        ForEach(groups) { group in
+                            groupHeader(group)
+                            if !collapsedFamilies.contains(group.id) {
+                                ForEach(group.processes) { process in
+                                    ProcessRow(process: process, indent: 16)
+                                    Divider().padding(.leading, 32)
+                                }
+                            }
+                            Divider().padding(.leading, 16)
+                        }
+                    }
+                case .tree:
+                    let items = ProcessTree.visibleItems(
+                        ProcessTree.flatten(model.filteredProcesses),
+                        collapsed: collapsedPIDs
+                    )
+                    LazyVStack(spacing: 0) {
+                        ForEach(items) { item in
+                            ProcessRow(
+                                process: item.process,
+                                indent: CGFloat(item.depth) * 16,
+                                childCount: item.childCount,
+                                isCollapsed: collapsedPIDs.contains(item.process.pid),
+                                onToggleCollapse: item.childCount > 0 ? { togglePID(item.process.pid) } : nil
+                            )
+                            Divider().padding(.leading, 16)
+                        }
                     }
                 }
             }
         }
         .glassCard()
     }
+
+    private func togglePID(_ pid: Int32) {
+        withAnimation(.easeInOut(duration: 0.16)) {
+            if collapsedPIDs.contains(pid) {
+                collapsedPIDs.remove(pid)
+            } else {
+                collapsedPIDs.insert(pid)
+            }
+        }
+    }
+
+    private func groupHeader(_ group: ProcessGroup) -> some View {
+        let isCollapsed = collapsedFamilies.contains(group.id)
+        return Button {
+            withAnimation(.easeInOut(duration: 0.18)) {
+                if isCollapsed {
+                    collapsedFamilies.remove(group.id)
+                } else {
+                    collapsedFamilies.insert(group.id)
+                }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                HStack(spacing: 7) {
+                    Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 14)
+                    Image(systemName: group.family.systemImage)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: 18)
+                    Text(group.family.title)
+                        .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                    Text("\(group.count)")
+                        .font(.system(size: 9.5, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1.5)
+                        .background(Color.white.opacity(0.08), in: Capsule())
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(L("\(group.count) süreç", "\(group.count) procs"))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(width: 70, alignment: .leading)
+
+                Text("—")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 54, alignment: .trailing)
+
+                Text(String(format: "%.1f%%", group.totalCPU))
+                    .font(.system(size: 12, weight: .bold).monospacedDigit())
+                    .foregroundStyle(group.totalCPU >= 50 ? Palette.warning : Color.primary)
+                    .frame(width: 64, alignment: .trailing)
+
+                Text(ByteFormatter.string(group.totalMemoryBytes))
+                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(width: 76, alignment: .trailing)
+
+                Color.clear.frame(width: 128, height: 1)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 7)
+            .contentShape(Rectangle())
+            .background(Palette.accent.opacity(0.055))
+        }
+        .buttonStyle(.plain)
+        .help(isCollapsed ? L("Grubu aç", "Expand group") : L("Grubu kapat", "Collapse group"))
+    }
 }
 
 struct ProcessRow: View {
     @EnvironmentObject private var model: AppModel
     let process: RunningProcess
+    var indent: CGFloat = 0
+    var childCount: Int = 0
+    var isCollapsed: Bool = false
+    var onToggleCollapse: (() -> Void)? = nil
     @State private var isHovering = false
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
+            if indent > 0 {
+                Color.clear.frame(width: indent, height: 1)
+            }
+            if childCount > 0, let onToggleCollapse {
+                Button(action: onToggleCollapse) {
+                    Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 16, height: 16)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(isCollapsed ? L("Alt süreçleri göster", "Show child processes") : L("Alt süreçleri gizle", "Hide child processes"))
+            } else if indent > 0 {
+                Color.clear.frame(width: 16, height: 1)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(process.name)
@@ -151,7 +298,7 @@ struct ProcessRow: View {
                             .help(process.protectionReason ?? "Korumalı işlem")
                     }
                 }
-                Text("PID \(process.pid) · \(process.state)\(process.path.isEmpty ? "" : " · " + process.path)")
+                Text("PID \(process.pid) · \(process.state)\(childCount > 0 ? " · " + L("\(childCount) alt süreç", "\(childCount) children") : "")\(process.path.isEmpty ? "" : " · " + process.path)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

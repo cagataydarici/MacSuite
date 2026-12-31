@@ -394,28 +394,13 @@ func runHistory(_ args: CLIArguments) {
 // MARK: - Developer commands
 
 func runDoctor(_ args: CLIArguments) {
-    struct CacheEntry: Encodable { let name: String; let path: String; let bytes: Int64 }
     struct DoctorReport: Encodable {
         let generatedAt: Date
         let toolchain: [ToolchainEntry]
-        let developerCaches: [CacheEntry]
+        let developerCaches: [DeveloperCacheEntry]
         let totalCacheBytes: Int64
     }
-    let home = FileManager.default.homeDirectoryForCurrentUser
-    let roots: [(String, String)] = [
-        ("Xcode DerivedData", "Library/Developer/Xcode/DerivedData"),
-        ("npm cache", ".npm/_cacache"),
-        ("Gradle caches", ".gradle/caches"),
-        ("Maven repository", ".m2/repository"),
-        ("pub cache", ".pub-cache"),
-        ("Cargo registry cache", ".cargo/registry/cache"),
-        ("Bun install cache", ".bun/install/cache")
-    ]
-    let caches: [CacheEntry] = roots.map { name, rel in
-        let url = home.appendingPathComponent(rel, isDirectory: true)
-        let bytes = FileManager.default.fileExists(atPath: url.path) ? (DiskUsage.bytes(at: url) ?? 0) : 0
-        return CacheEntry(name: name, path: "~/" + rel, bytes: bytes)
-    }
+    let caches = DeveloperCacheCatalog.scan()
     let report = DoctorReport(
         generatedAt: Date(),
         toolchain: ToolchainScanner().scan(),

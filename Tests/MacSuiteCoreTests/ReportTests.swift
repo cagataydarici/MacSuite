@@ -2,7 +2,7 @@ import XCTest
 @testable import MacSuiteCore
 
 final class ReportTests: XCTestCase {
-    private func makeInput(cleanupName: String = "eski-cache") -> ReportInput {
+    private func makeInput(cleanupName: String = "eski-cache", developer: DeveloperEnvironment? = nil) -> ReportInput {
         let memory = MemorySample(
             totalBytes: 48 * 1_073_741_824, usedBytes: 30 * 1_073_741_824, freeBytes: 4 * 1_073_741_824,
             wiredBytes: 3 * 1_073_741_824, compressedBytes: 1 * 1_073_741_824, cachedBytes: 10 * 1_073_741_824,
@@ -66,7 +66,8 @@ final class ReportTests: XCTestCase {
             startupItems: startup,
             processes: processes,
             cleanupHistory: cleanup,
-            auditLog: audit
+            auditLog: audit,
+            developerEnvironment: developer
         )
     }
 
@@ -119,6 +120,91 @@ final class ReportTests: XCTestCase {
         let formulaData = try XCTUnwrap(ReportExporter.data(for: formulaDocument, format: .csv))
         let formulaCSV = String(decoding: formulaData, as: UTF8.self)
         XCTAssertTrue(formulaCSV.contains("'=HYPERLINK"), "Formül enjeksiyonu engellenmeli")
+    }
+
+    func testDeveloperEnvironmentSectionInReport() throws {
+        let environment = DeveloperEnvironment(
+            toolchain: [
+                ToolchainEntry(id: "swift", name: "Swift", executable: "/usr/bin/swift", version: "Apple Swift 6.2.4", available: true),
+                ToolchainEntry(id: "bun", name: "Bun", executable: "/usr/bin/bun", version: "not installed", available: false)
+            ],
+            caches: [DeveloperCacheEntry(name: "npm cache", path: "~/.npm/_cacache", bytes: 2_097_152)],
+            listeningPorts: [
+                PortBinding(id: "3000-42-node", port: 3000, pid: 42, processName: "node", address: "127.0.0.1:3000", uid: 501, isProtected: false)
+            ],
+            quarantine: QuarantineSummary(itemCount: 2, totalBytes: 4_000, categories: ["Cache": 1, "Project": 1])
+        )
+        let document = ReportBuilder.build(makeInput(developer: environment), now: Date(timeIntervalSince1970: 1_800_000_000))
+
+        let jsonData = try XCTUnwrap(ReportExporter.data(for: document, format: .json))
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let decoded = try decoder.decode(ReportDocument.self, from: jsonData)
+        XCTAssertEqual(decoded.developer?.toolchain.count, 2)
+        XCTAssertEqual(decoded.developer?.toolchain.first?.version, "Apple Swift 6.2.4")
+        XCTAssertEqual(decoded.developer?.toolchain.last?.available, false)
+        XCTAssertEqual(decoded.developer?.caches.first?.path, "~/.npm/_cacache")
+        XCTAssertEqual(decoded.developer?.totalCacheBytes, 2_097_152)
+        XCTAssertEqual(decoded.developer?.listeningPorts.first?.port, 3000)
+        XCTAssertEqual(decoded.developer?.quarantine.itemCount, 2)
+        XCTAssertEqual(decoded.developer?.quarantine.categories["Project"], 1)
+
+        let csv = String(decoding: try XCTUnwrap(ReportExporter.data(for: document, format: .csv)), as: UTF8.self)
+        XCTAssertTrue(csv.contains("Geliştirici Ortamı,Swift,Apple Swift 6.2.4"))
+        XCTAssertTrue(csv.contains("Geliştirici Ortamı,Bun,yüklü değil"))
+        XCTAssertTrue(csv.contains("Geliştirici Önbellekleri,Toplam,2.0 MB"))
+        XCTAssertTrue(csv.contains("Geliştirici Önbellekleri,npm cache,2.0 MB,~/.npm/_cacache"))
+        XCTAssertTrue(csv.contains("Dinleyen Portlar,:3000,node (PID 42),127.0.0.1:3000"))
+        XCTAssertTrue(csv.contains("Karantina,Özet,2 öğe,"))
+
+        let html = String(decoding: try XCTUnwrap(ReportExporter.data(for: document, format: .html)), as: UTF8.self)
+        XCTAssertTrue(html.contains("Geliştirici Ortamı"))
+        XCTAssertTrue(html.contains("Apple Swift 6.2.4"))
+        XCTAssertTrue(html.contains("Geliştirici Önbellekleri"))
+        XCTAssertTrue(html.contains("Dinleyen Portlar"))
+        XCTAssertTrue(html.contains(":3000"))
+        XCTAssertTrue(html.contains("Karantina: 2 öğe"))
+        XCTAssertTrue(html.contains("Project: 1"))
+
+        // Without developer data the section is omitted entirely (reports stay backwards compatible).
+        let plain = ReportBuilder.build(makeInput(), now: Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertNil(plain.developer)
+        let plainCSV = String(decoding: try XCTUnwrap(ReportExporter.data(for: plain, format: .csv)), as: UTF8.self)
+        XCTAssertFalse(plainCSV.contains("Geliştirici Ortamı"))
+    }
+
+    func testBugReportMarkdownIsCompactAndOmitsSensitiveDetails() throws {
+        let environment = DeveloperEnvironment(
+            toolchain: [
+                ToolchainEntry(id: "swift", name: "Swift", executable: "/Users/test/.swiftpm/bin/swift", version: "Apple Swift 6.2.4", available: true),
+                ToolchainEntry(id: "xcode", name: "Xcode | Dev", executable: "/usr/bin/xcode-select", version: "/Applications/Xcode.app/Contents/Developer", available: true)
+            ],
+            caches: [DeveloperCacheEntry(name: "npm cache", path: "~/.npm/_cacache", bytes: 2_097_152)],
+            listeningPorts: [
+                PortBinding(id: "3000-42-node", port: 3000, pid: 42, processName: "node", address: "127.0.0.1:3000", uid: 501, isProtected: false),
+                PortBinding(id: "7000-1-launchd", port: 7000, pid: 1, processName: "launchd", address: "*:7000", uid: 0, isProtected: true)
+            ],
+            quarantine: QuarantineSummary(itemCount: 2, totalBytes: 4_000, categories: ["Cache": 1, "Project": 1])
+        )
+        let document = ReportBuilder.build(makeInput(developer: environment), now: Date(timeIntervalSince1970: 1_800_000_000))
+        let markdown = BugReportFormatter.markdown(for: document)
+
+        XCTAssertTrue(markdown.hasPrefix("## MacSuite bug report"))
+        XCTAssertTrue(markdown.contains("- **App:** MacSuite 9.9.9"))
+        XCTAssertTrue(markdown.contains("- **System:** TestMac1,1 · macOS 15.7.5 (24G624) · Intel (x86_64)"))
+        XCTAssertTrue(markdown.contains("| Swift | Apple Swift 6.2.4 |"))
+        XCTAssertTrue(markdown.contains("| Xcode \\| Dev |"), "Pipes in table cells must be escaped")
+        XCTAssertTrue(markdown.contains("**Developer caches:** 2.0 MB total — npm cache 2.0 MB"))
+        XCTAssertTrue(markdown.contains("**Listening ports:** :3000 node (PID 42) · :7000 launchd (PID 1) [protected]"))
+        XCTAssertTrue(markdown.contains("**Quarantine:** 2 item(s) · 3.9 KB — Cache: 1, Project: 1"))
+        XCTAssertTrue(markdown.contains("| heavy (PID 102) | 75.0% | 477 MB |"))
+        XCTAssertTrue(markdown.contains("### Security warnings"))
+        XCTAssertTrue(markdown.contains("- FileVault: Dikkat"))
+        XCTAssertFalse(markdown.contains("- Gatekeeper:"), "Passing checks are not listed as warnings")
+        XCTAssertFalse(markdown.contains("/Users/test"), "Usernames and file paths must not leak into the bug report")
+        XCTAssertFalse(markdown.contains("~/.npm/_cacache"), "Cache paths are excluded")
+        XCTAssertFalse(markdown.contains("buyuk.dmg"), "Large file names are excluded")
+        XCTAssertFalse(markdown.contains("eski-cache"), "Cleanup history names are excluded")
     }
 
     func testHTMLExportEscapesUntrustedText() throws {

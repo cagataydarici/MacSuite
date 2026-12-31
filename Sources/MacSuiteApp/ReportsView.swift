@@ -110,6 +110,16 @@ struct ReportsView: View {
             )
             Divider()
             sectionRow(
+                icon: "hammer.fill", tint: BrandPalette.amber,
+                title: L("Geliştirici Ortamı", "Developer Environment"),
+                detail: L(
+                    "Toolchain sürümleri, dinleyen portlar, geliştirici önbellekleri ve karantina özeti — dışa aktarırken toplanır",
+                    "Toolchain versions, listening ports, developer caches and quarantine summary — collected at export"
+                ),
+                ready: true
+            )
+            Divider()
+            sectionRow(
                 icon: "clock.arrow.circlepath", tint: BrandPalette.success,
                 title: "Temizlik Geçmişi",
                 detail: "\(model.history.count) kayıt",
@@ -163,6 +173,14 @@ struct ReportsView: View {
                 exportButton("JSON Dışa Aktar", format: .json, icon: "curlybraces", prominent: false)
                 exportButton("CSV Dışa Aktar", format: .csv, icon: "tablecells", prominent: false)
                 exportButton("HTML Raporu Dışa Aktar", format: .html, icon: "globe", prominent: true)
+                Button {
+                    model.copyBugReport()
+                } label: {
+                    Label("Hata Raporu Kopyala", systemImage: "doc.on.clipboard")
+                }
+                .controlSize(.large)
+                .buttonStyle(.bordered)
+                .help("GitHub issue'ya yapıştırılacak kısa Markdown özeti panoya kopyalar (kullanıcı adı ve dosya yolları hariç)")
                 Spacer()
                 if model.isExportingReport {
                     ProgressView()

@@ -1,6 +1,6 @@
 # MacSuite — Project Overview
 
-**Version:** 0.14.2 · **License:** MIT · **Platform:** macOS 13+ (tested on macOS 15.7.5, Intel iMac20,2) · **Language:** Swift 6.2.4 / SwiftUI / AppKit / Charts · **Dependencies:** none
+**Version:** 0.16.0 · **License:** MIT · **Platform:** macOS 13+ (tested on macOS 15.7.5, Intel iMac20,2) · **Language:** Swift 6.2.4 / SwiftUI / AppKit / Charts · **Dependencies:** none
 
 MacSuite is an open-source, free, offline alternative to CleanMyMac-style utilities. It combines safe cleaning, recoverable Quarantine, Smart Scan with recommendations, duplicate/similar photo detection, storage visualization, app uninstaller, startup manager, system monitoring, maintenance checks, privacy-safe browser cache cleanup and reporting in a polished native macOS app.
 
@@ -21,7 +21,8 @@ MacSuite is an open-source, free, offline alternative to CleanMyMac-style utilit
 - **Storage:** staged progress/cancel, Canvas Treemap, large files, per-category inspection.
 - **System tools:** Process/Memory/Maintenance tabs, startup manager with load score and BTM settings link, app uninstaller with scope preview, partial privacy center limited to browser caches.
 - **Settings:** five themes + accent color, appearance/language/view mode, sampling interval, menu-bar-only mode, launch at login, excluded folders, cleanup summary preference, quarantine toggles, diagnostics.
-- **Distribution:** ad-hoc `.app`/`.dmg` scripts, optional Developer ID signing and notarization pipeline (`scripts/notarize.sh`), `scripts/qa-smoke.sh`, 60 unit tests.
+- **Developer tools:** Developer Hub (toolchain, ports, project cache cleanup, crash logs), CLI `doctor`/`ports`, process family grouping + child tree, report Developer Environment section and bug-report clipboard summary.
+- **Distribution:** ad-hoc `.app`/`.dmg` scripts, optional Developer ID signing and notarization pipeline (`scripts/notarize.sh`), `scripts/qa-smoke.sh`, 70 unit tests.
 
 ## Documentation
 

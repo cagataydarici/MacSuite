@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SwiftUI
 import MacSuiteCore
@@ -1113,7 +1114,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.15.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.16.0"
     }
 
     func refreshAuditLog() {
@@ -1146,6 +1147,7 @@ final class AppModel: ObservableObject {
             var input = baseInput
             if input.hardware == nil { input.hardware = HardwareDiagnostics().report() }
             if input.securityChecks.isEmpty { input.securityChecks = SecurityAuditor().run() }
+            if input.developerEnvironment == nil { input.developerEnvironment = DeveloperEnvironment.collect() }
             let document = ReportBuilder.build(input, now: Date())
             let outcome: (error: String?, bytes: Int)
             if let data = ReportExporter.data(for: document, format: format) {
@@ -1173,6 +1175,33 @@ final class AppModel: ObservableObject {
                 } else {
                     self.operationMessage = "Rapor kaydedildi: \(url.path) (\(ByteFormatter.string(Int64(outcome.bytes))))"
                 }
+                self.showOperationMessage = true
+            }
+        }
+    }
+
+    /// Builds a compact Markdown bug report (with static, port and cache data) and copies it to the clipboard.
+    func copyBugReport() {
+        let baseInput = makeReportInput()
+        Task.detached(priority: .userInitiated) { [weak self] in
+            var input = baseInput
+            if input.hardware == nil { input.hardware = HardwareDiagnostics().report() }
+            if input.securityChecks.isEmpty { input.securityChecks = SecurityAuditor().run() }
+            if input.developerEnvironment == nil { input.developerEnvironment = DeveloperEnvironment.collect() }
+            let document = ReportBuilder.build(input, now: Date())
+            let markdown = BugReportFormatter.markdown(for: document)
+            AuditLog().append(AuditRecord(
+                operation: "report.copy_bug_report",
+                detail: "Markdown bug report summary copied to clipboard",
+                success: true,
+                bytes: Int64(markdown.utf8.count)
+            ))
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(markdown, forType: .string)
+                self.refreshAuditLog()
+                self.operationMessage = "Hata raporu özeti panoya kopyalandı (\(ByteFormatter.string(Int64(markdown.utf8.count))))."
                 self.showOperationMessage = true
             }
         }
