@@ -1,0 +1,43 @@
+name: Bug report
+description: Report something that is broken or behaving unexpectedly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please **do not include personal file paths, passwords or sensitive system information**. For security vulnerabilities, follow SECURITY.md instead of opening a public issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: macsuite-version
+    attributes:
+      label: MacSuite version
+      placeholder: "0.14.2 (build 30)"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version & Mac model
+      placeholder: "macOS 15.7.5 · iMac20,2 / Apple Silicon"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Optional. Redact personal information before sharing.
+      render: text

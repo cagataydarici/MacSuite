@@ -12,3 +12,9 @@ xcuserdata/
 
 # Geçici / log dosyaları
 *.log
+
+# IDE / araçlar
+.vscode/
+.idea/
+*.xcresult
+*.dmg

@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a new feature or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What problem would this solve for you?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it work? Keep MacSuite's safety and privacy principles in mind.
+    validations:
+      required: true
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Safety & privacy checklist
+      options:
+        - label: This feature uses only real macOS data (no fake metrics or simulated results)
+        - label: This feature works offline and requires no telemetry or paid APIs
+        - label: Destructive operations require explicit user confirmation and do not bypass macOS security

@@ -1,6 +1,14 @@
 # MacSuite — macOS Ultimate System Suite
 
-Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Platform: macOS 13+](https://img.shields.io/badge/Platform-macOS%2013%2B-black.svg)](#)
+[![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-orange.svg)](Package.swift)
+[![CI](https://github.com/cagataydarici/MacSuite/actions/workflows/ci.yml/badge.svg)](https://github.com/cagataydarici/MacSuite/actions/workflows/ci.yml)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](Package.swift)
+
+Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren **açık kaynaklı, ücretsiz** sistem yönetim paketi. Sıfır dış bağımlılık, çevrimdışı çalışma, telemetri yok.
+
+> **English:** MacSuite is an open-source, free alternative to CleanMyMac-style utilities for macOS. It combines safe cleaning (with recoverable Quarantine), Smart Scan, duplicate/similar photo detection, storage Treemap, app uninstaller, startup manager, system monitor, maintenance checks and local reports — built with Swift, SwiftUI, Charts and AppKit with **zero third-party dependencies**, **no telemetry** and **no network access**. Safety first: no silent deletion, no privilege escalation, no TCC/SIP bypass. See [SECURITY.md](SECURITY.md) for the exact scope.
 
 Sürüm: **0.14.2 (Yüksek CPU düzeltmesi + vurgu rengi + Akıllı Taraç Sonuç Ekranı + Liquid Glass + 5 tema)** · Swift 6.2.4 / SwiftUI / Charts / AppKit · macOS 13+ (test: macOS 15.7.5, Intel iMac20,2)
 
@@ -92,6 +100,14 @@ swift run temizmac history --limit 10
 ```
 
 Seçenekler: `--category cache|log|developer|trash`, `--min-size <MB>`, `--older-than <gün>`, `--match <metin>`, `--dry-run`, `--yes`, `--permanent`, `--quarantine`, `--json`, `--limit <n>`.
+
+## Katkıda Bulunma
+
+Katkılar memnuniyetle karşılanır! Lütfen [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ve [SECURITY.md](SECURITY.md) dosyalarını okuyun. Hata bildirimleri ve özellik önerileri için GitHub issue şablonlarını kullanabilirsiniz.
+
+## Lisans
+
+Bu proje **MIT Lisansı** altında açık kaynak olarak yayınlanmıştır — ayrıntılar için [LICENSE](LICENSE) dosyasına bakın. Ticari kullanım, değiştirme ve dağıtım serbesttir; lütfen telif hakkı ve lisans bildirimini koruyun.
 
 ## Dokümanlar
 

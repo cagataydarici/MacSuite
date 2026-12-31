@@ -1,5 +1,8 @@
 # MacSuite — Güvenlik ve Gizlilik
 
+> **Vulnerability reporting (open source):** Please report security issues privately via GitHub's **Report a vulnerability** (Security Advisories) feature on this repository rather than opening a public issue. Include the affected version, reproduction steps and potential impact. Do not include real user data, passwords or tokens in reports. This is a local, offline utility with no network code, so the attack surface is limited to local file handling, command execution with fixed paths, and macOS permission boundaries.
+
+
 ## 1. Temel İlkeler
 - Uygulama **kullanıcı yetkisiyle** çalışır; sürekli root/daemon yoktur.
 - **TCC, SIP veya Gatekeeper aşılmaya çalışılmaz**; kapatılması önerilmez. Erişilemeyen veri "erişim yok" olarak raporlanır.

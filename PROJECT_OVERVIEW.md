@@ -1,7 +1,6 @@
 # MacSuite — macOS Ultimate System Suite
 
 **Sürüm:** 0.14.2 (Yüksek CPU düzeltmesi + vurgu rengi + Akıllı Taraç Sonuç Ekranı + Liquid Glass + 5 tema) · **Tarih:** 31.12.2026
-**Konum:** `/Users/cagatay/Documents/Varsayılan Proje`
 
 Temizlik, disk analizi, işlem yönetimi, donanım izleme, güvenlik denetimi ve uygulama kaldırmayı tek bir yerel, native macOS uygulamasında birleştiren kişisel sistem yönetim paketi. Abonelik, lisans kilidi, reklam, telemetri veya ücretli API yoktur; tamamı çevrimdışı çalışır.
 
