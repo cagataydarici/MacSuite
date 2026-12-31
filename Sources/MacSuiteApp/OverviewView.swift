@@ -1,4 +1,5 @@
 import Charts
+import Darwin
 import SwiftUI
 import MacSuiteCore
 
@@ -1149,9 +1150,11 @@ struct HealthTickRing: View {
             let active = index < activeTicks
             let length: CGFloat = index % 6 == 0 ? 8 : 5
             let radius: CGFloat = canvasSize.width / 2 - length / 2 - 2
-            let radians = (angle - 90) * .pi / 180
-            let inner = CGPoint(x: center.x + cos(radians) * (radius - length / 2), y: center.y + sin(radians) * (radius - length / 2))
-            let outer = CGPoint(x: center.x + cos(radians) * (radius + length / 2), y: center.y + sin(radians) * (radius + length / 2))
+            let radians: Double = (angle - 90.0) * Double.pi / 180.0
+            let dx: CGFloat = CGFloat(Darwin.cos(radians))
+            let dy: CGFloat = CGFloat(Darwin.sin(radians))
+            let inner = CGPoint(x: center.x + dx * (radius - length / 2), y: center.y + dy * (radius - length / 2))
+            let outer = CGPoint(x: center.x + dx * (radius + length / 2), y: center.y + dy * (radius + length / 2))
             var path = Path()
             path.move(to: inner)
             path.addLine(to: outer)
