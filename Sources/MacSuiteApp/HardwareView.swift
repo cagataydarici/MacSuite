@@ -17,15 +17,15 @@ struct HardwareView: View {
                         spacing: 14
                     ) {
                         InfoCard(
-                            title: "Sistem",
+                            title: L("Sistem", "System"),
                             icon: "desktopcomputer",
                             tint: BrandPalette.indigo,
                             rows: [
                                 ("Model", report.system.hardwareModel),
                                 ("macOS", "\(report.system.macOSVersion) (\(report.system.buildNumber))"),
-                                ("Mimari", report.system.architecture),
-                                ("Çalışma süresi", formatUptime(report.system.uptime)),
-                                ("Yük ortalaması", report.system.loadAverage.map { String(format: "%.2f", $0) }.joined(separator: " · "))
+                                (L("Mimari", "Architecture"), report.system.architecture),
+                                (L("Çalışma süresi", "Uptime"), formatUptime(report.system.uptime)),
+                                (L("Yük ortalaması", "Load average"), report.system.loadAverage.map { String(format: "%.2f", $0) }.joined(separator: " · "))
                             ]
                         )
 
@@ -35,20 +35,20 @@ struct HardwareView: View {
                             tint: BrandPalette.teal,
                             rows: [
                                 ("Model", report.system.cpuModel),
-                                ("Çekirdek", "\(report.system.physicalCores) fiziksel · \(report.system.logicalCores) mantıksal"),
-                                ("Anlık kullanım", model.snapshot.map { String(format: "%.0f%%", $0.cpu.total) } ?? "—")
+                                (L("Çekirdek", "Cores"), L("\(report.system.physicalCores) fiziksel · \(report.system.logicalCores) mantıksal", "\(report.system.physicalCores) physical · \(report.system.logicalCores) logical")),
+                                (L("Anlık kullanım", "Current usage"), model.snapshot.map { String(format: "%.0f%%", $0.cpu.total) } ?? "—")
                             ]
                         )
 
                         InfoCard(
-                            title: "Bellek",
+                            title: L("Bellek", "Memory"),
                             icon: "memorychip",
                             tint: BrandPalette.blue,
                             rows: [
-                                ("Toplam", ByteFormatter.string(report.system.totalMemoryBytes)),
-                                ("Kullanılan", model.snapshot.map { ByteFormatter.string($0.memory.usedBytes) } ?? "—"),
-                                ("Boş", model.snapshot.map { ByteFormatter.string($0.memory.freeBytes) } ?? "—"),
-                                ("Bellek tipi / frekans", "sysctl ile erişilemiyor (API kısıtı)")
+                                (L("Toplam", "Total"), ByteFormatter.string(report.system.totalMemoryBytes)),
+                                (L("Kullanılan", "Used"), model.snapshot.map { ByteFormatter.string($0.memory.usedBytes) } ?? "—"),
+                                (L("Boş", "Free"), model.snapshot.map { ByteFormatter.string($0.memory.freeBytes) } ?? "—"),
+                                (L("Bellek tipi / frekans", "Memory type / frequency"), L("sysctl ile erişilemiyor (API kısıtı)", "not accessible via sysctl (API limitation)"))
                             ]
                         )
 
@@ -57,30 +57,30 @@ struct HardwareView: View {
                             icon: "display",
                             tint: BrandPalette.pink,
                             rows: [
-                                ("Model", report.gpuName ?? "Algılanmadı"),
+                                ("Model", report.gpuName ?? L("Algılanmadı", "Not detected")),
                                 ("VRAM", report.gpuVRAM ?? "—"),
-                                ("Metal desteği", report.gpuMetal ?? "—"),
-                                ("Kullanım", "Desteklenmiyor (Intel/AMD genel API kısıtı)")
+                                (L("Metal desteği", "Metal support"), report.gpuMetal ?? "—"),
+                                (L("Kullanım", "Usage"), L("Desteklenmiyor (Intel/AMD genel API kısıtı)", "Unsupported (Intel/AMD public API limitation)"))
                             ]
                         )
 
                         InfoCard(
-                            title: "Disk",
+                            title: L("Disk", "Disk"),
                             icon: "internaldrive",
                             tint: BrandPalette.amber,
                             rows: [
-                                ("Aygıt", report.disk.deviceIdentifier ?? "—"),
+                                (L("Aygıt", "Device"), report.disk.deviceIdentifier ?? "—"),
                                 ("Model", report.disk.model ?? "—"),
-                                ("Kapasite", report.disk.totalBytes.map { ByteFormatter.string($0) } ?? "—"),
-                                ("SMART", report.disk.smartStatus ?? "Bilinmiyor"),
-                                ("SSD", report.disk.isSolidState.map { $0 ? "Evet" : "Hayır" } ?? "—"),
-                                ("Veri yolu", report.disk.busProtocol ?? "—"),
-                                ("Dahili", report.disk.isInternal.map { $0 ? "Evet" : "Hayır" } ?? "—")
+                                (L("Kapasite", "Capacity"), report.disk.totalBytes.map { ByteFormatter.string($0) } ?? "—"),
+                                ("SMART", report.disk.smartStatus ?? L("Bilinmiyor", "Unknown")),
+                                ("SSD", report.disk.isSolidState.map { $0 ? L("Evet", "Yes") : L("Hayır", "No") } ?? "—"),
+                                (L("Veri yolu", "Bus"), report.disk.busProtocol ?? "—"),
+                                (L("Dahili", "Internal"), report.disk.isInternal.map { $0 ? L("Evet", "Yes") : L("Hayır", "No") } ?? "—")
                             ]
                         )
 
                         InfoCard(
-                            title: "Pil & Ekranlar",
+                            title: L("Pil & Ekranlar", "Battery & Displays"),
                             icon: "battery.75percent",
                             tint: BrandPalette.success,
                             rows: batteryRows(report) + displayRows(report)
@@ -91,7 +91,7 @@ struct HardwareView: View {
                 } else {
                     VStack(spacing: 10) {
                         ProgressView()
-                        Text("Donanım bilgileri toplanıyor…")
+                        Text(L("Donanım bilgileri toplanıyor…", "Collecting hardware information…"))
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
@@ -118,27 +118,27 @@ struct HardwareView: View {
 
     private func batteryRows(_ report: HardwareReport) -> [(String, String)] {
         guard let battery = report.battery else {
-            return [("Pil", "Algılanmadı (masaüstü Mac · AC güç)")]
+            return [(L("Pil", "Battery"), L("Algılanmadı (masaüstü Mac · AC güç)", "Not detected (desktop Mac · AC power)"))]
         }
         var rows: [(String, String)] = [
-            ("Şarj", "\(battery.currentCapacityPercent.map { "%" + String(format: "%.0f", $0) } ?? "—")\(battery.isCharging ? " · şarj oluyor" : "")"),
-            ("Sağlık", battery.healthPercent.map { "%" + String(format: "%.0f", $0) } ?? "—"),
-            ("Döngü", battery.cycleCount.map { "\($0)" } ?? "—")
+            (L("Şarj", "Charge"), "\(battery.currentCapacityPercent.map { "%" + String(format: "%.0f", $0) } ?? "—")\(battery.isCharging ? L(" · şarj oluyor", " · charging") : "")"),
+            (L("Sağlık", "Health"), battery.healthPercent.map { "%" + String(format: "%.0f", $0) } ?? "—"),
+            (L("Döngü", "Cycles"), battery.cycleCount.map { "\($0)" } ?? "—")
         ]
-        rows.append(("Güç", battery.isPluggedIn ? "Fişe takılı" : "Pil ile çalışıyor"))
+        rows.append((L("Güç", "Power"), battery.isPluggedIn ? L("Fişe takılı", "Plugged in") : L("Pil ile çalışıyor", "Running on battery")))
         return rows
     }
 
     private func displayRows(_ report: HardwareReport) -> [(String, String)] {
-        guard !report.displays.isEmpty else { return [("Ekran", "Algılanmadı")] }
+        guard !report.displays.isEmpty else { return [(L("Ekran", "Display"), L("Algılanmadı", "Not detected"))] }
         return report.displays.enumerated().map { index, display in
-            ("Ekran \(index + 1)", "\(display.name) · \(display.resolution)\(display.isMain ? " · ana ekran" : "")")
+            (L("Ekran \(index + 1)", "Display \(index + 1)"), "\(display.name) · \(display.resolution)\(display.isMain ? L(" · ana ekran", " · main display") : "")")
         }
     }
 
     private func sensorsCard(_ report: HardwareReport) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Label("Sensörler", systemImage: "thermometer.medium")
+            Label(L("Sensörler", "Sensors"), systemImage: "thermometer.medium")
                 .font(.headline)
                 .padding(.bottom, 8)
 
@@ -153,7 +153,7 @@ struct HardwareView: View {
                     }
                     Spacer()
                     Badge(
-                        text: sensor.isAvailable ? sensor.value : "Desteklenmiyor",
+                        text: sensor.isAvailable ? sensor.value : L("Desteklenmiyor", "Unsupported"),
                         systemImage: sensor.isAvailable ? "checkmark.circle.fill" : "xmark.circle.fill",
                         tint: sensor.isAvailable ? BrandPalette.success : .secondary
                     )

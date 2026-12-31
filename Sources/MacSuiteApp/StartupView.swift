@@ -12,10 +12,10 @@ private enum StartupFilter: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .all: return "Tümü"
-        case .user: return "Kullanıcı Ajanları"
-        case .system: return "Sistem"
-        case .background: return "Giriş / Arka Plan"
+        case .all: return L("Tümü", "All")
+        case .user: return L("Kullanıcı Ajanları", "User Agents")
+        case .system: return L("Sistem", "System")
+        case .background: return L("Giriş / Arka Plan", "Login / Background")
         }
     }
 }
@@ -35,7 +35,7 @@ struct StartupView: View {
                     controls
                     listCard(result)
                     Label(
-                        "Kullanıcı ajanları güvenli ve geri alınabilir biçimde açılıp kapatılabilir: devre dışı bırakılan plist `~/Library/Application Support/MacSuite/DisabledLaunchAgents` klasörüne taşınır. /Library ve Apple öğeleri salt okunurdur; Apple sistem öğeleri korunur.",
+                        L("Kullanıcı ajanları güvenli ve geri alınabilir biçimde açılıp kapatılabilir: devre dışı bırakılan plist `~/Library/Application Support/MacSuite/DisabledLaunchAgents` klasörüne taşınır. /Library ve Apple öğeleri salt okunurdur; Apple sistem öğeleri korunur.", "User agents can be toggled safely and reversibly: a disabled plist moves to `~/Library/Application Support/MacSuite/DisabledLaunchAgents`. /Library and Apple items are read-only; Apple system items are protected."),
                         systemImage: "info.circle"
                     )
                     .font(.caption)
@@ -44,7 +44,7 @@ struct StartupView: View {
                 } else if model.isLoadingStartup {
                     loadingCard
                 } else {
-                    Text("Henüz taranmadı.").foregroundStyle(.secondary)
+                    Text(L("Henüz taranmadı.", "Not scanned yet.")).foregroundStyle(.secondary)
                 }
             }
             .padding(24)
@@ -52,14 +52,14 @@ struct StartupView: View {
         .background { AppBackdrop() }
         .task { model.loadStartup() }
         .alert(
-            model.startupToggleRequest?.enable == true ? "Başlangıç öğesi etkinleştirilsin mi?" : "Başlangıç öğesi devre dışı bırakılsın mı?",
+            model.startupToggleRequest?.enable == true ? L("Başlangıç öğesi etkinleştirilsin mi?", "Enable startup item?") : L("Başlangıç öğesi devre dışı bırakılsın mı?", "Disable startup item?"),
             isPresented: $model.showStartupConfirmation,
             presenting: model.startupToggleRequest
         ) { request in
-            Button("Vazgeç", role: .cancel) {
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {
                 model.startupToggleRequest = nil
             }
-            Button(request.enable ? "Etkinleştir" : "Devre Dışı Bırak", role: request.enable ? nil : .destructive) {
+            Button(request.enable ? L("Etkinleştir", "Enable") : L("Devre Dışı Bırak", "Disable"), role: request.enable ? nil : .destructive) {
                 model.confirmStartupToggle()
             }
         } message: { request in
@@ -95,7 +95,7 @@ struct StartupView: View {
     private var loadingCard: some View {
         VStack(spacing: 10) {
             ProgressView()
-            Text("Başlangıç öğeleri, imzalar ve yükleme durumu taranıyor…")
+            Text(L("Başlangıç öğeleri, imzalar ve yükleme durumu taranıyor…", "Scanning startup items, signatures and load state…"))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
@@ -106,23 +106,23 @@ struct StartupView: View {
     private func summary(_ result: StartupScanResult) -> some View {
         HStack(spacing: 14) {
             StatCard(
-                title: "Kullanıcı Ajanları",
+                title: L("Kullanıcı Ajanları", "User Agents"),
                 value: "\(result.enabledUserAgentCount) / \(result.userAgentItems.count)",
-                subtitle: "etkin / toplam",
+                subtitle: L("etkin / toplam", "enabled / total"),
                 systemImage: "person.fill",
                 tint: BrandPalette.teal
             )
             StatCard(
-                title: "Yönetilebilir",
+                title: L("Yönetilebilir", "Manageable"),
                 value: "\(result.userManagedCount)",
-                subtitle: "MacSuite ile açılıp kapatılabilir",
+                subtitle: L("MacSuite ile açılıp kapatılabilir", "can be toggled with MacSuite"),
                 systemImage: "slider.horizontal.3",
                 tint: BrandPalette.blue
             )
             StatCard(
-                title: "Uyarı",
+                title: L("Uyarı", "Warning"),
                 value: "\(result.warningCount)",
-                subtitle: "imzasız / eksik / yayıncı bilinmiyor",
+                subtitle: L("imzasız / eksik / yayıncı bilinmiyor", "unsigned / incomplete / unknown publisher"),
                 systemImage: "exclamationmark.triangle.fill",
                 tint: result.warningCount > 0 ? BrandPalette.amber : BrandPalette.success
             )
@@ -131,7 +131,7 @@ struct StartupView: View {
 
     private var controls: some View {
         HStack(spacing: 12) {
-            Picker("Kategori", selection: $filter) {
+            Picker(L("Kategori", "Category"), selection: $filter) {
                 ForEach(StartupFilter.allCases) { item in
                     Text(item.title).tag(item)
                 }
@@ -143,7 +143,7 @@ struct StartupView: View {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                TextField("Ad, etiket veya program ara…", text: $searchText)
+                TextField(L("Ad, etiket veya program ara…", "Search name, label or program…"), text: $searchText)
                     .textFieldStyle(.plain)
                 if !searchText.isEmpty {
                     Button {
@@ -159,7 +159,7 @@ struct StartupView: View {
             .padding(.vertical, 7)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
 
-            Toggle("Apple sistem öğelerini göster", isOn: Binding(
+            Toggle(L("Apple sistem öğelerini göster", "Show Apple system items"), isOn: Binding(
                 get: { model.startupIncludeSystem },
                 set: { model.setStartupIncludeSystem($0) }
             ))
@@ -196,7 +196,7 @@ struct StartupView: View {
         let items = filteredItems(result)
         return VStack(spacing: 0) {
             if items.isEmpty {
-                Text(result.items.isEmpty ? "Başlangıç öğesi bulunamadı." : "Bu filtreye uyan öğe yok.")
+                Text(result.items.isEmpty ? L("Başlangıç öğesi bulunamadı.", "No startup items found.") : L("Bu filtreye uyan öğe yok.", "No items match this filter."))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 40)
@@ -240,9 +240,9 @@ struct StartupRow: View {
                         .padding(.vertical, 2)
                         .background(Color.primary.opacity(0.06), in: Capsule())
                     if item.isEnabled {
-                        Badge(text: item.isLoaded == true ? "Etkin · Yüklü" : "Etkin", systemImage: "checkmark.circle.fill", tint: Palette.success)
+                        Badge(text: item.isLoaded == true ? L("Etkin · Yüklü", "Enabled · Loaded") : L("Etkin", "Enabled"), systemImage: "checkmark.circle.fill", tint: Palette.success)
                     } else {
-                        Badge(text: "Devre dışı", systemImage: "pause.circle.fill", tint: .secondary)
+                        Badge(text: L("Devre dışı", "Disabled"), systemImage: "pause.circle.fill", tint: .secondary)
                     }
                     if item.risk.isWarning {
                         Badge(text: item.risk.title, systemImage: "exclamationmark.triangle.fill", tint: Palette.warning)
@@ -260,7 +260,7 @@ struct StartupRow: View {
                         Label(publisher, systemImage: "checkmark.seal")
                             .lineLimit(1)
                     } else if item.risk != .system {
-                        Label("Yayıncı bilinmiyor", systemImage: "questionmark.circle")
+                        Label(L("Yayıncı bilinmiyor", "Unknown publisher"), systemImage: "questionmark.circle")
                     }
                     if item.runAtLoad {
                         Text("RunAtLoad")
@@ -291,7 +291,7 @@ struct StartupRow: View {
                 .toggleStyle(.switch)
                 .controlSize(.small)
                 .disabled(model.isLoadingStartup)
-                .help(item.isEnabled ? "Devre dışı bırak" : "Etkinleştir")
+                .help(item.isEnabled ? L("Devre dışı bırak", "Disable") : L("Etkinleştir", "Enable"))
             } else if item.kind == .backgroundItem {
                 Button {
                     openLoginItemsSettings()

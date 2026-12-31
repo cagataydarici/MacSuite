@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import SwiftUI
 import MacSuiteCore
 
@@ -193,6 +194,35 @@ struct DuplicatesView: View {
                 .help(L("Bu boyutun altındaki dosyalar birebir kopya taramasına girmez (benzer fotoğraflar 64 KB üzeri)", "Files below this size are skipped for exact matching (similar photos above 64 KB)"))
                 .disabled(model.isScanningDuplicates)
             }
+
+            HStack(spacing: 8) {
+                Image(systemName: "photo.on.rectangle.angled")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(L("Fotoğraf benzerliği", "Photo similarity"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Picker(L("Fotoğraf benzerliği", "Photo similarity"), selection: $model.duplicateSimilarityThreshold) {
+                    Text(L("Katı · 4 bit", "Strict · 4 bits")).tag(4)
+                    Text(L("Dengeli · 8 bit", "Balanced · 8 bits")).tag(8)
+                    Text(L("Varsayılan · 10 bit", "Default · 10 bits")).tag(10)
+                    Text(L("Gevşek · 14 bit", "Loose · 14 bits")).tag(14)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(maxWidth: 420)
+                .help(L("İki fotoğrafın dHash'leri arasında izin verilen en fazla farklı bit; düşük değer daha katıdır. Değişiklik bir sonraki taramada geçerli olur.", "Maximum differing dHash bits allowed between two photos; lower is stricter. Applies to the next scan."))
+                .disabled(model.isScanningDuplicates)
+                Spacer(minLength: 4)
+                if let result = model.duplicateResult, !model.isScanningDuplicates {
+                    Text(result.similarGroups.isEmpty
+                         ? L("Son taramada benzer fotoğraf yok", "No similar photos in the last scan")
+                         : L("Son tarama: \(result.similarGroups.count) benzer fotoğraf grubu", "Last scan: \(result.similarGroups.count) similar photo group(s)"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
         }
         .padding(14)
         .glassCard(tint: BrandPalette.amber)
@@ -368,7 +398,7 @@ struct DuplicatesView: View {
 
     private var notesCard: some View {
         Label(
-            L("Yalnızca birebir aynı içerik (SHA-256) ve görsel olarak yakın fotoğraflar (64 bit dHash, ≤ 10 bit fark) listelenir; benzerlik yanlış pozitif üretebilir. Sabit bağlantılar (hard link) ek kopya sayılmaz ve taşınamaz. APFS klonları paylaşılan bloklar nedeniyle gerçek kazanımı üst sınırdan düşük gösterebilir. Karantina tercihi Ayarlar'dan değiştirilebilir.", "Only byte-identical content (SHA-256) and visually close photos (64-bit dHash, ≤ 10 bits apart) are listed; similarity can produce false positives. Hard links are not counted or moved. APFS clones may reduce actual reclaim below the upper bound. The Quarantine preference can be changed in Settings."),
+            L("Yalnızca birebir aynı içerik (SHA-256) ve görsel olarak yakın fotoğraflar (64 bit dHash, ≤ \(model.duplicateSimilarityThreshold) bit fark) listelenir; benzerlik yanlış pozitif üretebilir. Eşiği düşürmek daha katı, yükseltmek daha gevşek sonuç verir. Sabit bağlantılar (hard link) ek kopya sayılmaz ve taşınamaz. APFS klonları paylaşılan bloklar nedeniyle gerçek kazanımı üst sınırdan düşük gösterebilir. Karantina tercihi Ayarlar'dan değiştirilebilir.", "Only byte-identical content (SHA-256) and visually close photos (64-bit dHash, ≤ \(model.duplicateSimilarityThreshold) bits apart) are listed; similarity can produce false positives. A lower threshold is stricter, a higher one looser. Hard links are not counted or moved. APFS clones may reduce actual reclaim below the upper bound. The Quarantine preference can be changed in Settings."),
             systemImage: "info.circle"
         )
         .font(.caption)
@@ -393,6 +423,81 @@ struct DuplicatesView: View {
             if !panel.urls.isEmpty {
                 model.startDuplicateScan()
             }
+        }
+    }
+}
+
+// MARK: - Yerel görsel küçük resimleri (Quick Look benzeri, salt okunur)
+
+enum DuplicateThumbnailLoader {
+    private static let cache = NSCache<NSString, NSImage>()
+
+    static func isImage(_ path: String) -> Bool {
+        PerceptualHash.imageExtensions.contains((path as NSString).pathExtension.lowercased())
+    }
+
+    static func cached(path: String) -> NSImage? {
+        cache.object(forKey: path as NSString)
+    }
+
+    /// Downsampled image data (JPEG/PNG) produced off the main thread; nil for non-images or unreadable files.
+    static func loadData(path: String, maxPixel: Int = 96) -> Data? {
+        guard isImage(path),
+              let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data as CFMutableData, "public.jpeg" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(destination, cgImage, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return data as Data
+    }
+
+    static func store(_ image: NSImage, for path: String) {
+        cache.setObject(image, forKey: path as NSString)
+    }
+}
+
+struct DuplicateThumbnailView: View {
+    let path: String
+    var size: CGFloat = 36
+    @State private var image: NSImage?
+
+    private var isImage: Bool { DuplicateThumbnailLoader.isImage(path) }
+
+    var body: some View {
+        ZStack {
+            if let image {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.medium)
+                    .aspectRatio(contentMode: .fill)
+            } else {
+                Image(systemName: isImage ? "photo" : "doc.fill")
+                    .font(.system(size: size * 0.36, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: size, height: size)
+        .background(Color.white.opacity(0.06))
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+        .task(id: path) {
+            guard isImage else { return }
+            if let cached = DuplicateThumbnailLoader.cached(path: path) {
+                image = cached
+                return
+            }
+            let data = await Task.detached(priority: .utility) {
+                DuplicateThumbnailLoader.loadData(path: path)
+            }.value
+            guard !Task.isCancelled, let data, let loaded = NSImage(data: data) else { return }
+            DuplicateThumbnailLoader.store(loaded, for: path)
+            image = loaded
         }
     }
 }
@@ -442,7 +547,7 @@ struct DuplicateGroupCard: View {
             ForEach(Array(group.files.enumerated()), id: \.element.id) { index, file in
                 DuplicateFileRow(file: file, keepSuggested: file.id == keepSuggestedID)
                 if index < group.files.count - 1 {
-                    Divider().padding(.leading, 42)
+                    Divider().padding(.leading, 86)
                 }
             }
         }
@@ -498,6 +603,8 @@ struct DuplicateFileRow: View {
                 .frame(width: 20)
                 .help(selected ? L("Seçimi kaldır", "Deselect") : L("Taşımak üzere seç", "Select to move"))
             }
+
+            DuplicateThumbnailView(path: file.path)
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {

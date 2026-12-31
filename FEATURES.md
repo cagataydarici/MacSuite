@@ -1,4 +1,4 @@
-# MacSuite — Feature Matrix (v0.14.2)
+# MacSuite — Feature Matrix (v0.18.0)
 
 Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 
@@ -26,7 +26,8 @@ Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 - Multi-root scan, exact copies via SHA-256, similar photos via 64-bit dHash (≤10 bits, ≥64 KB) — ✅
 - Hard-link awareness, symlink/package rejection, cancel/progress, recommended-keep oldest — ✅
 - Optional Quarantine move; default Trash — ✅
-- Visual thumbnails / user-tuned threshold — ⬜
+- Local image thumbnails in file rows (downsampled via ImageIO, off-main, in-memory cache) — ✅
+- Configurable similarity threshold (Strict 4 / Balanced 8 / Default 10 / Loose 14 dHash bits) — ✅
 
 ## System Monitor & Maintenance
 - Processes: search/sort, protected critical/root/own processes, confirmed SIGTERM/SIGKILL — ✅
@@ -55,8 +56,9 @@ Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 ## UI / UX
 - Five color profiles (Noir & Champagne, Pure Graphite, Midnight Sapphire, Rose Titanium, Emerald Slate) + accent color picker; light/dark/system themes — ✅
 - Liquid Glass panels, floating glass page headers, sharp progress bars, sparklines, glass segmented controls, state views — ✅
-- Bilingual infrastructure: Turkish UI + English beta for navigation, Settings, menu bar, page headers, Cleanup and Summary — 🟡
-- English content localization across all screens — ⬜ (planned)
+- Bilingual infrastructure: Turkish default + English beta (`L(tr, en)`) — ✅
+- All view-level UI strings (labels, buttons, alerts, confirmations, dialogs, help texts, operation messages) across every screen — ✅
+- Scanner-generated technical labels (category names, security check details, recommendation summaries, startup factor text) and report file content — 🟡 (Turkish; planned English output)
 - Accessibility labels/audit and XCUITest automation — ⬜
 
 ## Developer Hub (v0.15.0)
@@ -72,5 +74,5 @@ Legend: ✅ real & tested · 🟡 partial/foundation · ⬜ planned
 - "Copy bug report" Markdown summary to clipboard (no usernames or paths) — ✅
 
 ## Testing & distribution
-- 73 unit tests, `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke) — ✅
+- 74 unit tests, `scripts/qa-smoke.sh` (tests + CLI + 5-section launch smoke) — ✅
 - Ad-hoc signed `.app` and `.dmg` build scripts; Developer ID/notarization scripts ready but require an Apple Developer certificate — 🟡

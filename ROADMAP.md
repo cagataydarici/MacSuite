@@ -8,16 +8,16 @@
 - **0.8–0.9:** Storage 2.0 per-category inspection, App Manager 2.0 detail sheet, System Monitor hub (Processes/Memory), limited Privacy center.
 - **0.10–0.11:** Settings 2.0 (launch at login, excluded folders, diagnostics), Maintenance checks, DMG packaging, signing/notarization scripts, QA smoke.
 - **0.12–0.14:** Performance/idle CPU optimizations, five color profiles + accent picker, Liquid Glass header refinement, Smart Scan Results screen.
+- **0.15–0.18:** Developer Hub + CLI `doctor`/`ports` + safe project cache cleanup, process family groups & tree view, Developer Environment reports + bug-report copy, selected-process detail panel (history, ports, open files), crash-log Quarantine cleanup, duplicate thumbnails + configurable similarity threshold, English UI pass for all remaining view strings.
 
 ## Next
-- Complete English localization across all remaining UI content (infrastructure + beta coverage exist).
+- Complete English localization of scanner-generated labels and report content (view-level UI strings are now bilingual).
 - Real Developer ID signing + notarization (pipeline ready; requires Apple Developer certificate and notary profile).
 - XCUITest / accessibility automation and Instruments profiling in CI.
 - Maintenance extras: age-based Quarantine policy, Spotlight/APFS actions where safe.
-- Additional privacy-safe browser cache targets and duplicate thumbnails / user-defined similarity threshold.
+- Additional privacy-safe browser cache targets.
 - Apple Silicon and external disk validation.
 
 ## Version goals
-- **0.14.x** — current stable line (latest 0.14.2).
-- **0.15.0** — full English UI, automated accessibility/UI smoke.
+- Latest stable line: **0.18.0**.
 - **1.0.0** — signed/notarized distribution, complete bilingual docs/UI.

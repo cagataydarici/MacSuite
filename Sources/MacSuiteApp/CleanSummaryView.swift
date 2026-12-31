@@ -67,7 +67,7 @@ struct CleanSummaryView: View {
 
             if !quarantined.isEmpty {
                 Label(
-                    "Karantina'ya taşınan öğeler geri yüklenebilir; kalıcı silinene kadar diskte yer kaplamaya devam eder. Karantina sayfasından geri yükleyebilir veya kalıcı olarak silebilirsin.",
+                    L("Karantina'ya taşınan öğeler geri yüklenebilir; kalıcı silinene kadar diskte yer kaplamaya devam eder. Karantina sayfasından geri yükleyebilir veya kalıcı olarak silebilirsin.", "Items moved to Quarantine are recoverable; they keep using disk space until permanently deleted. Restore them or delete them permanently from the Quarantine page."),
                     systemImage: "archivebox"
                 )
                 .font(.caption)
@@ -77,7 +77,7 @@ struct CleanSummaryView: View {
 
             if !trashed.isEmpty {
                 Label(
-                    "Çöp Kutusu'na taşınan öğeler, Çöp Kutusu boşaltılana kadar diskte yer kaplamaya devam eder. Çöp Kutusu sekmesinden kalıcı olarak boşaltabilirsin.",
+                    L("Çöp Kutusu'na taşınan öğeler, Çöp Kutusu boşaltılana kadar diskte yer kaplamaya devam eder. Çöp Kutusu sekmesinden kalıcı olarak boşaltabilirsin.", "Items moved to the Trash keep using disk space until the Trash is emptied. You can empty it permanently from the Trash tab."),
                     systemImage: "info.circle"
                 )
                 .font(.caption)
@@ -91,7 +91,7 @@ struct CleanSummaryView: View {
                         dismiss()
                         model.section = .quarantine
                     } label: {
-                        Label("Karantinayı Aç", systemImage: "archivebox")
+                        Label(L("Karantinayı Aç", "Open Quarantine"), systemImage: "archivebox")
                     }
                     .buttonStyle(.plain)
                     .font(.system(size: 12.5, weight: .semibold))

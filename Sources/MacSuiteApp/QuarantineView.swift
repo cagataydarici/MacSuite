@@ -49,10 +49,10 @@ struct QuarantineView: View {
                         HStack(spacing: 6) {
                             ProgressView()
                                 .controlSize(.small)
-                            Text("İşleniyor…")
+                            Text(L("İşleniyor…", "Working…"))
                         }
                     } else {
-                        Label("Tümünü Kalıcı Sil", systemImage: "trash")
+                        Label(L("Tümünü Kalıcı Sil", "Delete All Permanently"), systemImage: "trash")
                     }
                 }
                 .buttonStyle(GradientButtonStyle(colors: BrandPalette.sunset))
@@ -67,21 +67,21 @@ struct QuarantineView: View {
     private var stats: some View {
         HStack(spacing: 14) {
             StatCard(
-                title: "Arşivde",
+                title: L("Arşivde", "Archived"),
                 value: ByteFormatter.string(model.quarantineTotalBytes),
-                subtitle: "\(entries.count) öğe saklanıyor",
+                subtitle: L("\(entries.count) öğe saklanıyor", "\(entries.count) item(s) stored"),
                 systemImage: "archivebox.fill",
                 tint: BrandPalette.teal
             )
             StatCard(
-                title: "Geri Yüklenebilir",
+                title: L("Geri Yüklenebilir", "Recoverable"),
                 value: "\(entries.count)",
-                subtitle: "öğe orijinal yerine dönebilir",
+                subtitle: L("öğe orijinal yerine dönebilir", "item(s) can return to their original location"),
                 systemImage: "arrow.uturn.backward.circle.fill",
                 tint: BrandPalette.violet
             )
             StatCard(
-                title: "En Eski Kayıt",
+                title: L("En Eski Kayıt", "Oldest Entry"),
                 value: oldestText,
                 subtitle: oldestSubtitle,
                 systemImage: "clock.fill",
@@ -96,7 +96,7 @@ struct QuarantineView: View {
     }
 
     private var oldestSubtitle: String {
-        guard let oldest = entries.last else { return "kayıt yok" }
+        guard let oldest = entries.last else { return L("kayıt yok", "no records") }
         return oldest.name
     }
 
@@ -107,15 +107,15 @@ struct QuarantineView: View {
             HStack(spacing: 9) {
                 IconTile(systemName: "archivebox.fill", colors: [BrandPalette.teal, BrandPalette.violet], size: 28)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Arşivlenen Öğeler")
+                    Text(L("Arşivlenen Öğeler", "Archived Items"))
                         .font(.headline)
-                    Text("Geri yüklemek için Geri Yükle'yi, diskten kaldırmak için çöp kutusu simgesini kullan.")
+                    Text(L("Geri yüklemek için Geri Yükle'yi, diskten kaldırmak için çöp kutusu simgesini kullan.", "Use Restore to put an item back; use the trash icon to remove it from disk."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Spacer()
-                Text("\(entries.count) öğe · \(ByteFormatter.string(model.quarantineTotalBytes))")
+                Text(L("\(entries.count) öğe · \(ByteFormatter.string(model.quarantineTotalBytes))", "\(entries.count) item(s) · \(ByteFormatter.string(model.quarantineTotalBytes))"))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -137,7 +137,7 @@ struct QuarantineView: View {
             Divider()
 
             Label(
-                "Geri yüklenen öğeler orijinal konumlarına taşınır. Kalıcı silinen öğeler diskten kaldırılır ve geri getirilemez.",
+                L("Geri yüklenen öğeler orijinal konumlarına taşınır. Kalıcı silinen öğeler diskten kaldırılır ve geri getirilemez.", "Restored items return to their original locations. Permanently deleted items are removed from disk and cannot be recovered."),
                 systemImage: "info.circle"
             )
             .font(.caption)
@@ -180,12 +180,12 @@ struct QuarantineView: View {
             Button {
                 model.restoreQuarantineEntry(entry)
             } label: {
-                Label("Geri Yükle", systemImage: "arrow.uturn.backward")
+                Label(L("Geri Yükle", "Restore"), systemImage: "arrow.uturn.backward")
             }
             .buttonStyle(GradientButtonStyle(colors: BrandPalette.aqua))
             .disabled(model.isQuarantineBusy)
             .opacity(model.isQuarantineBusy ? 0.55 : 1)
-            .help("Öğeyi orijinal konumuna geri yükle (\(entry.displayOriginalPath))")
+            .help(L("Öğeyi orijinal konumuna geri yükle (\(entry.displayOriginalPath))", "Restore the item to its original location (\(entry.displayOriginalPath))"))
 
             Button {
                 model.requestQuarantinePurge(entry)
@@ -203,7 +203,7 @@ struct QuarantineView: View {
             .buttonStyle(.plain)
             .disabled(model.isQuarantineBusy)
             .opacity(model.isQuarantineBusy ? 0.55 : 1)
-            .help("Kalıcı olarak sil")
+            .help(L("Kalıcı olarak sil", "Delete permanently"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
@@ -221,9 +221,9 @@ struct QuarantineView: View {
                     .font(.system(size: 32, weight: .medium))
                     .foregroundStyle(BrandPalette.teal)
             }
-            Text("Karantina boş.")
+            Text(L("Karantina boş.", "Quarantine is empty."))
                 .font(.system(size: 17, weight: .bold, design: .rounded))
-            Text("Temizlikte seçtiğin önbellek, log ve geliştirici öğeleri kalıcı olarak silinmeden önce burada saklanır. Buradan tek tıkla geri yükleyebilir veya kalıcı olarak silebilirsin.")
+            Text(L("Temizlikte seçtiğin önbellek, log ve geliştirici öğeleri kalıcı olarak silinmeden önce burada saklanır. Buradan tek tıkla geri yükleyebilir veya kalıcı olarak silebilirsin.", "Caches, logs and developer items you clean are kept here before permanent deletion. From here you can restore them with one click or delete them permanently."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

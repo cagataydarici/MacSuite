@@ -48,17 +48,17 @@ struct ProcessesView: View {
             .padding(24)
         }
         .background { AppBackdrop() }
-        .alert("İşlem sonlandırılsın mı?", isPresented: $model.showKillConfirmation, presenting: model.processToKill) { process in
-            Button("Vazgeç", role: .cancel) {
+        .alert(L("İşlem sonlandırılsın mı?", "Terminate process?"), isPresented: $model.showKillConfirmation, presenting: model.processToKill) { process in
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {
                 model.processToKill = nil
             }
-            Button(model.killForce ? "Zorla Sonlandır" : "Sonlandır", role: .destructive) {
+            Button(model.killForce ? L("Zorla Sonlandır", "Force Kill") : L("Sonlandır", "Terminate"), role: .destructive) {
                 model.confirmKill()
             }
         } message: { process in
             Text(model.killForce
-                 ? "\(process.name) (PID \(process.pid)) SIGKILL ile zorla sonlandırılacak. Kaydedilmemiş veriler kaybolabilir."
-                 : "\(process.name) (PID \(process.pid)) SIGTERM ile normal şekilde sonlandırılacak.")
+                 ? L("\(process.name) (PID \(process.pid)) SIGKILL ile zorla sonlandırılacak. Kaydedilmemiş veriler kaybolabilir.", "\(process.name) (PID \(process.pid)) will be force-terminated with SIGKILL. Unsaved data may be lost.")
+                 : L("\(process.name) (PID \(process.pid)) SIGTERM ile normal şekilde sonlandırılacak.", "\(process.name) (PID \(process.pid)) will be terminated gracefully with SIGTERM."))
         }
     }
 
@@ -86,7 +86,7 @@ struct ProcessesView: View {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                TextField("İşlem, PID veya kullanıcı ara…", text: $model.processSearchText)
+                TextField(L("İşlem, PID veya kullanıcı ara…", "Search process, PID or user…"), text: $model.processSearchText)
                     .textFieldStyle(.plain)
                 if !model.processSearchText.isEmpty {
                     Button {
@@ -113,7 +113,7 @@ struct ProcessesView: View {
             )
             .help(L("Liste, komut ailesine göre gruplar veya ebeveyn/alt süreç ağacı", "List, grouped by command family, or parent/child process tree"))
 
-            Picker("Sırala", selection: $model.processSort) {
+            Picker(L("Sırala", "Sort"), selection: $model.processSort) {
                 ForEach(ProcessSortOrder.allCases) { order in
                     Text(order.title).tag(order)
                 }
@@ -127,12 +127,12 @@ struct ProcessesView: View {
     private var listCard: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Text("İşlem").frame(maxWidth: .infinity, alignment: .leading)
-                Text("Kullanıcı").frame(width: 70, alignment: .leading)
-                Text("İş Parçacığı").frame(width: 54, alignment: .trailing)
+                Text(L("İşlem", "Process")).frame(maxWidth: .infinity, alignment: .leading)
+                Text(L("Kullanıcı", "User")).frame(width: 70, alignment: .leading)
+                Text(L("İş Parçacığı", "Threads")).frame(width: 54, alignment: .trailing)
                 Text("CPU").frame(width: 64, alignment: .trailing)
-                Text("Bellek").frame(width: 76, alignment: .trailing)
-                Text("İşlem").frame(width: 128, alignment: .trailing)
+                Text(L("Bellek", "Memory")).frame(width: 76, alignment: .trailing)
+                Text(L("İşlem", "Action")).frame(width: 128, alignment: .trailing)
             }
             .font(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
@@ -142,7 +142,7 @@ struct ProcessesView: View {
             Divider()
 
             if model.filteredProcesses.isEmpty {
-                Text(model.processes.isEmpty ? "İşlemler yükleniyor…" : "Aramanla eşleşen işlem yok.")
+                Text(model.processes.isEmpty ? L("İşlemler yükleniyor…", "Loading processes…") : L("Aramanla eşleşen işlem yok.", "No processes match your search."))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 40)
@@ -298,7 +298,7 @@ struct ProcessRow: View {
                     Image(systemName: "lock.shield.fill")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                        .help(process.protectionReason ?? "Korumalı işlem")
+                        .help(process.protectionReason ?? L("Korumalı işlem", "Protected process"))
                 }
             }
             Text("PID \(process.pid) · \(process.state)\(childCount > 0 ? " · " + L("\(childCount) alt süreç", "\(childCount) children") : "")\(process.path.isEmpty ? "" : " · " + process.path)")
@@ -363,14 +363,14 @@ struct ProcessRow: View {
                 if process.isProtected {
                     Image(systemName: "shield.fill")
                         .foregroundStyle(.secondary)
-                        .help(process.protectionReason ?? "Korumalı işlem")
+                        .help(process.protectionReason ?? L("Korumalı işlem", "Protected process"))
                 } else {
                     HStack(spacing: 4) {
-                        Button("Sonlandır") {
+                        Button(L("Sonlandır", "Terminate")) {
                             model.requestKill(process, force: false)
                         }
                         .controlSize(.small)
-                        .help("SIGTERM ile normal sonlandır")
+                        .help(L("SIGTERM ile normal sonlandır", "Terminate gracefully with SIGTERM"))
 
                         Button {
                             model.requestKill(process, force: true)
@@ -378,7 +378,7 @@ struct ProcessRow: View {
                             Image(systemName: "bolt.fill")
                         }
                         .controlSize(.small)
-                        .help("SIGKILL ile zorla sonlandır")
+                        .help(L("SIGKILL ile zorla sonlandır", "Force terminate with SIGKILL"))
                     }
                 }
             }

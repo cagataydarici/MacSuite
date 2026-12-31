@@ -8,7 +8,7 @@
 
 MacSuite is a free, open-source, local-first system cleaning, monitoring and maintenance suite for macOS — a native alternative to tools like CleanMyMac, built with Swift, SwiftUI, Charts and AppKit with **zero third-party dependencies**, **no telemetry** and **no network access**.
 
-Current version: **0.17.0 (build 33)** · macOS 13+ (tested on macOS 15.7.5, Intel iMac20,2; Apple Silicon builds are supported by the codebase but not yet tested on hardware).
+Current version: **0.18.0 (build 34)** · macOS 13+ (tested on macOS 15.7.5, Intel iMac20,2; Apple Silicon builds are supported by the codebase but not yet tested on hardware).
 
 ## Features
 
@@ -18,7 +18,7 @@ Current version: **0.17.0 (build 33)** · macOS 13+ (tested on macOS 15.7.5, Int
 | **Smart Scan** | Staged, cancellable real scan (Caches → Logs → Developer caches → Trash → Large files ≥500 MB), live progress, no artificial delays; dedicated **Smart Scan Results** screen with category selection, expandable file lists, selection summary and a review-before-clean flow |
 | **Cleanup** | Caches, Logs, Developer caches (Xcode DerivedData, npm, Gradle, Maven, pub, Cargo, Bun), Trash; explicit confirmation, **Quarantine by default in the UI** (recoverable archive), CLI defaults to Trash |
 | **Quarantine** | Recoverable removal archive under `~/Library/Application Support/MacSuite/Quarantine/`; restore, permanently delete, purge all with confirmation; symlink rejection, collision-safe restore, audit log |
-| **Duplicates** | Multi-folder scan, exact copies (SHA-256) and similar photos (64-bit dHash), hard-link awareness, cancelable progress, optional Quarantine destination |
+| **Duplicates** | Multi-folder scan, exact copies (SHA-256) and similar photos (64-bit dHash), **local image thumbnails** in result rows, **configurable similarity threshold** (Strict 4 / Balanced 8 / Default 10 / Loose 14 bits), hard-link awareness, cancelable progress, optional Quarantine destination |
 | **Storage Analyzer** | 19 categories, cancellable scan with progress, Canvas Treemap, large files (≥500 MB), per-category file/folder inspection with Finder reveal and honest permission states |
 | **System Monitor** | Processes (search/sort, List / command-family Groups / parent–child Tree views with collapse, click-to-inspect panel (CPU/memory mini history, listening ports, open files via read-only lsof), protected critical/root processes, confirmed SIGTERM/SIGKILL), Memory panel (pressure, swap, live chart, top memory processes — no fake RAM cleaning), Maintenance checks (read-only Spotlight & local APFS snapshots; admin-required tasks are honestly marked manual) |
 | **Startup** | User LaunchAgents (enable/disable reversibly via `launchctl` + `DisabledLaunchAgents`), `/Library` agents/daemons, Apple items, Login/Background items (`sfltool dumpbtm`), code-signature analysis, load score, app icons |
@@ -28,7 +28,7 @@ Current version: **0.17.0 (build 33)** · macOS 13+ (tested on macOS 15.7.5, Int
 | **History, Reports & Menu Bar** | Cleanup history + 7-day system snapshot archive with Charts; JSON/CSV/HTML export (escaped, formula-injection safe) including Developer Environment (toolchain, caches, ports, quarantine summary); Markdown bug-report copy to clipboard; live menu bar metrics/panel; launch at login (`SMAppService`), menu-bar-only mode |
 | **Design** | Liquid Glass interface, 5 color profiles (Noir & Champagne, Pure Graphite, Midnight Sapphire, Rose Titanium, Emerald Slate) + custom accent color, light/dark/system appearance, reduce-motion support, 17-section sidebar |
 | **Developer Hub** | Toolchain versions, listening TCP ports with protected-process guard, git-aware project cache cleanup (dry-run list, per-item selection, validated Quarantine move), recent crash reports with open/reveal and confirmed Quarantine cleanup of old user reports |
-| **Settings** | Appearance, language (Turkish + English beta), sampling interval (1/2/5 s, default 5 s), excluded folders, cleanup summary preference, quarantine toggles, diagnostics and data folder shortcuts |
+| **Settings** | Appearance, language (Turkish + English beta — all view-level UI strings and alerts/messages are bilingual; scanner-generated technical labels and reports remain Turkish), sampling interval (1/2/5 s, default 5 s), excluded folders, cleanup summary preference, quarantine toggles, diagnostics and data folder shortcuts |
 
 ## Safety & privacy principles
 
@@ -44,7 +44,7 @@ Requirements: macOS 13+, Xcode 15+ / Swift 5.9+ (tested with Swift 6.2.4, Xcode 
 
 ```bash
 swift build                 # debug build
-swift test                  # 73 unit tests
+swift test                  # 74 unit tests
 ./scripts/qa-smoke.sh       # tests + CLI smoke + launch smoke across key sections
 ./scripts/make-app.sh       # dist/MacSuite.app (ad-hoc signed)
 ./scripts/make-dmg.sh       # dist/MacSuite-<version>.dmg
@@ -74,7 +74,7 @@ Sources/
                   smart scan coordinator, maintenance checks, reports, history, metrics
   MacSuiteApp/    SwiftUI app: AppModel, Liquid Glass design system, feature views, menu bar
   temizmac/       CLI (scan / clean / history)
-Tests/            73 unit tests
+Tests/            74 unit tests
 scripts/           app/DMG packaging, notarization, QA smoke, icon generator
 Support/          Info.plist, app icon, entitlements
 docs/tr/          Detailed original Turkish documentation archive

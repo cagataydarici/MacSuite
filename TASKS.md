@@ -1,6 +1,8 @@
-# MacSuite — Task Status (v0.17.0)
+# MacSuite — Task Status (v0.18.0)
 
 ## Done (latest)
+- [x] Duplicate photos: local image thumbnails (ImageIO downsampling, off-main loading, NSCache) and configurable similarity threshold (4/8/10/14 dHash bits) wired into duplicate scans.
+- [x] English UI pass: remaining hard-coded view strings, alerts, confirmation dialogs, help texts and operation messages wrapped in `L(tr, en)`.
 - [x] Selected process detail panel: per-process CPU/memory history (`ProcessHistory`), listening ports by PID and open files (`OpenFileScanner`, read-only lsof).
 - [x] Crash log cleanup: old/single user DiagnosticReports reports moved to Quarantine with confirmation and audit; system reports read-only.
 - [x] System Monitor process views: List / command-family Groups / parent–child Tree with collapse, safe orphan/cycle handling.
@@ -17,11 +19,10 @@
 - [x] Storage 2.0, App Manager 2.0, System Monitor hub, limited Privacy center (Phases 3–4).
 - [x] Settings 2.0, excluded folders, diagnostics (Phase 5).
 - [x] Maintenance checks, DMG, signing/notarization scripts, QA smoke (Phase 6).
-- [x] 73 unit tests.
+- [x] 74 unit tests.
 
 ## Open / known gaps
-- [ ] Full English localization of remaining UI text (currently Turkish primary + English beta).
+- [~] English localization: all view-level UI strings are bilingual; scanner-generated labels (category names, security details, recommendations, reports) are still Turkish.
 - [ ] Developer ID signing + notarization (needs certificate + `notarytool` profile).
 - [ ] XCUITest / accessibility automation, Instruments profiling.
 - [ ] Apple Silicon and external disk testing.
-- [ ] Duplicate thumbnails and custom similarity threshold UI.

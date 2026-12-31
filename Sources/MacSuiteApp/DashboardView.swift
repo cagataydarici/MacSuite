@@ -66,16 +66,16 @@ struct DashboardView: View {
                     HStack(spacing: 6) {
                         ProgressView()
                             .controlSize(.small)
-                        Text("Taranıyor…")
+                        Text(L("Taranıyor…", "Scanning…"))
                     }
                 } else {
-                    Label("Yeniden Tara", systemImage: "arrow.clockwise")
+                    Label(L("Yeniden Tara", "Rescan"), systemImage: "arrow.clockwise")
                 }
             }
             .buttonStyle(GradientButtonStyle())
             .disabled(model.isScanning)
             .opacity(model.isScanning ? 0.6 : 1)
-            .help("Sistemi yeniden tara (⌘R)")
+            .help(L("Sistemi yeniden tara (⌘R)", "Rescan the system (⌘R)"))
             .keyboardShortcut("r", modifiers: .command)
         }
     }
@@ -468,7 +468,7 @@ struct DashboardView: View {
                             .font(.caption)
                             .foregroundStyle(Palette.danger)
                     } else {
-                        Text("Karantina'ya taşınır; daha sonra geri yüklenebilir.")
+                        Text(L("Karantina'ya taşınır; daha sonra geri yüklenebilir.", "Moved to Quarantine; can be restored later."))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -488,7 +488,7 @@ struct DashboardView: View {
                 model.requestClean()
             } label: {
                 Label(
-                    model.selectedContainsTrash ? "Temizle" : "Karantinaya Taşı",
+                    model.selectedContainsTrash ? L("Temizle", "Clean") : L("Karantinaya Taşı", "Move to Quarantine"),
                     systemImage: model.selectedContainsTrash ? "trash" : "archivebox"
                 )
                 .fontWeight(.semibold)

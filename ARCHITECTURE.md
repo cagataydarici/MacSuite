@@ -7,7 +7,7 @@ Package.swift (swift-tools-version 5.9, macOS 13+)
 ├── MacSuiteCore  — business logic, system APIs, testable (no UI)
 ├── temizmac      — CLI (scan / clean / history)
 ├── MacSuiteApp   — native SwiftUI + AppKit app
-└── MacSuiteCoreTests — 73 unit tests
+└── MacSuiteCoreTests — 74 unit tests
 ```
 
 ## MacSuiteCore

@@ -1,6 +1,6 @@
 # MacSuite — Project Overview
 
-**Version:** 0.17.0 · **License:** MIT · **Platform:** macOS 13+ (tested on macOS 15.7.5, Intel iMac20,2) · **Language:** Swift 6.2.4 / SwiftUI / AppKit / Charts · **Dependencies:** none
+**Version:** 0.18.0 · **License:** MIT · **Platform:** macOS 13+ (tested on macOS 15.7.5, Intel iMac20,2) · **Language:** Swift 6.2.4 / SwiftUI / AppKit / Charts · **Dependencies:** none
 
 MacSuite is an open-source, free, offline alternative to CleanMyMac-style utilities. It combines safe cleaning, recoverable Quarantine, Smart Scan with recommendations, duplicate/similar photo detection, storage visualization, app uninstaller, startup manager, system monitoring, maintenance checks, privacy-safe browser cache cleanup and reporting in a polished native macOS app.
 
@@ -17,12 +17,12 @@ MacSuite is an open-source, free, offline alternative to CleanMyMac-style utilit
 - **Command Center:** health score with factors, live metric chips and sparklines, performance charts, per-core bars, Smart Recommendations from real data, Recent Activity, top processes.
 - **Smart Scan:** seven real, cancellable stages + Smart Scan Results with expandable categories/files and review-before-clean.
 - **Cleanup & Quarantine:** caches/logs/developer caches/Trash with strict whitelist; recoverable archive with restore/purge/purge-all.
-- **Duplicates:** multi-folder SHA-256 exact matches + 64-bit dHash similar photos, hard-link aware, optional Quarantine.
+- **Duplicates:** multi-folder SHA-256 exact matches + 64-bit dHash similar photos with local thumbnails and a configurable similarity threshold (4/8/10/14 bits), hard-link aware, optional Quarantine.
 - **Storage:** staged progress/cancel, Canvas Treemap, large files, per-category inspection.
 - **System tools:** Process/Memory/Maintenance tabs, startup manager with load score and BTM settings link, app uninstaller with scope preview, partial privacy center limited to browser caches.
 - **Settings:** five themes + accent color, appearance/language/view mode, sampling interval, menu-bar-only mode, launch at login, excluded folders, cleanup summary preference, quarantine toggles, diagnostics.
 - **Developer tools:** Developer Hub (toolchain, ports, project cache cleanup, crash logs), CLI `doctor`/`ports`, process family grouping + child tree, selected-process detail panel (mini CPU/memory history, listening ports, open files), crash-log Quarantine cleanup, report Developer Environment section and bug-report clipboard summary.
-- **Distribution:** ad-hoc `.app`/`.dmg` scripts, optional Developer ID signing and notarization pipeline (`scripts/notarize.sh`), `scripts/qa-smoke.sh`, 73 unit tests.
+- **Distribution:** ad-hoc `.app`/`.dmg` scripts, optional Developer ID signing and notarization pipeline (`scripts/notarize.sh`), `scripts/qa-smoke.sh`, 74 unit tests.
 
 ## Documentation
 

@@ -11,7 +11,7 @@ struct SecurityView: View {
                 if model.securityChecks.isEmpty {
                     VStack(spacing: 10) {
                         ProgressView()
-                        Text("Güvenlik denetimi çalışıyor…")
+                        Text(L("Güvenlik denetimi çalışıyor…", "Running security audit…"))
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
@@ -29,7 +29,7 @@ struct SecurityView: View {
                     .glassCard()
 
                     Label(
-                        "MacSuite güvenlik ayarlarını değiştirmez; yalnızca okur ve öneri sunar. SIP veya Gatekeeper'ı kapatman önerilmez.",
+                        L("MacSuite güvenlik ayarlarını değiştirmez; yalnızca okur ve öneri sunar. SIP veya Gatekeeper'ı kapatman önerilmez.", "MacSuite does not change security settings; it only reads and suggests. Disabling SIP or Gatekeeper is not recommended."),
                         systemImage: "info.circle"
                     )
                     .font(.caption)
@@ -54,7 +54,7 @@ struct SecurityView: View {
             Button {
                 model.refreshSecurity()
             } label: {
-                Label("Yeniden Denetle", systemImage: "arrow.clockwise")
+                Label(L("Yeniden Denetle", "Recheck"), systemImage: "arrow.clockwise")
             }
             .buttonStyle(GradientButtonStyle())
         }

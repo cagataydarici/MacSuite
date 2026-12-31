@@ -56,10 +56,10 @@ struct UninstallerView: View {
                 if model.isLoadingApps {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.small)
-                        Text("Taranıyor…")
+                        Text(L("Taranıyor…", "Scanning…"))
                     }
                 } else {
-                    Label("Yeniden Tara", systemImage: "arrow.clockwise")
+                    Label(L("Yeniden Tara", "Rescan"), systemImage: "arrow.clockwise")
                 }
             }
             .buttonStyle(GradientButtonStyle(colors: BrandPalette.violetBlue))
@@ -73,7 +73,7 @@ struct UninstallerView: View {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                TextField("Uygulama veya bundle ID ara…", text: $model.appSearchText)
+                TextField(L("Uygulama veya bundle ID ara…", "Search application or bundle ID…"), text: $model.appSearchText)
                     .textFieldStyle(.plain)
                 if !model.appSearchText.isEmpty {
                     Button {
@@ -96,7 +96,7 @@ struct UninstallerView: View {
             )
             .help(L("Uygulamaları sırala", "Sort applications"))
 
-            Toggle("Sistem uygulamalarını göster", isOn: $model.showSystemApps)
+            Toggle(L("Sistem uygulamalarını göster", "Show system applications"), isOn: $model.showSystemApps)
                 .toggleStyle(.checkbox)
                 .font(.caption)
         }
@@ -152,10 +152,10 @@ struct AppRow: View {
                             .foregroundStyle(.secondary)
                     }
                     if app.isSystem {
-                        Badge(text: "Sistem", systemImage: "lock.fill", tint: .secondary)
+                        Badge(text: L("Sistem", "System"), systemImage: "lock.fill", tint: .secondary)
                     }
                 }
-                Text("\(app.bundleID ?? "bundle ID yok") · \(app.displayPath)")
+                Text("\(app.bundleID ?? L("bundle ID yok", "no bundle ID")) · \(app.displayPath)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

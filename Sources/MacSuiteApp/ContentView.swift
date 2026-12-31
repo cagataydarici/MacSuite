@@ -23,10 +23,10 @@ struct ContentView: View {
         }
         .onAppear { model.resumeMonitoring() }
         .onDisappear { model.pauseMonitoring() }
-        .alert("Temizlik onayı", isPresented: $model.showCleanConfirmation) {
-            Button("Vazgeç", role: .cancel) {}
+        .alert(L("Temizlik onayı", "Cleanup confirmation"), isPresented: $model.showCleanConfirmation) {
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {}
             Button(
-                model.selectedContainsTrash ? "Temizle ve Kalıcı Sil" : "Temizle",
+                model.selectedContainsTrash ? L("Temizle ve Kalıcı Sil", "Clean and Delete Permanently") : L("Temizle", "Clean"),
                 role: model.selectedContainsTrash ? .destructive : nil
             ) {
                 model.performClean()
@@ -39,34 +39,34 @@ struct ContentView: View {
                 .environmentObject(model)
                 .environmentObject(settings)
         }
-        .alert("Bilgi", isPresented: $model.showOperationMessage) {
-            Button("Tamam", role: .cancel) {}
+        .alert(L("Bilgi", "Information"), isPresented: $model.showOperationMessage) {
+            Button(L("Tamam", "OK"), role: .cancel) {}
         } message: {
             Text(model.operationMessage ?? "")
         }
-        .alert("Karantinadan kalıcı silme onayı", isPresented: $model.showQuarantinePurgeConfirmation) {
-            Button("Vazgeç", role: .cancel) {
+        .alert(L("Karantinadan kalıcı silme onayı", "Confirm permanent deletion from Quarantine"), isPresented: $model.showQuarantinePurgeConfirmation) {
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {
                 model.quarantineEntryToPurge = nil
             }
-            Button("Kalıcı Sil", role: .destructive) {
+            Button(L("Kalıcı Sil", "Delete Permanently"), role: .destructive) {
                 model.performQuarantinePurge()
             }
         } message: {
             Text(model.quarantinePurgeMessage)
         }
-        .alert("Gizlilik önbelleği taşınsın mı?", isPresented: $model.showPrivacyConfirmation) {
-            Button("Vazgeç", role: .cancel) {
+        .alert(L("Gizlilik önbelleği taşınsın mı?", "Move privacy cache?"), isPresented: $model.showPrivacyConfirmation) {
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {
                 model.privacyEntryToQuarantine = nil
             }
-            Button("Karantinaya Taşı") {
+            Button(L("Karantinaya Taşı", "Move to Quarantine")) {
                 model.performPrivacyQuarantine()
             }
         } message: {
             Text(model.privacyConfirmationMessage)
         }
-        .alert("Karantinayı boşaltma onayı", isPresented: $model.showQuarantinePurgeAllConfirmation) {
-            Button("Vazgeç", role: .cancel) {}
-            Button("Tümünü Kalıcı Sil", role: .destructive) {
+        .alert(L("Karantinayı boşaltma onayı", "Confirm emptying Quarantine"), isPresented: $model.showQuarantinePurgeAllConfirmation) {
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {}
+            Button(L("Tümünü Kalıcı Sil", "Delete All Permanently"), role: .destructive) {
                 model.performQuarantinePurgeAll()
             }
         } message: {

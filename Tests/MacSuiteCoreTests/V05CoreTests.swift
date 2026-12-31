@@ -108,7 +108,7 @@ final class V05CoreTests: XCTestCase {
 
     // MARK: - Görsel benzerlik (dHash)
 
-    private func writeGradientPNG(to url: URL, vertical: Bool, noisy: Bool = false, checker: Bool = false) throws {
+    private func writeGradientPNG(to url: URL, vertical: Bool, noisy: Bool = false, checker: Bool = false, checkerRows: Int = 0) throws {
         try fileManager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let width = 120
         let height = 100
@@ -130,7 +130,7 @@ final class V05CoreTests: XCTestCase {
             for x in 0..<width {
                 let t: Double = vertical ? Double(y) / Double(height - 1) : Double(x) / Double(width - 1)
                 var value = Int((t * 255).rounded())
-                if checker {
+                if checker || (checkerRows > 0 && y >= height - checkerRows) {
                     value = ((x / 10 + y / 10) % 2 == 0) ? 240 : 15
                 }
                 if noisy {
@@ -190,6 +190,40 @@ final class V05CoreTests: XCTestCase {
         XCTAssertEqual(result.similarFileCount, 1)
         // İlk dosya en eski olan (önerilen sakla) olmalı; iki dosya farklı inode.
         XCTAssertEqual(group.files.filter(\.isHardLinkCopy).count, 0)
+    }
+
+
+    func testSimilarityThresholdControlsPhotoGrouping() throws {
+        let root = try makeTempDir("MacSuiteThreshold")
+        defer { try? fileManager.removeItem(at: root) }
+        let a = root.appendingPathComponent("a-horizontal.png")
+        let b = root.appendingPathComponent("b-horizontal-checker-band.png")
+        try writeGradientPNG(to: a, vertical: false)
+        try writeGradientPNG(to: b, vertical: false, checkerRows: 20)
+        let hashA = try XCTUnwrap(PerceptualHash.dHash(of: a))
+        let hashB = try XCTUnwrap(PerceptualHash.dHash(of: b))
+        let distance = PerceptualHash.hammingDistance(hashA, hashB)
+        XCTAssertGreaterThan(distance, 0)
+        XCTAssertLessThanOrEqual(distance, 10)
+
+        func scan(threshold: Int) -> DuplicateScanResult {
+            DuplicateFinder().scan(
+                roots: [root],
+                options: DuplicateScanOptions(
+                    minimumFileSize: 1_000_000,
+                    detectSimilarImages: true,
+                    similarityThreshold: threshold,
+                    similarImageMinimumSize: 0
+                )
+            )
+        }
+
+        XCTAssertTrue(scan(threshold: distance - 1).similarGroups.isEmpty, "A stricter threshold must exclude the pair")
+        let grouped = scan(threshold: distance)
+        XCTAssertEqual(grouped.similarGroups.count, 1)
+        XCTAssertEqual(Set(grouped.similarGroups.first?.files.map(\.name) ?? []), ["a-horizontal.png", "b-horizontal-checker-band.png"])
+        XCTAssertEqual(grouped.similarGroups.first?.similarityBits, distance)
+        XCTAssertEqual(scan(threshold: 14).similarGroups.count, 1)
     }
 
     func testDuplicateScanAcrossMultipleRoots() throws {

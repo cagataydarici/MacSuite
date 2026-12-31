@@ -2,7 +2,7 @@
 
 ## Automated tests
 
-`swift test` · 73 tests, 0 failures (last run: 2026-12-31, macOS 15.7.5 x86_64).
+`swift test` · 74 tests, 0 failures (last run: 2026-12-31, macOS 15.7.5 x86_64).
 
 - **Cleaner (8):** scanner, filters, safety policy, symlink/root rejection, Trash mover, permanent Trash gating, forged item rejection.
 - **Core modules (9):** SystemMonitor real metrics, HardwareDiagnostics, HealthScore, ProcessManager protections, StorageAnalyzer, AppUninstaller (injected Trash), SecurityAuditor, MetricsHistory, AuditLog.
@@ -29,7 +29,7 @@ Screens have been verified with real data across phases: Overview (health ring, 
 - Detailed Instruments profiling and long-running soak tests are not automated.
 - Apple Silicon and external disk scenarios are untested.
 - UI interaction automation (XCUITest) is not implemented; `scripts/qa-smoke.sh` covers launch liveness only.
-- English localization is beta at this time.
+- English localization is beta at this time: view-level UI strings are bilingual, while scanner-generated technical labels and report content remain Turkish.
 
 ## Commands
 

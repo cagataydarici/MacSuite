@@ -39,73 +39,73 @@ struct ReportsView: View {
 
     private var sectionsCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Label("Rapora Dahil Edilecekler", systemImage: "doc.text")
+            Label(L("Rapora Dahil Edilecekler", "Included in Report"), systemImage: "doc.text")
                 .font(.headline)
                 .padding(.bottom, 8)
 
             sectionRow(
                 icon: "desktopcomputer", tint: BrandPalette.indigo,
-                title: "Sistem",
+                title: L("Sistem", "System"),
                 detail: "\(model.snapshot?.info.hardwareModel ?? "—") · macOS \(model.snapshot?.info.macOSVersion ?? "—") · \(model.snapshot?.info.architecture ?? "—")",
                 ready: true
             )
             Divider()
             sectionRow(
                 icon: "cpu", tint: BrandPalette.teal,
-                title: "Anlık Metrikler",
+                title: L("Anlık Metrikler", "Live Metrics"),
                 detail: model.snapshot.map { snapshot in
-                    "CPU \(String(format: "%.0f%%", snapshot.cpu.total)) · Bellek \(ByteFormatter.string(snapshot.memory.usedBytes)) / \(ByteFormatter.string(snapshot.memory.totalBytes)) · Disk boş \(ByteFormatter.string(snapshot.disk.freeBytes))"
-                } ?? "Henüz ölçüm yok",
+                    L("CPU \(String(format: "%.0f%%", snapshot.cpu.total)) · Bellek \(ByteFormatter.string(snapshot.memory.usedBytes)) / \(ByteFormatter.string(snapshot.memory.totalBytes)) · Disk boş \(ByteFormatter.string(snapshot.disk.freeBytes))", "CPU \(String(format: "%.0f%%", snapshot.cpu.total)) · Memory \(ByteFormatter.string(snapshot.memory.usedBytes)) / \(ByteFormatter.string(snapshot.memory.totalBytes)) · Disk free \(ByteFormatter.string(snapshot.disk.freeBytes))")
+                } ?? L("Henüz ölçüm yok", "No measurements yet"),
                 ready: model.snapshot != nil
             )
             Divider()
             sectionRow(
                 icon: "heart.text.square", tint: BrandPalette.success,
-                title: "Sistem Sağlığı",
-                detail: model.healthScore.map { "\($0.score) / 100 · \($0.grade) · \($0.factors.count) etken" } ?? "Hesaplanıyor",
+                title: L("Sistem Sağlığı", "System Health"),
+                detail: model.healthScore.map { L("\($0.score) / 100 · \($0.grade) · \($0.factors.count) etken", "\($0.score) / 100 · \($0.grade) · \($0.factors.count) factor(s)") } ?? L("Hesaplanıyor", "Calculating"),
                 ready: model.healthScore != nil
             )
             Divider()
             sectionRow(
                 icon: "display", tint: BrandPalette.pink,
-                title: "Donanım",
+                title: L("Donanım", "Hardware"),
                 detail: model.hardwareReport.map { report in
-                    "GPU \(report.gpuName ?? "—") · Disk SMART \(report.disk.smartStatus ?? "—") · \(report.displays.count) ekran · \(report.sensors.count) sensör durumu"
-                } ?? "Yükleniyor…",
+                    L("GPU \(report.gpuName ?? "—") · Disk SMART \(report.disk.smartStatus ?? "—") · \(report.displays.count) ekran · \(report.sensors.count) sensör durumu", "GPU \(report.gpuName ?? "—") · Disk SMART \(report.disk.smartStatus ?? "—") · \(report.displays.count) display(s) · \(report.sensors.count) sensor reading(s)")
+                } ?? L("Yükleniyor…", "Loading…"),
                 ready: model.hardwareReport != nil
             )
             Divider()
             sectionRow(
                 icon: "lock.shield", tint: BrandPalette.blue,
-                title: "Güvenlik",
+                title: L("Güvenlik", "Security"),
                 detail: model.securityChecks.isEmpty
-                    ? "Denetim bekleniyor…"
-                    : "\(model.securityChecks.count) kontrol · \(model.securityWarningCount) uyarı",
+                    ? L("Denetim bekleniyor…", "Audit pending…")
+                    : L("\(model.securityChecks.count) kontrol · \(model.securityWarningCount) uyarı", "\(model.securityChecks.count) check(s) · \(model.securityWarningCount) warning(s)"),
                 ready: !model.securityChecks.isEmpty
             )
             Divider()
             sectionRow(
                 icon: "internaldrive", tint: BrandPalette.amber,
-                title: "Depolama",
+                title: L("Depolama", "Storage"),
                 detail: model.storageResult.map { result in
-                    "\(ByteFormatter.string(result.volumeFreeBytes)) boş · \(result.categories.count) kategori · \(result.largeFiles.count) büyük dosya"
-                } ?? "Henüz taranmadı — Depolama sayfasında tararsan rapora eklenir",
+                    L("\(ByteFormatter.string(result.volumeFreeBytes)) boş · \(result.categories.count) kategori · \(result.largeFiles.count) büyük dosya", "\(ByteFormatter.string(result.volumeFreeBytes)) free · \(result.categories.count) categor(y/ies) · \(result.largeFiles.count) large file(s)")
+                } ?? L("Henüz taranmadı — Depolama sayfasında tararsan rapora eklenir", "Not scanned yet — scan on the Storage page to include it"),
                 ready: model.storageResult != nil
             )
             Divider()
             sectionRow(
                 icon: "power", tint: BrandPalette.violet,
-                title: "Başlangıç Öğeleri",
+                title: L("Başlangıç Öğeleri", "Startup Items"),
                 detail: model.startupResult.map { result in
-                    "\(result.items.count) öğe · \(result.enabledUserAgentCount) etkin kullanıcı ajanı · \(result.warningCount) uyarı"
-                } ?? "Henüz taranmadı — Başlangıç sayfasında tararsan rapora eklenir",
+                    L("\(result.items.count) öğe · \(result.enabledUserAgentCount) etkin kullanıcı ajanı · \(result.warningCount) uyarı", "\(result.items.count) item(s) · \(result.enabledUserAgentCount) enabled user agent(s) · \(result.warningCount) warning(s)")
+                } ?? L("Henüz taranmadı — Başlangıç sayfasında tararsan rapora eklenir", "Not scanned yet — scan on the Startup page to include it"),
                 ready: model.startupResult != nil
             )
             Divider()
             sectionRow(
                 icon: "list.number", tint: BrandPalette.teal,
-                title: "En Yoğun İşlemler",
-                detail: "\(min(15, model.processes.count)) işlem (CPU'ya göre ilk 15)",
+                title: L("En Yoğun İşlemler", "Top Processes"),
+                detail: L("\(min(15, model.processes.count)) işlem (CPU'ya göre ilk 15)", "\(min(15, model.processes.count)) process(es) (top 15 by CPU)"),
                 ready: !model.processes.isEmpty
             )
             Divider()
@@ -121,15 +121,15 @@ struct ReportsView: View {
             Divider()
             sectionRow(
                 icon: "clock.arrow.circlepath", tint: BrandPalette.success,
-                title: "Temizlik Geçmişi",
-                detail: "\(model.history.count) kayıt",
+                title: L("Temizlik Geçmişi", "Cleanup History"),
+                detail: L("\(model.history.count) kayıt", "\(model.history.count) record(s)"),
                 ready: true
             )
             Divider()
             sectionRow(
                 icon: "list.bullet.rectangle", tint: BrandPalette.indigo,
-                title: "Denetim Kaydı",
-                detail: "\(model.auditLogRecords.count) kayıt (kaldırma, sonlandırma, başlangıç, rapor vb.)",
+                title: L("Denetim Kaydı", "Audit Log"),
+                detail: L("\(model.auditLogRecords.count) kayıt (kaldırma, sonlandırma, başlangıç, rapor vb.)", "\(model.auditLogRecords.count) record(s) (removal, termination, startup, reports, etc.)"),
                 ready: true
             )
         }
@@ -150,7 +150,7 @@ struct ReportsView: View {
             }
             Spacer(minLength: 8)
             Badge(
-                text: ready ? "Hazır" : "Atlanır",
+                text: ready ? L("Hazır", "Ready") : L("Atlanır", "Skipped"),
                 systemImage: ready ? "checkmark.circle.fill" : "minus.circle.fill",
                 tint: ready ? BrandPalette.success : .secondary
             )
@@ -162,30 +162,30 @@ struct ReportsView: View {
 
     private var exportCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Dışa Aktar", systemImage: "square.and.arrow.up")
+            Label(L("Dışa Aktar", "Export"), systemImage: "square.and.arrow.up")
                 .font(.headline)
-            Text("Rapor seçtiğin konuma tek dosya olarak kaydedilir. JSON diğer araçlarla işlenebilir, CSV tablolarda açılabilir, HTML tarayıcıda okunabilir.")
+            Text(L("Rapor seçtiğin konuma tek dosya olarak kaydedilir. JSON diğer araçlarla işlenebilir, CSV tablolarda açılabilir, HTML tarayıcıda okunabilir.", "The report is saved as a single file where you choose. JSON can be processed by other tools, CSV opened in spreadsheets, HTML read in a browser."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 10) {
-                exportButton("JSON Dışa Aktar", format: .json, icon: "curlybraces", prominent: false)
-                exportButton("CSV Dışa Aktar", format: .csv, icon: "tablecells", prominent: false)
-                exportButton("HTML Raporu Dışa Aktar", format: .html, icon: "globe", prominent: true)
+                exportButton(L("JSON Dışa Aktar", "Export JSON"), format: .json, icon: "curlybraces", prominent: false)
+                exportButton(L("CSV Dışa Aktar", "Export CSV"), format: .csv, icon: "tablecells", prominent: false)
+                exportButton(L("HTML Raporu Dışa Aktar", "Export HTML Report"), format: .html, icon: "globe", prominent: true)
                 Button {
                     model.copyBugReport()
                 } label: {
-                    Label("Hata Raporu Kopyala", systemImage: "doc.on.clipboard")
+                    Label(L("Hata Raporu Kopyala", "Copy Bug Report"), systemImage: "doc.on.clipboard")
                 }
                 .controlSize(.large)
                 .buttonStyle(.bordered)
-                .help("GitHub issue'ya yapıştırılacak kısa Markdown özeti panoya kopyalar (kullanıcı adı ve dosya yolları hariç)")
+                .help(L("GitHub issue'ya yapıştırılacak kısa Markdown özeti panoya kopyalar (kullanıcı adı ve dosya yolları hariç)", "Copies a short Markdown summary to paste into a GitHub issue (no usernames or file paths)"))
                 Spacer()
                 if model.isExportingReport {
                     ProgressView()
                         .controlSize(.small)
-                    Text("Hazırlanıyor…")
+                    Text(L("Hazırlanıyor…", "Preparing…"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -224,8 +224,8 @@ struct ReportsView: View {
         formatter.dateFormat = "yyyyMMdd-HHmm"
         panel.nameFieldStringValue = "MacSuite-Rapor-\(formatter.string(from: Date())).\(format.fileExtension)"
         panel.canCreateDirectories = true
-        panel.title = "Raporu Kaydet"
-        panel.prompt = "Kaydet"
+        panel.title = L("Raporu Kaydet", "Save Report")
+        panel.prompt = L("Kaydet", "Save")
         if panel.runModal() == .OK, let url = panel.url {
             model.exportReport(format: format, to: url)
         }
@@ -233,7 +233,7 @@ struct ReportsView: View {
 
     private var privacyNote: some View {
         Label(
-            "Rapor tamamen yerel olarak üretilir; hiçbir veri ağa gönderilmez. Dosya kullanıcı adı, dosya yolları, çalışan işlem adları ve donanım bilgileri içerebilir; paylaşırken dikkat et.",
+            L("Rapor tamamen yerel olarak üretilir; hiçbir veri ağa gönderilmez. Dosya kullanıcı adı, dosya yolları, çalışan işlem adları ve donanım bilgileri içerebilir; paylaşırken dikkat et.", "The report is generated entirely locally; no data is sent over the network. The file may contain user names, file paths, running process names and hardware information; share it with care."),
             systemImage: "lock.shield"
         )
         .font(.caption)

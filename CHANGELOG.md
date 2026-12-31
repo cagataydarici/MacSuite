@@ -2,6 +2,12 @@
 
 All notable changes to MacSuite. Versions follow 0.x semantic versioning; detailed Turkish history is archived in [docs/tr/CHANGELOG.md](docs/tr/CHANGELOG.md).
 
+## [0.18.0] — 2026-12-31 — Duplicate thumbnails & similarity threshold, English UI pass
+- **Duplicates — local thumbnails:** file rows now show a 36×36 preview for image files (JPEG/PNG/HEIC/HEIF/TIFF/BMP/GIF/WebP). Thumbnails are downsampled with ImageIO (96 px JPEG) off the main thread, cached in memory (`NSCache`) and never uploaded; non-image rows show a document icon.
+- **Duplicates — configurable similarity threshold:** new segmented control in the scan options (Strict · 4 bits / Balanced · 8 / Default · 10 / Loose · 14) passed to `DuplicateScanOptions.similarityThreshold`; notes text reflects the selected value; applies to the next scan.
+- **English UI pass:** wrapped the remaining hard-coded view strings in `L(tr, en)` across ContentView alerts, Quarantine, Reports, Startup, Hardware, Processes, Cleanup/Dashboard, Security, Uninstaller and CleanSummary, plus AppModel confirmation/operation messages (cleanup, uninstall, quarantine, startup toggle, report save, bug-report copy, kill confirmation). All view-level UI strings are now bilingual.
+- 1 new unit test (`testSimilarityThresholdControlsPhotoGrouping`) → **74 tests**; version 0.18.0 build 34.
+
 ## [0.17.0] — 2026-12-31 — Process detail panel, crash-log Quarantine cleanup
 - **Process detail panel:** clicking a process row in List / Groups / Tree opens a panel with live CPU and memory mini-history charts (rolling 24 samples per PID from the regular process scans, dead PIDs pruned), listening TCP ports for that PID (`PortScanner.scan(pid:)`) and up to 12 open files (`OpenFileScanner`, read-only `lsof`, `/dev` excluded). Refresh button; panel hides when the process exits.
 - **Core:** `ProcessHistory` / `ProcessMetricPoint` in `ProcessGrouping.swift`; `PortScanner.scan(pid:)`; `OpenFileScanner.parse/scan`.
