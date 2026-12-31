@@ -9,7 +9,7 @@ struct StorageView: View {
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = appLocale
         formatter.dateFormat = "dd.MM.yyyy"
         return formatter
     }()
@@ -147,7 +147,7 @@ struct StorageView: View {
                 }
                 Spacer()
                 Badge(
-                    text: L("%\(Int((fraction * 100).rounded())) dolu", "\(Int((fraction * 100).rounded()))% used"),
+                    text: LF("%%%@ dolu", "%@%% used", [String(describing: Int((fraction * 100).rounded()))]),
                     systemImage: critical ? "exclamationmark.triangle.fill" : "chart.pie.fill",
                     tint: critical ? BrandPalette.coral : BrandPalette.mint
                 )
@@ -321,7 +321,7 @@ struct StorageCategoryDetailSheet: View {
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = appLocale
         formatter.dateFormat = "dd.MM.yyyy HH:mm"
         return formatter
     }()

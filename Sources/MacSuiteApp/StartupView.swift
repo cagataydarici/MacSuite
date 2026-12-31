@@ -466,7 +466,7 @@ struct StartupLoadCard: View {
                         .help(factor.detail)
                     }
                     if summary.factors.count > 3 {
-                        Text(L("+\(summary.factors.count - 3) etken daha", "+\(summary.factors.count - 3) more factor(s)"))
+                        Text(LF("+%@ etken daha", "+%@ more factor(s)", [String(describing: summary.factors.count - 3)]))
                             .font(.system(size: 9))
                             .foregroundStyle(.secondary)
                             .padding(.leading, 32)

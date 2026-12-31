@@ -1,19 +1,7 @@
 import AppKit
 import ServiceManagement
 import SwiftUI
-
-enum AppLanguage: String, CaseIterable, Identifiable {
-    case turkish = "tr"
-    case english = "en"
-
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .turkish: return "Türkçe"
-        case .english: return "English"
-        }
-    }
-}
+import MacSuiteCore
 
 enum AppViewMode: String, CaseIterable, Identifiable {
     case simple = "simple"
@@ -189,9 +177,11 @@ final class AppSettings: ObservableObject {
         let savedAccent = AccentChoice(rawValue: defaults.string(forKey: Keys.customAccent) ?? "") ?? .theme
         // QA: MACSUITE_THEME_PROFILE=graphite|noir uygulama açılışında profili zorlar (kalıcı yazmaz).
         let envProfile = ProcessInfo.processInfo.environment["MACSUITE_THEME_PROFILE"].flatMap(ThemeProfile.init(rawValue:))
+        // QA: MACSUITE_LANGUAGE=tr|en|de arayüz dilini yalnızca bu oturum için zorlar (kalıcı yazmaz).
+        let envLanguage = ProcessInfo.processInfo.environment["MACSUITE_LANGUAGE"].flatMap(AppLanguage.init(rawValue:))
         let savedInterval = defaults.integer(forKey: Keys.sampleInterval)
         let interval = Self.intervalOptions.contains(savedInterval) ? savedInterval : 5
-        self.language = language
+        self.language = envLanguage ?? language
         self.viewMode = viewMode
         self.appearance = appearance
         self.themeProfile = envProfile ?? savedProfile
@@ -278,7 +268,30 @@ final class AppSettings: ObservableObject {
     }
 }
 
-/// Basit iki dilli metin yardımcısı (Türkçe varsayılan, İngilizce beta kapsam).
+/// Source-pair helper: Turkish is the default, English is the pivot for
+/// additional languages (German today) resolved through `TranslationCatalog`.
 func L(_ turkish: String, _ english: String) -> String {
-    AppSettings.shared.language == .english ? english : turkish
+    let language = AppSettings.shared.language
+    switch language {
+    case .turkish: return turkish
+    case .english: return english
+    default: return TranslationCatalog.lookup(english: english, language: language) ?? english
+    }
 }
+
+/// Interpolated counterpart of `L`: `turkishFormat`/`englishFormat` contain `%@`
+/// placeholders and `arguments` supply their values in order. Translations may
+/// reorder placeholders with positional syntax (`%2$@`).
+func LF(_ turkishFormat: String, _ englishFormat: String, _ arguments: [String]) -> String {
+    let language = AppSettings.shared.language
+    let template: String
+    switch language {
+    case .turkish: template = turkishFormat
+    case .english: template = englishFormat
+    default: template = TranslationCatalog.lookup(english: englishFormat, language: language) ?? englishFormat
+    }
+    return TranslationCatalog.format(template, arguments: arguments)
+}
+
+/// Locale for UI dates and numbers, following the selected language.
+var appLocale: Locale { Locale(identifier: AppSettings.shared.language.localeIdentifier) }

@@ -57,8 +57,8 @@ struct ProcessesView: View {
             }
         } message: { process in
             Text(model.killForce
-                 ? L("\(process.name) (PID \(process.pid)) SIGKILL ile zorla sonlandırılacak. Kaydedilmemiş veriler kaybolabilir.", "\(process.name) (PID \(process.pid)) will be force-terminated with SIGKILL. Unsaved data may be lost.")
-                 : L("\(process.name) (PID \(process.pid)) SIGTERM ile normal şekilde sonlandırılacak.", "\(process.name) (PID \(process.pid)) will be terminated gracefully with SIGTERM."))
+                 ? LF("%@ (PID %@) SIGKILL ile zorla sonlandırılacak. Kaydedilmemiş veriler kaybolabilir.", "%@ (PID %@) will be force-terminated with SIGKILL. Unsaved data may be lost.", [String(describing: process.name), String(describing: process.pid)])
+                 : LF("%@ (PID %@) SIGTERM ile normal şekilde sonlandırılacak.", "%@ (PID %@) will be terminated gracefully with SIGTERM.", [String(describing: process.name), String(describing: process.pid)]))
         }
     }
 
@@ -245,7 +245,7 @@ struct ProcessesView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                Text(L("\(group.count) süreç", "\(group.count) procs"))
+                Text(LF("%@ süreç", "%@ procs", [String(describing: group.count)]))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .frame(width: 70, alignment: .leading)
@@ -301,7 +301,7 @@ struct ProcessRow: View {
                         .help(process.protectionReason ?? L("Korumalı işlem", "Protected process"))
                 }
             }
-            Text("PID \(process.pid) · \(process.state)\(childCount > 0 ? " · " + L("\(childCount) alt süreç", "\(childCount) children") : "")\(process.path.isEmpty ? "" : " · " + process.path)")
+            Text("PID \(process.pid) · \(process.state)\(childCount > 0 ? " · " + LF("%@ alt süreç", "%@ children", [String(describing: childCount)]) : "")\(process.path.isEmpty ? "" : " · " + process.path)")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -631,7 +631,7 @@ struct MemoryMonitorPanel: View {
                     StatCard(
                         title: L("Kullanılan Bellek", "Memory Used"),
                         value: "\(ByteFormatter.string(memory.usedBytes)) / \(ByteFormatter.string(memory.totalBytes))",
-                        subtitle: L("%\(Int((fraction * 100).rounded())) dolu", "\(Int((fraction * 100).rounded()))% used"),
+                        subtitle: LF("%%%@ dolu", "%@%% used", [String(describing: Int((fraction * 100).rounded()))]),
                         systemImage: "memorychip",
                         tint: memoryPressureTint(memory.pressure)
                     )
@@ -645,7 +645,7 @@ struct MemoryMonitorPanel: View {
                     StatCard(
                         title: "Swap",
                         value: ByteFormatter.string(memory.swapUsedBytes),
-                        subtitle: L("Toplam \(ByteFormatter.string(memory.swapTotalBytes))", "Total \(ByteFormatter.string(memory.swapTotalBytes))"),
+                        subtitle: LF("Toplam %@", "Total %@", [String(describing: ByteFormatter.string(memory.swapTotalBytes))]),
                         systemImage: "internaldrive",
                         tint: BrandPalette.steel
                     )

@@ -35,7 +35,7 @@ struct HardwareView: View {
                             tint: BrandPalette.teal,
                             rows: [
                                 ("Model", report.system.cpuModel),
-                                (L("Çekirdek", "Cores"), L("\(report.system.physicalCores) fiziksel · \(report.system.logicalCores) mantıksal", "\(report.system.physicalCores) physical · \(report.system.logicalCores) logical")),
+                                (L("Çekirdek", "Cores"), LF("%@ fiziksel · %@ mantıksal", "%@ physical · %@ logical", [String(describing: report.system.physicalCores), String(describing: report.system.logicalCores)])),
                                 (L("Anlık kullanım", "Current usage"), model.snapshot.map { String(format: "%.0f%%", $0.cpu.total) } ?? "—")
                             ]
                         )
@@ -132,7 +132,7 @@ struct HardwareView: View {
     private func displayRows(_ report: HardwareReport) -> [(String, String)] {
         guard !report.displays.isEmpty else { return [(L("Ekran", "Display"), L("Algılanmadı", "Not detected"))] }
         return report.displays.enumerated().map { index, display in
-            (L("Ekran \(index + 1)", "Display \(index + 1)"), "\(display.name) · \(display.resolution)\(display.isMain ? L(" · ana ekran", " · main display") : "")")
+            (LF("Ekran %@", "Display %@", [String(describing: index + 1)]), "\(display.name) · \(display.resolution)\(display.isMain ? L(" · ana ekran", " · main display") : "")")
         }
     }
 

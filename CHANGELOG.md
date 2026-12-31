@@ -2,6 +2,14 @@
 
 All notable changes to MacSuite. Versions follow 0.x semantic versioning; detailed Turkish history is archived in [docs/tr/CHANGELOG.md](docs/tr/CHANGELOG.md).
 
+## [0.19.0] — 2026-12-31 — Multilingual infrastructure & German (Deutsch)
+- **Multilingual architecture:** `AppLanguage` (Türkçe · English · Deutsch) now lives in `MacSuiteCore`; `TranslationCatalog` resolves additional languages from catalogs keyed by the English source strings with English fallback; `L(tr, en)` keeps working for static strings.
+- **Template helper:** 111 interpolated `L` calls were converted to `LF(trFormat, enFormat, [args])` using `%@` placeholders; translations can reorder arguments with positional placeholders (`%1$@`) and literal percent signs are escaped as `%%`.
+- **German catalog:** 656 German entries covering every `L`/`LF` call site (settings, navigation, cleanup, duplicates, quarantine, reports, startup, hardware, processes, developer hub, privacy, uninstaller, security, summaries, confirmations and operation messages). Missing entries fall back to English.
+- **Language picker:** Settings now offers Türkçe, English and Deutsch; the caption describes the current coverage honestly. UI date formatters follow the selected language (`tr_TR`, `en_US`, `de_DE`) via `appLocale`.
+- **QA:** `MACSUITE_LANGUAGE=tr|en|de` forces the language for a single launch without persisting it; `qa-smoke.sh` launches the key sections in the default language and in German (10 launches).
+- **Tests:** 4 new tests in `LocalizationTests` (language metadata, German lookup/fallback, template formatting with positional/literal percent, placeholder parity across all 656 entries) → **78 tests**; version 0.19.0 build 35.
+
 ## [0.18.0] — 2026-12-31 — Duplicate thumbnails & similarity threshold, English UI pass
 - **Duplicates — local thumbnails:** file rows now show a 36×36 preview for image files (JPEG/PNG/HEIC/HEIF/TIFF/BMP/GIF/WebP). Thumbnails are downsampled with ImageIO (96 px JPEG) off the main thread, cached in memory (`NSCache`) and never uploaded; non-image rows show a document icon.
 - **Duplicates — configurable similarity threshold:** new segmented control in the scan options (Strict · 4 bits / Balanced · 8 / Default · 10 / Loose · 14) passed to `DuplicateScanOptions.similarityThreshold`; notes text reflects the selected value; applies to the next scan.

@@ -118,7 +118,7 @@ struct OverviewView: View {
             QuickActionTile(
                 title: L("Yinelenenler", "Duplicates"),
                 caption: duplicateCount > 0
-                    ? L("\(duplicateCount) aday dosya", "\(duplicateCount) candidate file(s)")
+                    ? LF("%@ aday dosya", "%@ candidate file(s)", [String(describing: duplicateCount)])
                     : L("Birebir + benzer fotoğraf", "Exact + similar photos"),
                 systemImage: "doc.on.doc",
                 colors: BrandPalette.cool
@@ -129,7 +129,7 @@ struct OverviewView: View {
                 title: L("Karantina", "Quarantine"),
                 caption: model.quarantineEntries.isEmpty
                     ? L("Arşiv boş", "Archive empty")
-                    : L("\(model.quarantineEntries.count) öğe · \(ByteFormatter.string(model.quarantineTotalBytes))", "\(model.quarantineEntries.count) item(s) · \(ByteFormatter.string(model.quarantineTotalBytes))"),
+                    : LF("%@ öğe · %@", "%@ item(s) · %@", [String(describing: model.quarantineEntries.count), String(describing: ByteFormatter.string(model.quarantineTotalBytes))]),
                 systemImage: "archivebox",
                 colors: BrandPalette.lagoon
             ) {
@@ -139,7 +139,7 @@ struct OverviewView: View {
                 title: L("Sistem Geçmişi", "System History"),
                 caption: model.systemHistory.isEmpty
                     ? L("Anlık görüntüler", "Snapshots")
-                    : L("\(model.systemHistory.count) kayıt · 7 gün", "\(model.systemHistory.count) record(s) · 7 days"),
+                    : LF("%@ kayıt · 7 gün", "%@ record(s) · 7 days", [String(describing: model.systemHistory.count)]),
                 systemImage: "waveform.path.ecg",
                 colors: BrandPalette.obsidian
             ) {
@@ -215,7 +215,7 @@ struct OverviewView: View {
                                 )
                             }
                             if health.factors.count > 3 {
-                                Text(L("+\(health.factors.count - 3) etken daha", "+\(health.factors.count - 3) more factor(s)"))
+                                Text(LF("+%@ etken daha", "+%@ more factor(s)", [String(describing: health.factors.count - 3)]))
                                     .font(.system(size: 9.5, weight: .medium))
                                     .foregroundStyle(.secondary)
                                     .padding(.leading, 4)
@@ -253,10 +253,7 @@ struct OverviewView: View {
         if health.factors.isEmpty {
             return L("Kritik bir sorun yok. Ölçülebilir kriterlerin tamamı sağlıklı görünüyor.", "No critical issues. Every measurable criterion looks healthy.")
         }
-        return L(
-            "\(health.factors.count) etken değerlendirildi. Puan ölçülebilir kriterlerden hesaplanır; aşağıdaki adımlar puanı yükseltir.",
-            "\(health.factors.count) factor(s) evaluated. The score is computed from measurable criteria; the steps below raise it."
-        )
+        return LF("%@ etken değerlendirildi. Puan ölçülebilir kriterlerden hesaplanır; aşağıdaki adımlar puanı yükseltir.", "%@ factor(s) evaluated. The score is computed from measurable criteria; the steps below raise it.", [String(describing: health.factors.count)])
     }
 
     private func quickStats(_ snapshot: SystemSnapshot) -> some View {
@@ -273,7 +270,7 @@ struct OverviewView: View {
             HeroStatChip(
                 title: "CPU",
                 value: String(format: "%.0f%%", snapshot.cpu.total),
-                detail: L("\(snapshot.info.logicalCores) iş parçacığı", "\(snapshot.info.logicalCores) threads"),
+                detail: LF("%@ iş parçacığı", "%@ threads", [String(describing: snapshot.info.logicalCores)]),
                 systemImage: "cpu",
                 colors: BrandPalette.aqua,
                 sparkline: cpuSeries
@@ -289,7 +286,7 @@ struct OverviewView: View {
             HeroStatChip(
                 title: L("Disk Boş", "Disk Free"),
                 value: ByteFormatter.string(snapshot.disk.freeBytes),
-                detail: diskDanger ? L("kritik doluluk", "critically full") : L("%\(Int((diskFraction * 100).rounded())) dolu", "\(Int((diskFraction * 100).rounded()))% used"),
+                detail: diskDanger ? L("kritik doluluk", "critically full") : LF("%%%@ dolu", "%@%% used", [String(describing: Int((diskFraction * 100).rounded()))]),
                 systemImage: "internaldrive",
                 colors: diskDanger ? [BrandPalette.garnet, BrandPalette.rose] : BrandPalette.sunset,
                 valueTint: diskDanger ? Palette.danger : .primary,
@@ -478,7 +475,7 @@ struct OverviewView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(L("Performans Geçmişi", "Performance History"))
                         .font(.system(size: 15, weight: .bold, design: .rounded))
-                    Text(L("CPU ve bellek · \(model.chartWindow.title) penceresi", "CPU and memory · \(model.chartWindow.title) window"))
+                    Text(LF("CPU ve bellek · %@ penceresi", "CPU and memory · %@ window", [String(describing: model.chartWindow.title)]))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -533,7 +530,7 @@ struct OverviewView: View {
                 stripDivider
                 liveStrip(icon: "internaldrive.fill", label: L("Disk G/Ç", "Disk I/O"), value: "R \(formatSpeed(snapshot.disk.readBytesPerSecond))", detail: "W \(formatSpeed(snapshot.disk.writeBytesPerSecond))", tint: BrandPalette.champagne)
                 stripDivider
-                liveStrip(icon: "list.number", label: L("İşlem", "Processes"), value: "\(model.processes.count)", detail: L("\(model.healthScore?.score ?? 0)/100 sağlık", "\(model.healthScore?.score ?? 0)/100 health"), tint: BrandPalette.steel)
+                liveStrip(icon: "list.number", label: L("İşlem", "Processes"), value: "\(model.processes.count)", detail: LF("%@/100 sağlık", "%@/100 health", [String(describing: model.healthScore?.score ?? 0)]), tint: BrandPalette.steel)
                 stripDivider
                 liveStrip(icon: "clock.fill", label: L("Çalışma", "Uptime"), value: formatUptime(snapshot.info.uptime), detail: snapshot.info.architecture, tint: BrandPalette.steel)
             }
@@ -985,7 +982,7 @@ struct OverviewView: View {
                 .lineLimit(1)
             HStack(spacing: 5) {
                 metricTile(label: L("Çalışma süresi", "Uptime"), value: formatUptime(snapshot.info.uptime))
-                metricTile(label: L("Güvenlik", "Security"), value: model.securityWarningCount > 0 ? L("\(model.securityWarningCount) uyarı", "\(model.securityWarningCount) warn") : L("Uygun", "OK"), tint: model.securityWarningCount > 0 ? Palette.warning : Palette.success)
+                metricTile(label: L("Güvenlik", "Security"), value: model.securityWarningCount > 0 ? LF("%@ uyarı", "%@ warn", [String(describing: model.securityWarningCount)]) : L("Uygun", "OK"), tint: model.securityWarningCount > 0 ? Palette.warning : Palette.success)
             }
         }
     }
@@ -1339,7 +1336,7 @@ struct ActivityRow: View {
 
     private static let relativeFormatter: RelativeDateTimeFormatter = {
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = appLocale
         formatter.unitsStyle = .abbreviated
         return formatter
     }()

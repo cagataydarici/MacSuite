@@ -17,23 +17,27 @@ fi
 
 OUT="${TMPDIR:-/tmp}/macsuite-qa"
 mkdir -p "$OUT"
-for section in overview settings privacy processes storage; do
-  MACSUITE_SECTION="$section" .build/debug/MacSuiteApp > "$OUT/$section.log" 2>&1 &
-  PID=$!
-  sleep 3
-  if kill -0 "$PID" 2>/dev/null; then
-    STATUS="ok"
-  else
-    STATUS="FAIL"
-  fi
-  kill "$PID" 2>/dev/null || true
-  wait "$PID" 2>/dev/null || true
-  echo "  $section: $STATUS"
-  if [ "$STATUS" = "FAIL" ]; then
-    echo "--- $section log ---"
-    cat "$OUT/$section.log"
-    exit 1
-  fi
+for lang in "" de; do
+  LABEL="${lang:-default}"
+  for section in overview settings privacy processes storage; do
+    LOG="$OUT/${LABEL}-$section.log"
+    MACSUITE_SECTION="$section" MACSUITE_LANGUAGE="$lang" .build/debug/MacSuiteApp > "$LOG" 2>&1 &
+    PID=$!
+    sleep 3
+    if kill -0 "$PID" 2>/dev/null; then
+      STATUS="ok"
+    else
+      STATUS="FAIL"
+    fi
+    kill "$PID" 2>/dev/null || true
+    wait "$PID" 2>/dev/null || true
+    echo "  $LABEL/$section: $STATUS"
+    if [ "$STATUS" = "FAIL" ]; then
+      echo "--- $section log ---"
+      cat "$LOG"
+      exit 1
+    fi
+  done
 done
 
 echo "✔ QA smoke geçti (loglar: $OUT)"

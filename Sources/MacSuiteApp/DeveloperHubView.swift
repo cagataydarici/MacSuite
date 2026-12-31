@@ -68,13 +68,13 @@ struct DeveloperHubPanel: View {
             Button(L("Vazgeç", "Cancel"), role: .cancel) { pendingKill = nil }
             Button(L("Sonlandır", "Terminate"), role: .destructive) { terminate(binding) }
         } message: { binding in
-            Text(L("\(binding.processName) (PID \(binding.pid)) port \(binding.port) üzerinde dinliyor. SIGTERM ile sonlandırılacak.", "\(binding.processName) (PID \(binding.pid)) is listening on port \(binding.port). It will be terminated with SIGTERM."))
+            Text(LF("%@ (PID %@) port %@ üzerinde dinliyor. SIGTERM ile sonlandırılacak.", "%@ (PID %@) is listening on port %@. It will be terminated with SIGTERM.", [String(describing: binding.processName), String(describing: binding.pid), String(describing: binding.port)]))
         }
         .alert(L("Proje önbellekleri Karantina'ya taşınsın mı?", "Move project caches to Quarantine?"), isPresented: $showProjectConfirmation) {
             Button(L("Vazgeç", "Cancel"), role: .cancel) {}
             Button(L("Karantinaya Taşı", "Move to Quarantine")) { quarantineSelectedProjects() }
         } message: {
-            Text(L("Seçilen \(selectedProjectPaths.count) klasör (\(ByteFormatter.string(selectedProjectBytes))) MacSuite Karantinası'na taşınacak. Kaynak dosyalar, .git ve .env dosyalarına dokunulmaz; önbellekler yeniden oluşturulabilir.", "The \(selectedProjectPaths.count) selected folder(s) (\(ByteFormatter.string(selectedProjectBytes))) will move to MacSuite Quarantine. Source files, .git and .env files are untouched; caches are recreatable."))
+            Text(LF("Seçilen %@ klasör (%@) MacSuite Karantinası'na taşınacak. Kaynak dosyalar, .git ve .env dosyalarına dokunulmaz; önbellekler yeniden oluşturulabilir.", "The %@ selected folder(s) (%@) will move to MacSuite Quarantine. Source files, .git and .env files are untouched; caches are recreatable.", [String(describing: selectedProjectPaths.count), String(describing: ByteFormatter.string(selectedProjectBytes))]))
         }
         .alert(L("Proje Temizliği", "Project Cleanup"), isPresented: $showProjectMessage) {
             Button(L("Tamam", "OK"), role: .cancel) {}
@@ -85,7 +85,7 @@ struct DeveloperHubPanel: View {
             Button(L("Vazgeç", "Cancel"), role: .cancel) { pendingCrashCleanup = [] }
             Button(L("Karantinaya Taşı", "Move to Quarantine")) { quarantineCrashLogs(pendingCrashCleanup) }
         } message: {
-            Text(L("\(pendingCrashCleanup.count) rapor (\(ByteFormatter.string(pendingCrashBytes))) kullanıcı DiagnosticReports klasöründen MacSuite Karantinası'na taşınacak. Sistem raporlarına dokunulmaz.", "\(pendingCrashCleanup.count) report(s) (\(ByteFormatter.string(pendingCrashBytes))) will move from the user DiagnosticReports folder to MacSuite Quarantine. System reports are untouched."))
+            Text(LF("%@ rapor (%@) kullanıcı DiagnosticReports klasöründen MacSuite Karantinası'na taşınacak. Sistem raporlarına dokunulmaz.", "%@ report(s) (%@) will move from the user DiagnosticReports folder to MacSuite Quarantine. System reports are untouched.", [String(describing: pendingCrashCleanup.count), String(describing: ByteFormatter.string(pendingCrashBytes))]))
         }
         .alert(L("Çökme Raporları", "Crash Reports"), isPresented: $showCrashMessage) {
             Button(L("Tamam", "OK"), role: .cancel) {}
@@ -180,7 +180,7 @@ struct DeveloperHubPanel: View {
                         pendingCrashCleanup = oldLogs
                         showCrashCleanupConfirmation = true
                     } label: {
-                        Label(L("30+ Gün Eskileri Karantinaya Taşı (\(oldLogs.count))", "Move 30+ Day Old to Quarantine (\(oldLogs.count))"), systemImage: "archivebox")
+                        Label(LF("30+ Gün Eskileri Karantinaya Taşı (%@)", "Move 30+ Day Old to Quarantine (%@)", [String(describing: oldLogs.count)]), systemImage: "archivebox")
                     }
                     .buttonStyle(GlassButtonStyle(tint: BrandPalette.coral))
                     .disabled(oldLogs.isEmpty)
@@ -319,7 +319,7 @@ struct DeveloperHubPanel: View {
                     .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 0.6))
                 }
                 HStack(spacing: 8) {
-                    Text(L("\(selectedProjectPaths.count) seçili · \(ByteFormatter.string(selectedProjectBytes))", "\(selectedProjectPaths.count) selected · \(ByteFormatter.string(selectedProjectBytes))"))
+                    Text(LF("%@ seçili · %@", "%@ selected · %@", [String(describing: selectedProjectPaths.count), String(describing: ByteFormatter.string(selectedProjectBytes))]))
                         .font(.system(size: 11, weight: .semibold).monospacedDigit())
                     Spacer()
                     Button {
@@ -462,8 +462,8 @@ struct DeveloperHubPanel: View {
             model.refreshQuarantine()
             selectedProjectPaths.subtract(outcome.moved.map(\.path))
             projectMessage = outcome.failures.isEmpty
-                ? L("\(outcome.moved.count) klasör Karantina'ya taşındı (\(ByteFormatter.string(bytes))). Kaynak dosyalara dokunulmadı.", "\(outcome.moved.count) folder(s) moved to Quarantine (\(ByteFormatter.string(bytes))). Source files were untouched.")
-                : L("\(outcome.moved.count) taşındı, \(outcome.failures.count) hata: \(outcome.failures.prefix(2).joined(separator: " · "))", "\(outcome.moved.count) moved, \(outcome.failures.count) failed: \(outcome.failures.prefix(2).joined(separator: " · "))")
+                ? LF("%@ klasör Karantina'ya taşındı (%@). Kaynak dosyalara dokunulmadı.", "%@ folder(s) moved to Quarantine (%@). Source files were untouched.", [String(describing: outcome.moved.count), String(describing: ByteFormatter.string(bytes))])
+                : LF("%@ taşındı, %@ hata: %@", "%@ moved, %@ failed: %@", [String(describing: outcome.moved.count), String(describing: outcome.failures.count), String(describing: outcome.failures.prefix(2).joined(separator: " · "))])
             showProjectMessage = true
             rescanProjects()
         }
@@ -490,8 +490,8 @@ struct DeveloperHubPanel: View {
             }
             model.refreshQuarantine()
             crashMessage = outcome.failures.isEmpty
-                ? L("\(outcome.moved.count) rapor Karantina'ya taşındı (\(ByteFormatter.string(outcome.movedBytes))).", "\(outcome.moved.count) report(s) moved to Quarantine (\(ByteFormatter.string(outcome.movedBytes))).")
-                : L("\(outcome.moved.count) taşındı, \(outcome.failures.count) hata: \(outcome.failures.prefix(2).joined(separator: " · "))", "\(outcome.moved.count) moved, \(outcome.failures.count) failed: \(outcome.failures.prefix(2).joined(separator: " · "))")
+                ? LF("%@ rapor Karantina'ya taşındı (%@).", "%@ report(s) moved to Quarantine (%@).", [String(describing: outcome.moved.count), String(describing: ByteFormatter.string(outcome.movedBytes))])
+                : LF("%@ taşındı, %@ hata: %@", "%@ moved, %@ failed: %@", [String(describing: outcome.moved.count), String(describing: outcome.failures.count), String(describing: outcome.failures.prefix(2).joined(separator: " · "))])
             showCrashMessage = true
             let refreshed = await Task.detached(priority: .utility) { CrashLogScanner().scan(limit: 50) }.value
             crashLogs = refreshed

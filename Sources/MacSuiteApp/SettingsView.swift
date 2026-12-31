@@ -85,7 +85,7 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 230)
+                .frame(width: 300)
             }
             divider
             settingRow(
@@ -143,7 +143,7 @@ struct SettingsView: View {
                 icon: "globe",
                 colors: BrandPalette.aqua,
                 title: L("Dil", "Language"),
-                caption: L("English (beta): gezinme, Ayarlar, menü çubuğu ve ana sayfa başlıkları çevrilir; içerik metinleri ağırlıklı Türkçe kalır.", "English (beta): navigation, Settings, menu bar and main page headers are translated; content text stays mostly Turkish.")
+                caption: L("Türkçe, English veya Deutsch arayüz. Dil değişikliği anında uygulanır; tarayıcı etiketleri ve rapor içeriği şimdilik Türkçe kalır.", "Turkish, English or German interface. The change applies immediately; scanner labels and report content remain Turkish for now.")
             ) {
                 Picker(L("Dil", "Language"), selection: $settings.language) {
                     ForEach(AppLanguage.allCases) { option in
@@ -173,7 +173,7 @@ struct SettingsView: View {
             ) {
                 Picker(L("Aralık", "Interval"), selection: $settings.sampleInterval) {
                     ForEach(AppSettings.intervalOptions, id: \.self) { seconds in
-                        Text(L("\(seconds) sn", "\(seconds) s")).tag(seconds)
+                        Text(LF("%@ sn", "%@ s", [String(describing: seconds)])).tag(seconds)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -359,10 +359,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 diagnosticLine(L("Sürüm", "Version"), "MacSuite \(model.appVersion) · build \((Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "—")")
                 diagnosticLine(L("Sistem", "System"), "\(diagnosticOS) · \((model.snapshot?.info.architecture ?? ProcessInfo.processInfo.machineHardwareName))")
-                diagnosticLine(L("Veri", "Data"), L(
-                    "\(model.history.count) temizlik · \(model.auditLogRecords.count) denetim · \(model.quarantineEntries.count) karantina · \(settings.excludedFolders.count) hariç klasör",
-                    "\(model.history.count) cleanup · \(model.auditLogRecords.count) audit · \(model.quarantineEntries.count) quarantine · \(settings.excludedFolders.count) excluded"
-                ))
+                diagnosticLine(L("Veri", "Data"), LF("%@ temizlik · %@ denetim · %@ karantina · %@ hariç klasör", "%@ cleanup · %@ audit · %@ quarantine · %@ excluded", [String(describing: model.history.count), String(describing: model.auditLogRecords.count), String(describing: model.quarantineEntries.count), String(describing: settings.excludedFolders.count)]))
                 diagnosticLine(L("Yollar", "Paths"), "~/Library/Logs/MacSuite · ~/Library/Application Support/MacSuite")
             }
             HStack(spacing: 8) {

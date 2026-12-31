@@ -7,7 +7,7 @@ Thanks for your interest in improving MacSuite! This project is a native, local-
 - **Safety first:** never add code that deletes user data without explicit confirmation, bypasses macOS security (TCC, SIP, Gatekeeper), escalates privileges, or runs shell commands with user-controlled input.
 - **Real data only:** do not add fake metrics, simulated scan results, placeholder detections or misleading progress. If macOS does not expose a value, show it as unsupported/unavailable.
 - **Privacy:** MacSuite is offline. Do not add networking, telemetry, analytics, crash reporting or paid APIs. Do not access cookies, browsing history, passwords, tokens or Keychain data.
-- **Localization:** the primary language is Turkish; new user-facing strings should use the `L("Türkçe", "English")` helper so they work in both languages where possible.
+- **Localization:** the primary language is Turkish and English is the pivot for additional languages. Use `L("Türkçe", "English")` for static user-facing strings and `LF("Türkçe %@", "English %@", [args])` for interpolated strings. New English strings should also get a German entry in `Sources/MacSuiteCore/Translations+German.swift` (missing entries fall back to English); `LocalizationTests` verifies placeholder parity and the entry count.
 
 ## Development setup
 
@@ -15,7 +15,7 @@ Requirements: macOS 13+, Xcode 15+ / Swift 5.9+ (tested with Swift 6.2.4, Xcode 
 
 ```bash
 swift build          # debug build
-swift test           # 74 unit tests
+swift test           # 78 unit tests
 ./scripts/qa-smoke.sh   # tests + CLI smoke + launch smoke
 ./scripts/make-app.sh   # dist/MacSuite.app (ad-hoc signed)
 ./scripts/make-dmg.sh   # dist/MacSuite-<version>.dmg

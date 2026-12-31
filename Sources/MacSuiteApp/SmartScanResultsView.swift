@@ -53,10 +53,7 @@ struct SmartScanResultsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("Akıllı Taraç Sonuçları", "Smart Scan Results"))
                     .font(.system(size: 21, weight: .bold, design: .rounded))
-                Text(L(
-                    "\(outcome.totalItemCount) öğe incelendi · \(String(format: "%.1f", outcome.duration)) sn · \(outcome.report.items.count) temizlenebilir öğe",
-                    "\(outcome.totalItemCount) items reviewed · \(String(format: "%.1f", outcome.duration)) s · \(outcome.report.items.count) cleanable items"
-                ))
+                Text(LF("%@ öğe incelendi · %@ sn · %@ temizlenebilir öğe", "%@ items reviewed · %@ s · %@ cleanable items", [String(describing: outcome.totalItemCount), String(describing: String(format: "%.1f", outcome.duration)), String(describing: outcome.report.items.count)]))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
@@ -185,7 +182,7 @@ struct SmartScanResultsView: View {
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                         Badge(text: category.safety.title, systemImage: category.safety.systemImage, tint: category.safety.tint)
                     }
-                    Text(L("\(items.count) öğe · \(selectedCount) seçili", "\(items.count) item(s) · \(selectedCount) selected"))
+                    Text(LF("%@ öğe · %@ seçili", "%@ item(s) · %@ selected", [String(describing: items.count), String(describing: selectedCount)]))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -334,7 +331,7 @@ struct SmartScanResultsView: View {
                     }
                 }
                 if outcome.largeFiles.count > 12 {
-                    Text(L("+\(outcome.largeFiles.count - 12) büyük dosya daha", "+\(outcome.largeFiles.count - 12) more large files"))
+                    Text(LF("+%@ büyük dosya daha", "+%@ more large files", [String(describing: outcome.largeFiles.count - 12)]))
                         .font(.system(size: 9.5))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 14)
@@ -355,10 +352,7 @@ struct SmartScanResultsView: View {
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(L(
-                        "\(model.selectedItems.count) öğe seçildi · \(ByteFormatter.string(model.selectedBytes))",
-                        "\(model.selectedItems.count) item(s) selected · \(ByteFormatter.string(model.selectedBytes))"
-                    ))
+                    Text(LF("%@ öğe seçildi · %@", "%@ item(s) selected · %@", [String(describing: model.selectedItems.count), String(describing: ByteFormatter.string(model.selectedBytes))]))
                     .font(.system(size: 12.5, weight: .bold, design: .rounded).monospacedDigit())
                     if model.selectedContainsTrash {
                         Text(L("Çöp Kutusu öğeleri KALICI olarak silinecek.", "Trash items will be deleted PERMANENTLY."))

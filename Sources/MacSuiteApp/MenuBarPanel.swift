@@ -78,7 +78,7 @@ struct MenuBarPanel: View {
             Spacer()
             if let health = appModel.healthScore {
                 Badge(
-                    text: L("Sağlık \(health.score)", "Health \(health.score)"),
+                    text: LF("Sağlık %@", "Health %@", [String(describing: health.score)]),
                     systemImage: "heart.fill",
                     tint: healthTint(health.score)
                 )
@@ -99,7 +99,7 @@ struct MenuBarPanel: View {
                 )
                 statRow(
                     L("Disk", "Disk"), icon: "internaldrive", colors: BrandPalette.sunset,
-                    value: L("\(ByteFormatter.string(snapshot.disk.freeBytes)) boş · \(ByteFormatter.string(snapshot.disk.totalBytes))", "\(ByteFormatter.string(snapshot.disk.freeBytes)) free · \(ByteFormatter.string(snapshot.disk.totalBytes))")
+                    value: LF("%@ boş · %@", "%@ free · %@", [String(describing: ByteFormatter.string(snapshot.disk.freeBytes)), String(describing: ByteFormatter.string(snapshot.disk.totalBytes))])
                 )
                 statRow(
                     L("Ağ", "Network"), icon: "network", colors: BrandPalette.cool,
@@ -172,7 +172,7 @@ struct MenuBarPanel: View {
 
     private func gpuText(_ snapshot: SystemSnapshot) -> String {
         let name = snapshot.gpu.name ?? L("Algılanmadı", "Not detected")
-        return L("\(name) · kullanım desteklenmiyor", "\(name) · usage unsupported")
+        return LF("%@ · kullanım desteklenmiyor", "%@ · usage unsupported", [String(describing: name)])
     }
 
     // MARK: - Menü çubuğu ayarları
@@ -201,7 +201,7 @@ struct MenuBarPanel: View {
                     .foregroundStyle(.secondary)
                 Picker(L("Yenileme", "Refresh"), selection: $menuBar.refreshInterval) {
                     ForEach(MenuBarModel.intervalOptions, id: \.self) { seconds in
-                        Text(L("\(seconds) sn", "\(seconds) s")).tag(seconds)
+                        Text(LF("%@ sn", "%@ s", [String(describing: seconds)])).tag(seconds)
                     }
                 }
                 .pickerStyle(.segmented)

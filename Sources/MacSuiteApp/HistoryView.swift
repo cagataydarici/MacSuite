@@ -26,14 +26,14 @@ struct HistoryView: View {
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = appLocale
         formatter.dateFormat = "dd.MM.yyyy HH:mm"
         return formatter
     }()
 
     private static let shortDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = appLocale
         formatter.dateFormat = "dd.MM HH:mm"
         return formatter
     }()
@@ -147,7 +147,7 @@ struct HistoryView: View {
             StatCard(
                 title: L("Anlık Görüntü", "Snapshots"),
                 value: "\(records.count)",
-                subtitle: span > 0 ? L("\(formatSpan(span)) aralığında", "over \(formatSpan(span))") : L("ilk kayıt", "first record"),
+                subtitle: span > 0 ? LF("%@ aralığında", "over %@", [String(describing: formatSpan(span))]) : L("ilk kayıt", "first record"),
                 systemImage: "clock.arrow.circlepath",
                 tint: BrandPalette.teal
             )
@@ -161,7 +161,7 @@ struct HistoryView: View {
             StatCard(
                 title: L("Son CPU", "Latest CPU"),
                 value: String(format: "%.0f%%", latest?.cpuPercent ?? 0),
-                subtitle: latest?.topProcessName.map { L("en yoğun: \($0)", "top: \($0)") } ?? L("işlem verisi yok", "no process data"),
+                subtitle: latest?.topProcessName.map { LF("en yoğun: %@", "top: %@", [String(describing: $0)]) } ?? L("işlem verisi yok", "no process data"),
                 systemImage: "cpu",
                 tint: BrandPalette.mint
             )
@@ -180,7 +180,7 @@ struct HistoryView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(L("\(records.count) kayıt", "\(records.count) records"))
+                Text(LF("%@ kayıt", "%@ records", [String(describing: records.count)]))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
@@ -345,7 +345,7 @@ struct HistoryView: View {
                 HStack(spacing: 7) {
                     Text(Self.shortDateFormatter.string(from: record.timestamp))
                         .font(.system(size: 12.5, weight: .semibold, design: .rounded).monospacedDigit())
-                    Badge(text: L("Sağlık \(record.healthScore)", "Health \(record.healthScore)"), systemImage: "heart.fill", tint: healthTint(record.healthScore))
+                    Badge(text: LF("Sağlık %@", "Health %@", [String(describing: record.healthScore)]), systemImage: "heart.fill", tint: healthTint(record.healthScore))
                     if let top = record.topProcessName {
                         Text(top)
                             .font(.caption2)
@@ -354,10 +354,7 @@ struct HistoryView: View {
                             .truncationMode(.middle)
                     }
                 }
-                Text(L(
-                    "CPU \(String(format: "%.0f%%", record.cpuPercent)) · Bellek \(ByteFormatter.string(record.memoryUsedBytes)) · Boş disk \(ByteFormatter.string(record.diskFreeBytes)) · \(record.processCount) işlem",
-                    "CPU \(String(format: "%.0f%%", record.cpuPercent)) · Memory \(ByteFormatter.string(record.memoryUsedBytes)) · Disk free \(ByteFormatter.string(record.diskFreeBytes)) · \(record.processCount) processes"
-                ))
+                Text(LF("CPU %@ · Bellek %@ · Boş disk %@ · %@ işlem", "CPU %@ · Memory %@ · Disk free %@ · %@ processes", [String(describing: String(format: "%.0f%%", record.cpuPercent)), String(describing: ByteFormatter.string(record.memoryUsedBytes)), String(describing: ByteFormatter.string(record.diskFreeBytes)), String(describing: record.processCount)]))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

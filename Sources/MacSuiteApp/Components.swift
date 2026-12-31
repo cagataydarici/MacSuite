@@ -154,10 +154,7 @@ struct SmartScanResultStrip: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(L("Son Akıllı Taraç tamamlandı", "Last Smart Scan completed"))
                     .font(.system(size: 12.5, weight: .bold, design: .rounded))
-                Text(L(
-                    "\(ByteFormatter.string(outcome.totalReclaimableBytes)) temizlenebilir · \(outcome.report.items.count) öğe · \(outcome.largeFiles.count) büyük dosya · \(String(format: "%.1f", outcome.duration)) sn",
-                    "\(ByteFormatter.string(outcome.totalReclaimableBytes)) reclaimable · \(outcome.report.items.count) items · \(outcome.largeFiles.count) large files · \(String(format: "%.1f", outcome.duration)) s"
-                ))
+                Text(LF("%@ temizlenebilir · %@ öğe · %@ büyük dosya · %@ sn", "%@ reclaimable · %@ items · %@ large files · %@ s", [String(describing: ByteFormatter.string(outcome.totalReclaimableBytes)), String(describing: outcome.report.items.count), String(describing: outcome.largeFiles.count), String(describing: String(format: "%.1f", outcome.duration))]))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

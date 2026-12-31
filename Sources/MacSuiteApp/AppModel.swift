@@ -221,10 +221,7 @@ final class AppModel: ObservableObject {
 
     var privacyConfirmationMessage: String {
         guard let entry = privacyEntryToQuarantine else { return "" }
-        return L(
-            "\(entry.browserName) önbelleği (\(ByteFormatter.string(entry.bytes))) MacSuite Karantinası'na taşınacak. Önbellek yeniden oluşturulabilir; çerez, geçmiş, parola ve oturum verileri etkilenmez.",
-            "\(entry.browserName) cache (\(ByteFormatter.string(entry.bytes))) will move to MacSuite Quarantine. Cache is recreatable; cookies, history, passwords and sessions are unaffected."
-        )
+        return LF("%@ önbelleği (%@) MacSuite Karantinası'na taşınacak. Önbellek yeniden oluşturulabilir; çerez, geçmiş, parola ve oturum verileri etkilenmez.", "%@ cache (%@) will move to MacSuite Quarantine. Cache is recreatable; cookies, history, passwords and sessions are unaffected.", [String(describing: entry.browserName), String(describing: ByteFormatter.string(entry.bytes))])
     }
 
     func scanPrivacy() {
@@ -263,7 +260,7 @@ final class AppModel: ObservableObject {
                 )
                 if outcome.moved.count == 1 {
                     success = true
-                    message = L("\(entry.browserName) önbelleği Karantina'ya taşındı.", "\(entry.browserName) cache moved to Quarantine.")
+                    message = LF("%@ önbelleği Karantina'ya taşındı.", "%@ cache moved to Quarantine.", [String(describing: entry.browserName)])
                 } else {
                     message = outcome.failures.first?.message ?? L("Taşınamadı.", "Could not move.")
                 }
@@ -372,11 +369,11 @@ final class AppModel: ObservableObject {
 
         if !movableItems.isEmpty {
             let bytes = movableItems.reduce(Int64(0)) { $0 + $1.byteSize }
-            lines.append(L("\(movableItems.count) öğe MacSuite Karantinası'na taşınacak (\(ByteFormatter.string(bytes))).", "\(movableItems.count) item(s) will move to MacSuite Quarantine (\(ByteFormatter.string(bytes)))."))
+            lines.append(LF("%@ öğe MacSuite Karantinası'na taşınacak (%@).", "%@ item(s) will move to MacSuite Quarantine (%@).", [String(describing: movableItems.count), String(describing: ByteFormatter.string(bytes))]))
         }
         if !trashItems.isEmpty {
             let bytes = trashItems.reduce(Int64(0)) { $0 + $1.byteSize }
-            lines.append(L("DİKKAT: Çöp Kutusu'ndaki \(trashItems.count) öğe KALICI olarak silinecek (\(ByteFormatter.string(bytes))).", "WARNING: \(trashItems.count) item(s) in the Trash will be PERMANENTLY deleted (\(ByteFormatter.string(bytes)))."))
+            lines.append(LF("DİKKAT: Çöp Kutusu'ndaki %@ öğe KALICI olarak silinecek (%@).", "WARNING: %@ item(s) in the Trash will be PERMANENTLY deleted (%@).", [String(describing: trashItems.count), String(describing: ByteFormatter.string(bytes))]))
         }
         lines.append(L("Karantina'ya taşınan öğeler geri yüklenebilir; kalıcı silinene kadar diskte yer kaplamaya devam eder.", "Items moved to Quarantine are recoverable; they keep using disk space until permanently deleted."))
         return lines.joined(separator: "\n")
@@ -454,15 +451,15 @@ final class AppModel: ObservableObject {
         let quarantine = AppSettings.shared.quarantineUninstalls
         var lines: [String] = []
         if quarantine {
-            lines.append(L("\(plan.app.name) (\(plan.app.displayPath), \(ByteFormatter.string(plan.app.bytes))) ve \(plan.leftovers.count) ilişkili artık dosya (\(ByteFormatter.string(leftoverBytes))) MacSuite Karantinası'na taşınacak (geri yüklenebilir).", "\(plan.app.name) (\(plan.app.displayPath), \(ByteFormatter.string(plan.app.bytes))) and \(plan.leftovers.count) related leftover file(s) (\(ByteFormatter.string(leftoverBytes))) will move to MacSuite Quarantine (recoverable)."))
+            lines.append(LF("%@ (%@, %@) ve %@ ilişkili artık dosya (%@) MacSuite Karantinası'na taşınacak (geri yüklenebilir).", "%@ (%@, %@) and %@ related leftover file(s) (%@) will move to MacSuite Quarantine (recoverable).", [String(describing: plan.app.name), String(describing: plan.app.displayPath), String(describing: ByteFormatter.string(plan.app.bytes)), String(describing: plan.leftovers.count), String(describing: ByteFormatter.string(leftoverBytes))]))
         } else {
-            lines.append(L("\(plan.app.name) (\(plan.app.displayPath), \(ByteFormatter.string(plan.app.bytes))) ve \(plan.leftovers.count) ilişkili artık dosya (\(ByteFormatter.string(leftoverBytes))) Çöp Kutusu'na taşınacak.", "\(plan.app.name) (\(plan.app.displayPath), \(ByteFormatter.string(plan.app.bytes))) and \(plan.leftovers.count) related leftover file(s) (\(ByteFormatter.string(leftoverBytes))) will move to the Trash."))
+            lines.append(LF("%@ (%@, %@) ve %@ ilişkili artık dosya (%@) Çöp Kutusu'na taşınacak.", "%@ (%@, %@) and %@ related leftover file(s) (%@) will move to the Trash.", [String(describing: plan.app.name), String(describing: plan.app.displayPath), String(describing: ByteFormatter.string(plan.app.bytes)), String(describing: plan.leftovers.count), String(describing: ByteFormatter.string(leftoverBytes))]))
         }
         if !plan.leftovers.isEmpty {
             let kinds = plan.leftovers.prefix(5).map { "\($0.kind)" }.joined(separator: ", ")
-            lines.append(L("Artıklar: \(kinds)\(plan.leftovers.count > 5 ? "…" : "")", "Leftovers: \(kinds)\(plan.leftovers.count > 5 ? "…" : "")"))
+            lines.append(LF("Artıklar: %@%@", "Leftovers: %@%@", [String(describing: kinds), String(describing: plan.leftovers.count > 5 ? "…" : "")]))
         }
-        lines.append(L("Toplam geri kazanım: \(ByteFormatter.string(plan.totalBytes)).", "Total reclaim: \(ByteFormatter.string(plan.totalBytes))."))
+        lines.append(LF("Toplam geri kazanım: %@.", "Total reclaim: %@.", [String(describing: ByteFormatter.string(plan.totalBytes))]))
         if quarantine {
             lines.append(L("Karantinadaki öğeler kalıcı silinene kadar diskte yer kaplar; Karantina sayfasından geri yüklenebilir.", "Quarantined items keep using disk space until permanently deleted; restore them from the Quarantine page."))
         }
@@ -797,7 +794,7 @@ final class AppModel: ObservableObject {
                     self.showCleanSummary = true
                 } else {
                     let processed = results.filter { $0.status != .failed }.count
-                    self.operationMessage = L("\(processed) öğe işlendi.", "\(processed) item(s) processed.")
+                    self.operationMessage = LF("%@ öğe işlendi.", "%@ item(s) processed.", [String(describing: processed)])
                     self.showOperationMessage = true
                 }
                 self.refreshHistory()
@@ -835,12 +832,12 @@ final class AppModel: ObservableObject {
 
     var quarantinePurgeMessage: String {
         guard let entry = quarantineEntryToPurge else { return "" }
-        return L("\(entry.name) (\(ByteFormatter.string(entry.byteSize))) karantinadan KALICI olarak silinecek. Bu işlem geri alınamaz ve öğe orijinal konumuna döndürülemez.\n\nOrijinal konum: \(entry.originalPath)", "\(entry.name) (\(ByteFormatter.string(entry.byteSize))) will be PERMANENTLY deleted from Quarantine. This cannot be undone and the item cannot be returned to its original location.\n\nOriginal location: \(entry.originalPath)")
+        return LF("%@ (%@) karantinadan KALICI olarak silinecek. Bu işlem geri alınamaz ve öğe orijinal konumuna döndürülemez.\n\nOrijinal konum: %@", "%@ (%@) will be PERMANENTLY deleted from Quarantine. This cannot be undone and the item cannot be returned to its original location.\n\nOriginal location: %@", [String(describing: entry.name), String(describing: ByteFormatter.string(entry.byteSize)), String(describing: entry.originalPath)])
     }
 
     var quarantinePurgeAllMessage: String {
         guard !quarantineEntries.isEmpty else { return "" }
-        return L("Karantinadaki \(quarantineEntries.count) öğe (\(ByteFormatter.string(quarantineTotalBytes))) KALICI olarak silinecek. Bu işlem geri alınamaz.", "\(quarantineEntries.count) item(s) in Quarantine (\(ByteFormatter.string(quarantineTotalBytes))) will be PERMANENTLY deleted. This cannot be undone.")
+        return LF("Karantinadaki %@ öğe (%@) KALICI olarak silinecek. Bu işlem geri alınamaz.", "%@ item(s) in Quarantine (%@) will be PERMANENTLY deleted. This cannot be undone.", [String(describing: quarantineEntries.count), String(describing: ByteFormatter.string(quarantineTotalBytes))])
     }
 
     func refreshQuarantine() {
@@ -879,7 +876,7 @@ final class AppModel: ObservableObject {
                 self.refreshQuarantine()
                 switch outcome {
                 case .success(let restored):
-                    self.operationMessage = L("Geri yüklendi: \(restored.displayOriginalPath)", "Restored: \(restored.displayOriginalPath)")
+                    self.operationMessage = LF("Geri yüklendi: %@", "Restored: %@", [String(describing: restored.displayOriginalPath)])
                     self.scan()
                 case .failure(let error):
                     self.operationMessage = error.localizedDescription
@@ -928,7 +925,7 @@ final class AppModel: ObservableObject {
                 self.refreshQuarantine()
                 switch outcome {
                 case .success(let freed):
-                    self.operationMessage = L("Kalıcı olarak silindi: \(entry.name) (\(ByteFormatter.string(freed)))", "Permanently deleted: \(entry.name) (\(ByteFormatter.string(freed)))")
+                    self.operationMessage = LF("Kalıcı olarak silindi: %@ (%@)", "Permanently deleted: %@ (%@)", [String(describing: entry.name), String(describing: ByteFormatter.string(freed))])
                 case .failure(let error):
                     self.operationMessage = error.localizedDescription
                 }
@@ -959,7 +956,7 @@ final class AppModel: ObservableObject {
                 guard let self else { return }
                 self.isQuarantineBusy = false
                 self.refreshQuarantine()
-                self.operationMessage = L("\(outcome.removedCount) öğe kalıcı silindi (\(ByteFormatter.string(outcome.freedBytes)) boşaltıldı).", "\(outcome.removedCount) item(s) permanently deleted (\(ByteFormatter.string(outcome.freedBytes)) freed).")
+                self.operationMessage = LF("%@ öğe kalıcı silindi (%@ boşaltıldı).", "%@ item(s) permanently deleted (%@ freed).", [String(describing: outcome.removedCount), String(describing: ByteFormatter.string(outcome.freedBytes))])
                 self.showOperationMessage = true
             }
         }
@@ -1079,9 +1076,9 @@ final class AppModel: ObservableObject {
 
     func startupToggleMessage(for request: StartupToggleRequest) -> String {
         if request.enable {
-            return L("\(request.item.name) yeniden etkinleştirilecek: plist dosyası ~/Library/LaunchAgents klasörüne geri taşınır ve launchctl bootstrap çalıştırılır.", "\(request.item.name) will be re-enabled: its plist moves back to ~/Library/LaunchAgents and launchctl bootstrap runs.")
+            return LF("%@ yeniden etkinleştirilecek: plist dosyası ~/Library/LaunchAgents klasörüne geri taşınır ve launchctl bootstrap çalıştırılır.", "%@ will be re-enabled: its plist moves back to ~/Library/LaunchAgents and launchctl bootstrap runs.", [String(describing: request.item.name)])
         }
-        return L("\(request.item.name) devre dışı bırakılacak: launchctl bootout ile durdurulur ve plist dosyası ~/Library/Application Support/MacSuite/DisabledLaunchAgents klasörüne taşınır. Bu işlem geri alınabilir.", "\(request.item.name) will be disabled: launchctl bootout stops it and its plist moves to ~/Library/Application Support/MacSuite/DisabledLaunchAgents. This is reversible.")
+        return LF("%@ devre dışı bırakılacak: launchctl bootout ile durdurulur ve plist dosyası ~/Library/Application Support/MacSuite/DisabledLaunchAgents klasörüne taşınır. Bu işlem geri alınabilir.", "%@ will be disabled: launchctl bootout stops it and its plist moves to ~/Library/Application Support/MacSuite/DisabledLaunchAgents. This is reversible.", [String(describing: request.item.name)])
     }
 
     func confirmStartupToggle() {
@@ -1119,7 +1116,7 @@ final class AppModel: ObservableObject {
     // MARK: - Raporlar
 
     var appVersion: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.18.0"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.19.0"
     }
 
     func refreshAuditLog() {
@@ -1160,7 +1157,7 @@ final class AppModel: ObservableObject {
                     try data.write(to: url, options: .atomic)
                     outcome = (nil, data.count)
                 } catch {
-                    outcome = (L("Rapor yazılamadı: \(error.localizedDescription)", "Could not write the report: \(error.localizedDescription)"), 0)
+                    outcome = (LF("Rapor yazılamadı: %@", "Could not write the report: %@", [String(describing: error.localizedDescription)]), 0)
                 }
             } else {
                 outcome = (L("Rapor oluşturulamadı.", "Could not create the report."), 0)
@@ -1178,7 +1175,7 @@ final class AppModel: ObservableObject {
                 if let errorMessage = outcome.error {
                     self.operationMessage = errorMessage
                 } else {
-                    self.operationMessage = L("Rapor kaydedildi: \(url.path) (\(ByteFormatter.string(Int64(outcome.bytes))))", "Report saved: \(url.path) (\(ByteFormatter.string(Int64(outcome.bytes))))")
+                    self.operationMessage = LF("Rapor kaydedildi: %@ (%@)", "Report saved: %@ (%@)", [String(describing: url.path), String(describing: ByteFormatter.string(Int64(outcome.bytes)))])
                 }
                 self.showOperationMessage = true
             }
@@ -1206,7 +1203,7 @@ final class AppModel: ObservableObject {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(markdown, forType: .string)
                 self.refreshAuditLog()
-                self.operationMessage = L("Hata raporu özeti panoya kopyalandı (\(ByteFormatter.string(Int64(markdown.utf8.count)))).", "Bug report summary copied to the clipboard (\(ByteFormatter.string(Int64(markdown.utf8.count)))).")
+                self.operationMessage = LF("Hata raporu özeti panoya kopyalandı (%@).", "Bug report summary copied to the clipboard (%@).", [String(describing: ByteFormatter.string(Int64(markdown.utf8.count)))])
                 self.showOperationMessage = true
             }
         }
@@ -1240,15 +1237,9 @@ final class AppModel: ObservableObject {
             ? L("MacSuite Karantinası", "MacSuite Quarantine")
             : L("Çöp Kutusu", "Trash")
         var lines: [String] = []
-        lines.append(L(
-            "\(files.count) dosya \(destination)'na taşınacak (üst sınır \(ByteFormatter.string(duplicateSelectedBytes))).",
-            "\(files.count) file(s) will be moved to \(destination) (upper bound \(ByteFormatter.string(duplicateSelectedBytes)))."
-        ))
+        lines.append(LF("%@ dosya %@'na taşınacak (üst sınır %@).", "%@ file(s) will be moved to %@ (upper bound %@).", [String(describing: files.count), String(describing: destination), String(describing: ByteFormatter.string(duplicateSelectedBytes))]))
         if duplicateGroupsFullySelectedCount > 0 {
-            lines.append(L(
-                "DİKKAT: \(duplicateGroupsFullySelectedCount) grupta tüm kopyalar seçildi; o içerikten hiç kopya kalmayacak.",
-                "WARNING: all copies are selected in \(duplicateGroupsFullySelectedCount) group(s); no copy of that content will remain."
-            ))
+            lines.append(LF("DİKKAT: %@ grupta tüm kopyalar seçildi; o içerikten hiç kopya kalmayacak.", "WARNING: all copies are selected in %@ group(s); no copy of that content will remain.", [String(describing: duplicateGroupsFullySelectedCount)]))
         }
         if useQuarantine {
             lines.append(L(
@@ -1492,7 +1483,7 @@ final class AppModel: ObservableObject {
 
     func requestUninstall(_ app: InstalledApp) {
         guard !app.isSystem else {
-            operationMessage = L("Sistem uygulamaları kaldırılamaz: \(app.name)", "System applications cannot be uninstalled: \(app.name)")
+            operationMessage = LF("Sistem uygulamaları kaldırılamaz: %@", "System applications cannot be uninstalled: %@", [String(describing: app.name)])
             showOperationMessage = true
             return
         }

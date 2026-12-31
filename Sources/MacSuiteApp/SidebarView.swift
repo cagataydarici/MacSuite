@@ -224,7 +224,7 @@ struct SidebarView: View {
             return nil
         case .security:
             if model.securityChecks.isEmpty { return nil }
-            return model.securityWarningCount > 0 ? L("\(model.securityWarningCount) uyarı", "\(model.securityWarningCount) warn") : "OK"
+            return model.securityWarningCount > 0 ? LF("%@ uyarı", "%@ warn", [String(describing: model.securityWarningCount)]) : "OK"
         case .dashboard:
             return ByteFormatter.string(model.report.totalBytes)
         case .cache:

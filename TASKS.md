@@ -1,6 +1,9 @@
-# MacSuite — Task Status (v0.18.0)
+# MacSuite — Task Status (v0.19.0)
 
 ## Done (latest)
+- [x] Multilingual infrastructure: `AppLanguage` (tr/en/de) moved to Core, `TranslationCatalog` with English-keyed catalogs, `LF` template helper with positional placeholders, locale-aware UI date formatting (`appLocale`), `MACSUITE_LANGUAGE` QA override.
+- [x] German (Deutsch) UI catalog: 656 entries covering every `L`/`LF` call site; language picker now offers Türkçe · English · Deutsch.
+- [x] Localization tests: catalog lookup/fallbacks, template formatting (positional and literal percent), and placeholder parity across all 656 German entries.
 - [x] Duplicate photos: local image thumbnails (ImageIO downsampling, off-main loading, NSCache) and configurable similarity threshold (4/8/10/14 dHash bits) wired into duplicate scans.
 - [x] English UI pass: remaining hard-coded view strings, alerts, confirmation dialogs, help texts and operation messages wrapped in `L(tr, en)`.
 - [x] Selected process detail panel: per-process CPU/memory history (`ProcessHistory`), listening ports by PID and open files (`OpenFileScanner`, read-only lsof).
@@ -19,10 +22,11 @@
 - [x] Storage 2.0, App Manager 2.0, System Monitor hub, limited Privacy center (Phases 3–4).
 - [x] Settings 2.0, excluded folders, diagnostics (Phase 5).
 - [x] Maintenance checks, DMG, signing/notarization scripts, QA smoke (Phase 6).
-- [x] 74 unit tests.
+- [x] 78 unit tests.
 
 ## Open / known gaps
-- [~] English localization: all view-level UI strings are bilingual; scanner-generated labels (category names, security details, recommendations, reports) are still Turkish.
+- [~] Localization: all view-level UI strings are trilingual (Turkish, English, German); scanner-generated labels (category names, security details, recommendations, reports) are still Turkish.
+- [ ] Spanish and Japanese catalogs (infrastructure ready; add JSON catalog + `AppLanguage` case).
 - [ ] Developer ID signing + notarization (needs certificate + `notarytool` profile).
 - [ ] XCUITest / accessibility automation, Instruments profiling.
 - [ ] Apple Silicon and external disk testing.

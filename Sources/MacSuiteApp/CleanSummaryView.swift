@@ -113,16 +113,16 @@ struct CleanSummaryView: View {
         let removedBytes = removed.reduce(Int64(0)) { $0 + $1.byteSize }
         var parts: [String] = []
         if !quarantined.isEmpty {
-            parts.append(L("\(quarantined.count) öğe Karantina'ya taşındı (\(ByteFormatter.string(quarantinedBytes)))", "\(quarantined.count) item(s) moved to Quarantine (\(ByteFormatter.string(quarantinedBytes)))"))
+            parts.append(LF("%@ öğe Karantina'ya taşındı (%@)", "%@ item(s) moved to Quarantine (%@)", [String(describing: quarantined.count), String(describing: ByteFormatter.string(quarantinedBytes))]))
         }
         if !trashed.isEmpty {
-            parts.append(L("\(trashed.count) öğe Çöp Kutusu'na taşındı (\(ByteFormatter.string(trashedBytes)))", "\(trashed.count) item(s) moved to Trash (\(ByteFormatter.string(trashedBytes)))"))
+            parts.append(LF("%@ öğe Çöp Kutusu'na taşındı (%@)", "%@ item(s) moved to Trash (%@)", [String(describing: trashed.count), String(describing: ByteFormatter.string(trashedBytes))]))
         }
         if !removed.isEmpty {
-            parts.append(L("\(removed.count) öğe kalıcı silindi (\(ByteFormatter.string(removedBytes)))", "\(removed.count) item(s) permanently deleted (\(ByteFormatter.string(removedBytes)))"))
+            parts.append(LF("%@ öğe kalıcı silindi (%@)", "%@ item(s) permanently deleted (%@)", [String(describing: removed.count), String(describing: ByteFormatter.string(removedBytes))]))
         }
         if !failed.isEmpty {
-            parts.append(L("\(failed.count) öğe başarısız", "\(failed.count) item(s) failed"))
+            parts.append(LF("%@ öğe başarısız", "%@ item(s) failed", [String(describing: failed.count)]))
         }
         return parts.isEmpty ? L("İşlem yapılmadı.", "Nothing processed.") : parts.joined(separator: " · ")
     }

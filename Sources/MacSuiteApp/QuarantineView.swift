@@ -6,7 +6,7 @@ struct QuarantineView: View {
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = appLocale
         formatter.dateFormat = "dd.MM.yyyy HH:mm"
         return formatter
     }()
@@ -69,7 +69,7 @@ struct QuarantineView: View {
             StatCard(
                 title: L("Arşivde", "Archived"),
                 value: ByteFormatter.string(model.quarantineTotalBytes),
-                subtitle: L("\(entries.count) öğe saklanıyor", "\(entries.count) item(s) stored"),
+                subtitle: LF("%@ öğe saklanıyor", "%@ item(s) stored", [String(describing: entries.count)]),
                 systemImage: "archivebox.fill",
                 tint: BrandPalette.teal
             )
@@ -115,7 +115,7 @@ struct QuarantineView: View {
                         .lineLimit(1)
                 }
                 Spacer()
-                Text(L("\(entries.count) öğe · \(ByteFormatter.string(model.quarantineTotalBytes))", "\(entries.count) item(s) · \(ByteFormatter.string(model.quarantineTotalBytes))"))
+                Text(LF("%@ öğe · %@", "%@ item(s) · %@", [String(describing: entries.count), String(describing: ByteFormatter.string(model.quarantineTotalBytes))]))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -185,7 +185,7 @@ struct QuarantineView: View {
             .buttonStyle(GradientButtonStyle(colors: BrandPalette.aqua))
             .disabled(model.isQuarantineBusy)
             .opacity(model.isQuarantineBusy ? 0.55 : 1)
-            .help(L("Öğeyi orijinal konumuna geri yükle (\(entry.displayOriginalPath))", "Restore the item to its original location (\(entry.displayOriginalPath))"))
+            .help(LF("Öğeyi orijinal konumuna geri yükle (%@)", "Restore the item to its original location (%@)", [String(describing: entry.displayOriginalPath)]))
 
             Button {
                 model.requestQuarantinePurge(entry)

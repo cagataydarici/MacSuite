@@ -46,7 +46,7 @@ struct UninstallerView: View {
     private var header: some View {
         PageHeader(
             title: L("Uygulamalar", "Apps"),
-            subtitle: L("\(model.installedApps.count) uygulama · sistem uygulamaları korunur · artıklar \(destinationTitle)'na taşınır", "\(model.installedApps.count) apps · system apps protected · leftovers move to \(destinationTitle)"),
+            subtitle: LF("%@ uygulama · sistem uygulamaları korunur · artıklar %@'na taşınır", "%@ apps · system apps protected · leftovers move to %@", [String(describing: model.installedApps.count), String(describing: destinationTitle)]),
             systemImage: "square.stack.3d.up.fill",
             colors: BrandPalette.violetBlue
         ) {
@@ -216,8 +216,8 @@ struct UninstallSummaryView: View {
                         .font(.system(size: 18, weight: .bold, design: .rounded))
                     if let result {
                         Text(usedQuarantine
-                             ? L("\(result.appName) · \(result.movedPaths.count) öğe Karantina'ya taşındı (\(ByteFormatter.string(result.movedBytes)))", "\(result.appName) · \(result.movedPaths.count) item(s) moved to Quarantine (\(ByteFormatter.string(result.movedBytes)))")
-                             : L("\(result.appName) · \(result.movedPaths.count) öğe Çöp Kutusu'na taşındı (\(ByteFormatter.string(result.movedBytes)))", "\(result.appName) · \(result.movedPaths.count) item(s) moved to Trash (\(ByteFormatter.string(result.movedBytes)))"))
+                             ? LF("%@ · %@ öğe Karantina'ya taşındı (%@)", "%@ · %@ item(s) moved to Quarantine (%@)", [String(describing: result.appName), String(describing: result.movedPaths.count), String(describing: ByteFormatter.string(result.movedBytes))])
+                             : LF("%@ · %@ öğe Çöp Kutusu'na taşındı (%@)", "%@ · %@ item(s) moved to Trash (%@)", [String(describing: result.appName), String(describing: result.movedPaths.count), String(describing: ByteFormatter.string(result.movedBytes))]))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -280,7 +280,7 @@ struct UninstallDetailSheet: View {
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = appLocale
         formatter.dateFormat = "dd.MM.yyyy HH:mm"
         return formatter
     }()
@@ -365,7 +365,7 @@ struct UninstallDetailSheet: View {
                                 .tracking(1.0)
                                 .foregroundStyle(.secondary)
                             Spacer()
-                            Text(L("Toplam \(ByteFormatter.string(plan.totalBytes))", "Total \(ByteFormatter.string(plan.totalBytes))"))
+                            Text(LF("Toplam %@", "Total %@", [String(describing: ByteFormatter.string(plan.totalBytes))]))
                                 .font(.system(size: 10.5, weight: .bold, design: .rounded).monospacedDigit())
                                 .foregroundStyle(Palette.accent)
                         }

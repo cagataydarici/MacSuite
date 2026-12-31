@@ -124,10 +124,7 @@ struct DashboardView: View {
                         .font(.system(size: 13, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
-                Text(L(
-                    "\(reclaimableItems) öğe Karantina'ya taşınmaya hazır. Çöp Kutusu öğeleri yalnızca açık onayla kalıcı silinir.",
-                    "\(reclaimableItems) item(s) ready to move to Quarantine. Trash items are only deleted permanently with explicit confirmation."
-                ))
+                Text(LF("%@ öğe Karantina'ya taşınmaya hazır. Çöp Kutusu öğeleri yalnızca açık onayla kalıcı silinir.", "%@ item(s) ready to move to Quarantine. Trash items are only deleted permanently with explicit confirmation.", [String(describing: reclaimableItems)]))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -250,7 +247,7 @@ struct DashboardView: View {
                     .foregroundStyle(tint)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(L("\(items.count) öğe", "\(items.count) item(s)"))
+                Text(LF("%@ öğe", "%@ item(s)", [String(describing: items.count)]))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -303,7 +300,7 @@ struct DashboardView: View {
                     .glassCard(cornerRadius: 17, tint: category.tint)
                 }
                 .buttonStyle(.plain)
-                .help(L("\(category.title): \(count) öğe", "\(category.title): \(count) item(s)"))
+                .help(LF("%@: %@ öğe", "%@: %@ item(s)", [String(describing: category.title), String(describing: count)]))
             }
         }
     }
@@ -315,21 +312,21 @@ struct DashboardView: View {
             StatCard(
                 title: section == .dashboard ? L("Toplam Taranabilir", "Total Reclaimable") : L("Bu Kategoride", "In This Category"),
                 value: ByteFormatter.string(model.sectionTotalBytes),
-                subtitle: L("\(items.count) öğe", "\(items.count) item(s)"),
+                subtitle: LF("%@ öğe", "%@ item(s)", [String(describing: items.count)]),
                 systemImage: "sparkles",
                 tint: BrandPalette.teal
             )
             StatCard(
                 title: L("Seçili", "Selected"),
                 value: ByteFormatter.string(model.selectedBytes),
-                subtitle: L("\(model.selectedItems.count) öğe seçildi", "\(model.selectedItems.count) item(s) selected"),
+                subtitle: LF("%@ öğe seçildi", "%@ item(s) selected", [String(describing: model.selectedItems.count)]),
                 systemImage: "checkmark.circle.fill",
                 tint: BrandPalette.blue
             )
             StatCard(
                 title: L("Boş Disk Alanı", "Free Disk Space"),
                 value: ByteFormatter.string(model.diskFreeBytes),
-                subtitle: L("Toplam \(ByteFormatter.string(model.diskTotalBytes))", "Total \(ByteFormatter.string(model.diskTotalBytes))"),
+                subtitle: LF("Toplam %@", "Total %@", [String(describing: ByteFormatter.string(model.diskTotalBytes))]),
                 systemImage: "internaldrive.fill",
                 tint: model.diskUsedFraction > 0.9 ? Palette.danger : Palette.success
             )
@@ -346,7 +343,7 @@ struct DashboardView: View {
                     .font(.headline)
                 Spacer()
                 Badge(
-                    text: L("%\(Int((model.diskUsedFraction * 100).rounded())) dolu", "\(Int((model.diskUsedFraction * 100).rounded()))% used"),
+                    text: LF("%%%@ dolu", "%@%% used", [String(describing: Int((model.diskUsedFraction * 100).rounded()))]),
                     systemImage: "chart.pie.fill",
                     tint: model.diskUsedFraction > 0.9 ? BrandPalette.coral : BrandPalette.amber
                 )
@@ -359,9 +356,9 @@ struct DashboardView: View {
             )
 
             HStack {
-                Text(L("Kullanılan: \(ByteFormatter.string(model.diskUsedBytes))", "Used: \(ByteFormatter.string(model.diskUsedBytes))"))
+                Text(LF("Kullanılan: %@", "Used: %@", [String(describing: ByteFormatter.string(model.diskUsedBytes))]))
                 Spacer()
-                Text(L("Boş: \(ByteFormatter.string(model.diskFreeBytes))", "Free: \(ByteFormatter.string(model.diskFreeBytes))"))
+                Text(LF("Boş: %@", "Free: %@", [String(describing: ByteFormatter.string(model.diskFreeBytes))]))
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -461,7 +458,7 @@ struct DashboardView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(L("\(model.selectedItems.count) öğe seçildi · \(ByteFormatter.string(model.selectedBytes))", "\(model.selectedItems.count) item(s) selected · \(ByteFormatter.string(model.selectedBytes))"))
+                    Text(LF("%@ öğe seçildi · %@", "%@ item(s) selected · %@", [String(describing: model.selectedItems.count), String(describing: ByteFormatter.string(model.selectedBytes))]))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                     if model.selectedContainsTrash {
                         Text(L("Çöp Kutusu öğeleri KALICI olarak silinecek.", "Trash items will be deleted PERMANENTLY."))

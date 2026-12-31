@@ -101,7 +101,7 @@ struct DuplicatesView: View {
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                     Text(model.duplicateRoots.isEmpty
                          ? L("Henüz klasör seçilmedi — birden fazla klasör ekleyebilirsin.", "No folders selected yet — you can add multiple folders.")
-                         : L("\(model.duplicateRoots.count) klasör birlikte taranacak", "\(model.duplicateRoots.count) folder(s) will be scanned together"))
+                         : LF("%@ klasör birlikte taranacak", "%@ folder(s) will be scanned together", [String(describing: model.duplicateRoots.count)]))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -217,7 +217,7 @@ struct DuplicatesView: View {
                 if let result = model.duplicateResult, !model.isScanningDuplicates {
                     Text(result.similarGroups.isEmpty
                          ? L("Son taramada benzer fotoğraf yok", "No similar photos in the last scan")
-                         : L("Son tarama: \(result.similarGroups.count) benzer fotoğraf grubu", "Last scan: \(result.similarGroups.count) similar photo group(s)"))
+                         : LF("Son tarama: %@ benzer fotoğraf grubu", "Last scan: %@ similar photo group(s)", [String(describing: result.similarGroups.count)]))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -265,7 +265,7 @@ struct DuplicatesView: View {
             StatCard(
                 title: L("Birebir Gruplar", "Exact Groups"),
                 value: "\(result.groups.count)",
-                subtitle: L("\(result.filesScanned) dosya tarandı", "\(result.filesScanned) files scanned"),
+                subtitle: LF("%@ dosya tarandı", "%@ files scanned", [String(describing: result.filesScanned)]),
                 systemImage: "doc.on.doc.fill",
                 tint: BrandPalette.teal
             )
@@ -279,7 +279,7 @@ struct DuplicatesView: View {
             StatCard(
                 title: L("Benzer Fotoğraflar", "Similar Photos"),
                 value: "\(result.similarGroups.count)",
-                subtitle: L("\(result.similarFileCount) fazla kopya (dHash)", "\(result.similarFileCount) extra copy(s) (dHash)"),
+                subtitle: LF("%@ fazla kopya (dHash)", "%@ extra copy(s) (dHash)", [String(describing: result.similarFileCount)]),
                 systemImage: "photo.on.rectangle.angled",
                 tint: BrandPalette.pink
             )
@@ -308,7 +308,7 @@ struct DuplicatesView: View {
             Spacer()
 
             if !model.duplicateSelectedFiles.isEmpty {
-                Text(L("\(model.duplicateSelectedFiles.count) dosya · \(ByteFormatter.string(model.duplicateSelectedBytes))", "\(model.duplicateSelectedFiles.count) file(s) · \(ByteFormatter.string(model.duplicateSelectedBytes))"))
+                Text(LF("%@ dosya · %@", "%@ file(s) · %@", [String(describing: model.duplicateSelectedFiles.count), String(describing: ByteFormatter.string(model.duplicateSelectedBytes))]))
                     .font(.caption.weight(.semibold).monospacedDigit())
             }
 
@@ -373,7 +373,7 @@ struct DuplicatesView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(L("Yinelenen dosya veya benzer fotoğraf bulunamadı.", "No duplicates or similar photos found."))
                     .font(.headline)
-                Text(L("\(result.filesScanned) dosya tarandı; seçili eşiklerin üzerinde aynı veya benzer içerikli kopya yok.", "\(result.filesScanned) files scanned; no identical or similar copies above the selected thresholds."))
+                Text(LF("%@ dosya tarandı; seçili eşiklerin üzerinde aynı veya benzer içerikli kopya yok.", "%@ files scanned; no identical or similar copies above the selected thresholds.", [String(describing: result.filesScanned)]))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -398,7 +398,7 @@ struct DuplicatesView: View {
 
     private var notesCard: some View {
         Label(
-            L("Yalnızca birebir aynı içerik (SHA-256) ve görsel olarak yakın fotoğraflar (64 bit dHash, ≤ \(model.duplicateSimilarityThreshold) bit fark) listelenir; benzerlik yanlış pozitif üretebilir. Eşiği düşürmek daha katı, yükseltmek daha gevşek sonuç verir. Sabit bağlantılar (hard link) ek kopya sayılmaz ve taşınamaz. APFS klonları paylaşılan bloklar nedeniyle gerçek kazanımı üst sınırdan düşük gösterebilir. Karantina tercihi Ayarlar'dan değiştirilebilir.", "Only byte-identical content (SHA-256) and visually close photos (64-bit dHash, ≤ \(model.duplicateSimilarityThreshold) bits apart) are listed; similarity can produce false positives. A lower threshold is stricter, a higher one looser. Hard links are not counted or moved. APFS clones may reduce actual reclaim below the upper bound. The Quarantine preference can be changed in Settings."),
+            LF("Yalnızca birebir aynı içerik (SHA-256) ve görsel olarak yakın fotoğraflar (64 bit dHash, ≤ %@ bit fark) listelenir; benzerlik yanlış pozitif üretebilir. Eşiği düşürmek daha katı, yükseltmek daha gevşek sonuç verir. Sabit bağlantılar (hard link) ek kopya sayılmaz ve taşınamaz. APFS klonları paylaşılan bloklar nedeniyle gerçek kazanımı üst sınırdan düşük gösterebilir. Karantina tercihi Ayarlar'dan değiştirilebilir.", "Only byte-identical content (SHA-256) and visually close photos (64-bit dHash, ≤ %@ bits apart) are listed; similarity can produce false positives. A lower threshold is stricter, a higher one looser. Hard links are not counted or moved. APFS clones may reduce actual reclaim below the upper bound. The Quarantine preference can be changed in Settings.", [String(describing: model.duplicateSimilarityThreshold)]),
             systemImage: "info.circle"
         )
         .font(.caption)
@@ -532,9 +532,9 @@ struct DuplicateGroupCard: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(L("\(group.duplicateCount) fazla kopya", "\(group.duplicateCount) extra copy(s)"))
+                    Text(LF("%@ fazla kopya", "%@ extra copy(s)", [String(describing: group.duplicateCount)]))
                         .font(.caption.weight(.semibold))
-                    Text(L("kazanılabilir \(ByteFormatter.string(group.reclaimableBytes))", "reclaimable \(ByteFormatter.string(group.reclaimableBytes))"))
+                    Text(LF("kazanılabilir %@", "reclaimable %@", [String(describing: ByteFormatter.string(group.reclaimableBytes))]))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -557,15 +557,9 @@ struct DuplicateGroupCard: View {
     private var headerDetail: String {
         if group.isSimilar {
             let bits = group.similarityBits ?? 0
-            return L(
-                "\(group.files.count) fotoğraf · benzerlik ≤ \(bits) bit · dHash \(group.sha256.prefix(10))…",
-                "\(group.files.count) photos · similarity ≤ \(bits) bits · dHash \(group.sha256.prefix(10))…"
-            )
+            return LF("%@ fotoğraf · benzerlik ≤ %@ bit · dHash %@…", "%@ photos · similarity ≤ %@ bits · dHash %@…", [String(describing: group.files.count), String(describing: bits), String(describing: group.sha256.prefix(10))])
         }
-        return L(
-            "\(group.files.count) dosya · her biri \(ByteFormatter.string(group.bytesPerFile)) · SHA-256 \(group.sha256.prefix(12))…",
-            "\(group.files.count) files · \(ByteFormatter.string(group.bytesPerFile)) each · SHA-256 \(group.sha256.prefix(12))…"
-        )
+        return LF("%@ dosya · her biri %@ · SHA-256 %@…", "%@ files · %@ each · SHA-256 %@…", [String(describing: group.files.count), String(describing: ByteFormatter.string(group.bytesPerFile)), String(describing: group.sha256.prefix(12))])
     }
 }
 
@@ -576,7 +570,7 @@ struct DuplicateFileRow: View {
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = appLocale
         formatter.dateFormat = "dd.MM.yyyy HH:mm"
         return formatter
     }()
@@ -665,8 +659,8 @@ struct DuplicateSummaryView: View {
                         .font(.system(size: 18, weight: .bold, design: .rounded))
                     if let result {
                         Text(usedQuarantine
-                             ? L("\(result.movedPaths.count) dosya Karantina'ya taşındı (üst sınır \(ByteFormatter.string(result.movedBytes)))", "\(result.movedPaths.count) file(s) moved to Quarantine (upper bound \(ByteFormatter.string(result.movedBytes)))")
-                             : L("\(result.movedPaths.count) dosya Çöp Kutusu'na taşındı (üst sınır \(ByteFormatter.string(result.movedBytes)))", "\(result.movedPaths.count) file(s) moved to Trash (upper bound \(ByteFormatter.string(result.movedBytes)))"))
+                             ? LF("%@ dosya Karantina'ya taşındı (üst sınır %@)", "%@ file(s) moved to Quarantine (upper bound %@)", [String(describing: result.movedPaths.count), String(describing: ByteFormatter.string(result.movedBytes))])
+                             : LF("%@ dosya Çöp Kutusu'na taşındı (üst sınır %@)", "%@ file(s) moved to Trash (upper bound %@)", [String(describing: result.movedPaths.count), String(describing: ByteFormatter.string(result.movedBytes))]))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

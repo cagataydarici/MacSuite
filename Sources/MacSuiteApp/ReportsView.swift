@@ -54,7 +54,7 @@ struct ReportsView: View {
                 icon: "cpu", tint: BrandPalette.teal,
                 title: L("Anlık Metrikler", "Live Metrics"),
                 detail: model.snapshot.map { snapshot in
-                    L("CPU \(String(format: "%.0f%%", snapshot.cpu.total)) · Bellek \(ByteFormatter.string(snapshot.memory.usedBytes)) / \(ByteFormatter.string(snapshot.memory.totalBytes)) · Disk boş \(ByteFormatter.string(snapshot.disk.freeBytes))", "CPU \(String(format: "%.0f%%", snapshot.cpu.total)) · Memory \(ByteFormatter.string(snapshot.memory.usedBytes)) / \(ByteFormatter.string(snapshot.memory.totalBytes)) · Disk free \(ByteFormatter.string(snapshot.disk.freeBytes))")
+                    LF("CPU %@ · Bellek %@ / %@ · Disk boş %@", "CPU %@ · Memory %@ / %@ · Disk free %@", [String(describing: String(format: "%.0f%%", snapshot.cpu.total)), String(describing: ByteFormatter.string(snapshot.memory.usedBytes)), String(describing: ByteFormatter.string(snapshot.memory.totalBytes)), String(describing: ByteFormatter.string(snapshot.disk.freeBytes))])
                 } ?? L("Henüz ölçüm yok", "No measurements yet"),
                 ready: model.snapshot != nil
             )
@@ -62,7 +62,7 @@ struct ReportsView: View {
             sectionRow(
                 icon: "heart.text.square", tint: BrandPalette.success,
                 title: L("Sistem Sağlığı", "System Health"),
-                detail: model.healthScore.map { L("\($0.score) / 100 · \($0.grade) · \($0.factors.count) etken", "\($0.score) / 100 · \($0.grade) · \($0.factors.count) factor(s)") } ?? L("Hesaplanıyor", "Calculating"),
+                detail: model.healthScore.map { LF("%@ / 100 · %@ · %@ etken", "%@ / 100 · %@ · %@ factor(s)", [String(describing: $0.score), String(describing: $0.grade), String(describing: $0.factors.count)]) } ?? L("Hesaplanıyor", "Calculating"),
                 ready: model.healthScore != nil
             )
             Divider()
@@ -70,7 +70,7 @@ struct ReportsView: View {
                 icon: "display", tint: BrandPalette.pink,
                 title: L("Donanım", "Hardware"),
                 detail: model.hardwareReport.map { report in
-                    L("GPU \(report.gpuName ?? "—") · Disk SMART \(report.disk.smartStatus ?? "—") · \(report.displays.count) ekran · \(report.sensors.count) sensör durumu", "GPU \(report.gpuName ?? "—") · Disk SMART \(report.disk.smartStatus ?? "—") · \(report.displays.count) display(s) · \(report.sensors.count) sensor reading(s)")
+                    LF("GPU %@ · Disk SMART %@ · %@ ekran · %@ sensör durumu", "GPU %@ · Disk SMART %@ · %@ display(s) · %@ sensor reading(s)", [String(describing: report.gpuName ?? "—"), String(describing: report.disk.smartStatus ?? "—"), String(describing: report.displays.count), String(describing: report.sensors.count)])
                 } ?? L("Yükleniyor…", "Loading…"),
                 ready: model.hardwareReport != nil
             )
@@ -80,7 +80,7 @@ struct ReportsView: View {
                 title: L("Güvenlik", "Security"),
                 detail: model.securityChecks.isEmpty
                     ? L("Denetim bekleniyor…", "Audit pending…")
-                    : L("\(model.securityChecks.count) kontrol · \(model.securityWarningCount) uyarı", "\(model.securityChecks.count) check(s) · \(model.securityWarningCount) warning(s)"),
+                    : LF("%@ kontrol · %@ uyarı", "%@ check(s) · %@ warning(s)", [String(describing: model.securityChecks.count), String(describing: model.securityWarningCount)]),
                 ready: !model.securityChecks.isEmpty
             )
             Divider()
@@ -88,7 +88,7 @@ struct ReportsView: View {
                 icon: "internaldrive", tint: BrandPalette.amber,
                 title: L("Depolama", "Storage"),
                 detail: model.storageResult.map { result in
-                    L("\(ByteFormatter.string(result.volumeFreeBytes)) boş · \(result.categories.count) kategori · \(result.largeFiles.count) büyük dosya", "\(ByteFormatter.string(result.volumeFreeBytes)) free · \(result.categories.count) categor(y/ies) · \(result.largeFiles.count) large file(s)")
+                    LF("%@ boş · %@ kategori · %@ büyük dosya", "%@ free · %@ categor(y/ies) · %@ large file(s)", [String(describing: ByteFormatter.string(result.volumeFreeBytes)), String(describing: result.categories.count), String(describing: result.largeFiles.count)])
                 } ?? L("Henüz taranmadı — Depolama sayfasında tararsan rapora eklenir", "Not scanned yet — scan on the Storage page to include it"),
                 ready: model.storageResult != nil
             )
@@ -97,7 +97,7 @@ struct ReportsView: View {
                 icon: "power", tint: BrandPalette.violet,
                 title: L("Başlangıç Öğeleri", "Startup Items"),
                 detail: model.startupResult.map { result in
-                    L("\(result.items.count) öğe · \(result.enabledUserAgentCount) etkin kullanıcı ajanı · \(result.warningCount) uyarı", "\(result.items.count) item(s) · \(result.enabledUserAgentCount) enabled user agent(s) · \(result.warningCount) warning(s)")
+                    LF("%@ öğe · %@ etkin kullanıcı ajanı · %@ uyarı", "%@ item(s) · %@ enabled user agent(s) · %@ warning(s)", [String(describing: result.items.count), String(describing: result.enabledUserAgentCount), String(describing: result.warningCount)])
                 } ?? L("Henüz taranmadı — Başlangıç sayfasında tararsan rapora eklenir", "Not scanned yet — scan on the Startup page to include it"),
                 ready: model.startupResult != nil
             )
@@ -105,7 +105,7 @@ struct ReportsView: View {
             sectionRow(
                 icon: "list.number", tint: BrandPalette.teal,
                 title: L("En Yoğun İşlemler", "Top Processes"),
-                detail: L("\(min(15, model.processes.count)) işlem (CPU'ya göre ilk 15)", "\(min(15, model.processes.count)) process(es) (top 15 by CPU)"),
+                detail: LF("%@ işlem (CPU'ya göre ilk 15)", "%@ process(es) (top 15 by CPU)", [String(describing: min(15, model.processes.count))]),
                 ready: !model.processes.isEmpty
             )
             Divider()
@@ -122,14 +122,14 @@ struct ReportsView: View {
             sectionRow(
                 icon: "clock.arrow.circlepath", tint: BrandPalette.success,
                 title: L("Temizlik Geçmişi", "Cleanup History"),
-                detail: L("\(model.history.count) kayıt", "\(model.history.count) record(s)"),
+                detail: LF("%@ kayıt", "%@ record(s)", [String(describing: model.history.count)]),
                 ready: true
             )
             Divider()
             sectionRow(
                 icon: "list.bullet.rectangle", tint: BrandPalette.indigo,
                 title: L("Denetim Kaydı", "Audit Log"),
-                detail: L("\(model.auditLogRecords.count) kayıt (kaldırma, sonlandırma, başlangıç, rapor vb.)", "\(model.auditLogRecords.count) record(s) (removal, termination, startup, reports, etc.)"),
+                detail: LF("%@ kayıt (kaldırma, sonlandırma, başlangıç, rapor vb.)", "%@ record(s) (removal, termination, startup, reports, etc.)", [String(describing: model.auditLogRecords.count)]),
                 ready: true
             )
         }
